@@ -1,0 +1,6 @@
+{
+  "name": "Youth Ever Taskforce Foundation",
+  "description": "Independent youth-driven non-governmental foundation based at Inzozi Library, Nyakaliro, Rwanda. Empowering Youth. Protecting Potential. Creating Impact.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

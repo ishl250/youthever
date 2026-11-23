@@ -1,0 +1,37 @@
+{
+  "kicker": "Opportunities Portal",
+  "title": "Verified Youth Opportunities",
+  "subtitle": "Explore curated employment, internship, scholarship, mentorship, entrepreneurship, and bootcamp opportunities vetted for young people.",
+  "searchPlaceholder": "Search by title, organization, or location...",
+  "categories": {
+    "all": "All Categories",
+    "employment": "Employment",
+    "internship": "Internships",
+    "scholarship": "Scholarships",
+    "mentorship": "Mentorship",
+    "entrepreneurship": "Entrepreneurship",
+    "training": "Training & Bootcamps"
+  },
+  "organizationLabel": "Organization",
+  "locationLabel": "Location",
+  "deadlineLabel": "Application Deadline",
+  "requirementsLabel": "Key Requirements",
+  "applyInternal": "Apply via Member Portal",
+  "applyExternal": "Visit Official Application",
+  "alreadyApplied": "Application Recorded",
+  "loginToApply": "Sign in to Member Portal to record your application",
+  "backToList": "Back to Opportunities",
+  "statusFilter": {
+    "all": "All Statuses",
+    "open": "Open Only",
+    "closed": "Closed"
+  },
+  "resultsCount": "Showing {{count}} verified opportunities",
+  "guidance": {
+    "kicker": "Application Support at Inzozi Library",
+    "title": "Prepare Strong Applications With Peer & Mentor Review",
+    "description": "Registered members receive structured CV formatting clinics, personal statement feedback, and verified achievement documentation before submitting external or cohort applications.",
+    "primaryCta": "Open Member Portal",
+    "secondaryCta": "Apply for Membership"
+  }
+}

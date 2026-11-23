@@ -1,0 +1,37 @@
+{
+  "kicker": "Urubuga rw'Amahirwe",
+  "title": "Amahirwe Yagenzuwe ku Rubyiruko",
+  "subtitle": "Shakisha amahirwe y'akazi, imenyerezamwuga, buruse, ubujyanama, kwihangira imirimo n'amahugurwa byatoranyirijwe urubyiruko.",
+  "searchPlaceholder": "Shakisha izina, ikigo cyangwa aho biherereye...",
+  "categories": {
+    "all": "Ibyiciro Byose",
+    "employment": "Akazi",
+    "internship": "Imenyerezamwuga",
+    "scholarship": "Buruse",
+    "mentorship": "Ubujyanama",
+    "entrepreneurship": "Kwihangira Imirimo",
+    "training": "Amahugurwa"
+  },
+  "organizationLabel": "Ikigo Gitanga Amahirwe",
+  "locationLabel": "Aho Biherereye",
+  "deadlineLabel": "Itariki Ntarengwa",
+  "requirementsLabel": "Ibisabwa by'Ingenzi",
+  "applyInternal": "Saba binyuze mu Biro by'Abanyamuryango",
+  "applyExternal": "Sura Urubuga Rutanga Amahirwe",
+  "alreadyApplied": "Ubusabe Bwanditswe",
+  "loginToApply": "Injira mu Biro by'Abanyamuryango kugira ngo ubusabe bwandikwe",
+  "backToList": "Subira ku Mahirwe Yose",
+  "statusFilter": {
+    "all": "Byose",
+    "open": "Bifunguye Gusa",
+    "closed": "Byarafunzwe"
+  },
+  "resultsCount": "Hagaragazwa amahirwe {{count}} yagenzuwe",
+  "guidance": {
+    "kicker": "Ubufasha muri Inzozi Library",
+    "title": "Tegura Ubusabe Bwizewe Ufashijwe n'Abajyanama",
+    "description": "Abanyamuryango banditse bahabwa inama ku gutegura umwirondoro (CV), inyandiko zisaba akazi cyangwa buruse no kwemeza ibikorwa byagezweho mbere yo gusaba.",
+    "primaryCta": "Injira mu Biro by'Abanyamuryango",
+    "secondaryCta": "Saba Kuba Umunyamuryango"
+  }
+}

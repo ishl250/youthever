@@ -1,0 +1,40 @@
+{
+  "kicker": "Contact & Location",
+  "title": "Connect With Youth Ever Taskforce Foundation",
+  "subtitle": "Reach our team at Inzozi Library in Nyakaliro, Rwanda for general inquiries, institutional partnerships, mentorship collaboration, or media briefings.",
+  "headquartersTitle": "Physical Headquarters",
+  "addressValue": "Inzozi Library, Nyakaliro, Rwamagana District, Eastern Province, Rwanda",
+  "hoursTitle": "Visiting Hours",
+  "hoursValue": "Monday – Friday, 08:30 – 17:00 CAT",
+  "mapTitle": "Location Reference",
+  "mapNote": "Exact verified GPS coordinates for Inzozi Library, Nyakaliro will be embedded once confirmed in the institutional map registry. Visitors can locate us directly at Inzozi Library, Nyakaliro.",
+  "formTitle": "Send an Institutional Message",
+  "formSubtitle": "All inquiries are logged securely and routed to the appropriate foundation coordinator.",
+  "socialTitle": "Official Channels",
+  "getInvolved": {
+    "kicker": "Get Involved",
+    "title": "Participate in Youth-Driven Impact",
+    "subtitle": "Join as a registered youth member, mentor emerging leaders, volunteer at Inzozi Library, or build a verified institutional partnership.",
+    "tracks": {
+      "member": {
+        "title": "Become a Member",
+        "description": "Join our youth database, access approved development programs, and document your verified achievements."
+      },
+      "mentor": {
+        "title": "Become a Mentor",
+        "description": "Contribute professional guidance, career coaching, or enterprise review to emerging youth cohorts."
+      },
+      "volunteer": {
+        "title": "Volunteer",
+        "description": "Support community reading circles, workshop logistics, and civic outreach activities in Nyakaliro."
+      },
+      "partner": {
+        "title": "Become a Partner",
+        "description": "Collaborate on scholarships, internships, equipment, or co-hosted training programs."
+      }
+    },
+    "supportTitle": "Support the Foundation",
+    "supportDescription": "We welcome ethical institutional grants, library learning resources, mentorship hours, and in-kind technical equipment. Contact our governance desk to establish a transparent partnership agreement.",
+    "supportBtn": "Initiate Partnership Inquiry"
+  }
+}

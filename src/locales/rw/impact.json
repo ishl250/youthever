@@ -1,0 +1,66 @@
+{
+  "kicker": "Ububiko bw'Umusaruro Wemejwe",
+  "title": "Umusaruro W'Ibikorwa Byacu",
+  "subtitle": "Icyizere cy'ikigo gitangirira ku kuri. Dutangaza gusa imishinga yarangiye kandi yagenzuwe, ibikorwa by'umuryango byanditswe n'intambwe zemejwe.",
+  "overview": {
+    "title": "Ihame ry'Umucyo",
+    "description": "Youth Ever Taskforce Foundation ntitangaza imibare y'ikigereranyo cyangwa itaragenzuwe. Imibare igaragara hasi ni iyavuye mu nyandiko zemejwe ziri mu bubiko bw'ikigo."
+  },
+  "showcase": {
+    "kicker": "Ibikorwa Byanditswe",
+    "title": "Imishinga Yagenzuwe na Gahunda Zemejwe",
+    "badgeLabel": "Byagenzuwe kandi Byemejwe",
+    "badgeSubtext": "Umusaruro wagenzuwe mu mucyo",
+    "blurb": "Reba buri cyiciro cyemejwe n'imishinga y'umuryango ikorera muri Inzozi Library i Nyakaliro.",
+    "viewAllLink": "Reba Gahunda Zose",
+    "projectTag": "UMUSH",
+    "programTag": "GAH",
+    "contactPrompt": "Ufite ikibazo ku musaruro wacu cyangwa ubufatanye?",
+    "contactCta": "Twandikire Ubu"
+  },
+  "sections": {
+    "completedProjects": "Imishinga Yanditswe kandi Yarangiye",
+    "achievements": "Intambwe Z'Ikigo Zemejwe",
+    "stories": "Amajwi y'Abanyamuryango n'Umusaruro",
+    "community": "Ibikorwa by'Umuryango muri Inzozi Library",
+    "reports": "Raporo Ngarukamwaka n'Imiyoborere",
+    "gallery": "Amafoto Agaragaza Ibikorwa",
+    "exploreGallery": "Reba Amafoto Yose"
+  },
+  "reportsEmpty": "Raporo ngarukamwaka zigenzuwe zikusanywa nyuma ya buri mwaka w'ibikorwa zigatangazwa hano nk'inyandiko zizewe z'ikigo.",
+  "annualReports": [
+    {
+      "year": "Icyiciro cya 2026",
+      "title": "Amategeko Shingiro n'Imiyoborere ya Gahunda",
+      "status": "Inyandiko Yemewe Yatangiwe",
+      "summary": "Igaragaza inkingi eshanu z'ingenzi, uburyo inama y'ubuyobozi yemeza gahunda n'amahame yo kurinda amakuru y'urubyiruko."
+    }
+  ],
+  "chartTitle": "Imibare y'Ububiko Bwemejwe",
+  "chartSubtitle": "Umubare nyakuri w'inyandiko zemejwe mu bubiko bw'ikigo.",
+  "chartSeries": {
+    "approvedPrograms": "Gahunda Zemejwe",
+    "verifiedProjects": "Imishinga Yagenzuwe",
+    "publishedNews": "Amakuru Yatangajwe",
+    "openOpportunities": "Amahirwe Afunguye"
+  },
+  "galleryPage": {
+    "kicker": "Ububiko bw'Amafoto",
+    "title": "Amafoto y'Ibikorwa n'Ahantu ho Kwigira",
+    "subtitle": "Amafoto nyayo agaragaza ubufatanye bw'urubyiruko mu kwiga, ubuyobozi bw'umuryango, kwihangira imirimo n'ibikorwa by'abaturage.",
+    "disclosureTitle": "Ihame ry'Umucyo ku Mafoto",
+    "disclosureBody": "Buri foto iri hasi yerekana imiterere nyayo y'imyigire, ubucuruzi n'ubufatanye. Amafoto yerekana ibikorwa asobanurwa neza kugira ngo hatagira uwitirirwa ko ari umunyamuryango utarandikwa.",
+    "showingLabel": "Hagaragazwa amafoto {{count}}",
+    "previousPhoto": "Ifoto ibanza",
+    "nextPhoto": "Ifoto ikurikira",
+    "inspectScene": "Fungura ifoto",
+    "categories": {
+      "all": "Amafoto Yose",
+      "library": "Isomero n'Ubushakashatsi",
+      "leadership": "Ubuyobozi",
+      "entrepreneurship": "Kwihangira Imirimo",
+      "technology": "Ikoranabuhanga n'Udushya",
+      "community": "Ibikorwa by'Umuryango"
+    }
+  }
+}

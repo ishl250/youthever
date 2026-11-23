@@ -1,0 +1,139 @@
+{
+  "hero": {
+    "kicker": "About the Foundation",
+    "title": "Built by Youth, Governed With Integrity",
+    "subtitle": "Established to bridge the gap between young people's raw talent and structured institutional opportunity in Nyakaliro and across Rwanda."
+  },
+  "ourStory": {
+    "kicker": "Our Story",
+    "title": "From Local Dialogue at Inzozi Library to Institutional Action",
+    "p1": "Youth Ever Taskforce Foundation grew out of a shared observation among young community organizers in Nyakaliro: talented youth frequently possess determination and ideas, yet lack structured registries, guided mentorship, and institutional protection for what they build.",
+    "p2": "Anchored at Inzozi Library, the foundation establishes a disciplined home where reading, civic dialogue, digital literacy, leadership formation, and entrepreneurship converge under youth-led accountability."
+  },
+  "whoWeAre": {
+    "kicker": "Institutional Identity",
+    "title": "Independent, Non-Governmental, Youth-Driven",
+    "p1": "As an independent non-governmental foundation, we design and govern programs that place young people at the center of decision-making, implementation, and community stewardship."
+  },
+  "visionMission": {
+    "visionTitle": "Our Vision",
+    "visionBody": "A resilient generation of young leaders and innovators in Rwanda whose potential is protected, rigorously developed, and mobilized for lasting social and economic impact.",
+    "missionTitle": "Our Mission",
+    "missionBody": "To equip youth with career connectivity, holistic wellbeing and skills, ethical governance training, enterprise readiness, and formal documentation of their achievements."
+  },
+  "coreValues": {
+    "kicker": "What Guides Us",
+    "title": "Our Five Core Values",
+    "items": [
+      {
+        "key": "commitment",
+        "title": "Commitment",
+        "description": "Sustained, disciplined follow-through on promises made to young people, mentors, and community partners."
+      },
+      {
+        "key": "unity",
+        "title": "Unity",
+        "description": "Collaborative solidarity across backgrounds, districts, and disciplines to lift the entire cohort together."
+      },
+      {
+        "key": "integrity",
+        "title": "Integrity",
+        "description": "Honest governance, verified reporting, and strict protection of member trust and personal data."
+      },
+      {
+        "key": "innovation",
+        "title": "Innovation",
+        "description": "Creative, locally grounded problem-solving using technology, research, and entrepreneurial thinking."
+      },
+      {
+        "key": "protection",
+        "title": "Protection of Achievements",
+        "description": "Safeguarding youth intellectual contributions, credentials, projects, and earned milestones against erasure."
+      }
+    ]
+  },
+  "foundingPrinciples": {
+    "kicker": "Founding Principles",
+    "title": "Standards That Shape Every Program",
+    "items": [
+      "Youth agency in leadership and program governance.",
+      "Zero fabricated impact claims; every metric must be auditable.",
+      "Privacy-by-default handling of member records and portfolios.",
+      "Practical learning anchored in community realities."
+    ]
+  },
+  "history": {
+    "kicker": "Organizational Journey",
+    "title": "Milestones & Institutional Foundations",
+    "items": [
+      {
+        "phase": "Foundation Establishment",
+        "title": "Formation of Youth Ever Taskforce",
+        "description": "Youth organizers in Nyakaliro formalized an independent foundation charter centered on five strategic pillars."
+      },
+      {
+        "phase": "Community Anchor",
+        "title": "Inzozi Library Hub Activation",
+        "description": "Established Inzozi Library, Nyakaliro as our primary gathering, mentorship, and learning center."
+      },
+      {
+        "phase": "Digital Architecture",
+        "title": "Bilingual Platform & Youth Registry Launch",
+        "description": "Deployed an integrated English and Kinyarwanda platform supporting private-by-default member profiles and verified opportunity matching."
+      }
+    ]
+  },
+  "governance": {
+    "kicker": "Leadership & Governance",
+    "title": "Accountable Stewardship",
+    "description": "Programs, partnerships, and financial commitments undergo structured board review before activation. Only foundation-approved initiatives are published as active to the public.",
+    "directionTitle": "Our Strategic Direction",
+    "directionText": "Over the coming multi-year cycle, the foundation prioritizes expanding verified youth database onboarding in Rwamagana District, strengthening mentor-to-cohort matching, and building transparent community enterprise incubators."
+  },
+  "mosaic": {
+    "badgePrimary": "Inzozi Library Hub",
+    "badgeSecondary": "Nyakaliro, Rwamagana District",
+    "primaryAlt": "Young Rwandan woman speaking during a community leadership seminar",
+    "secondaryAlt": "Three young Rwandan entrepreneurs discussing business plans at a wooden desk"
+  },
+  "team": {
+    "kicker": "Foundation Team & Operational Units",
+    "title": "Youth-Led Leadership & Operational Desks",
+    "subtitle": "Our foundation is operated by youth coordinators, governance reviewers, and volunteer community mentors based at Inzozi Library, Nyakaliro.",
+    "privacyNotice": "To respect member and volunteer privacy-by-default rules, individual profiles are displayed publicly only when team members opt into public attribution.",
+    "joinTeamCta": "Join as a Mentor or Volunteer",
+    "reachTeamCta": "Contact Our Coordinators",
+    "reachDeskLink": "Contact Desk",
+    "optedInTitle": "Opted-In Community Contributors & Mentors",
+    "units": [
+      {
+        "key": "executive",
+        "role": "Governance & Strategy",
+        "title": "Founding Executive Taskforce",
+        "description": "Sets institutional priorities, authorizes program curricula, and upholds transparent accountability across all five strategic pillars.",
+        "focus": "Board review · Institutional partnerships"
+      },
+      {
+        "key": "programs",
+        "role": "Inzozi Library Hub",
+        "title": "Programs & Mentorship Coordinators",
+        "description": "Facilitates weekly Leadership Academy seminars, peer wellness circles, financial literacy sessions, and study hub schedules in Nyakaliro.",
+        "focus": "Nyakaliro cohorts · Mentor pairing"
+      },
+      {
+        "key": "registry",
+        "role": "Data Protection & Careers",
+        "title": "Youth Database & Career Stewardship",
+        "description": "Manages verified member onboarding, opportunity vetting, and privacy-by-default portfolio and achievement verification.",
+        "focus": "Member privacy · Verified credentials"
+      },
+      {
+        "key": "ventures",
+        "role": "Enterprise Readiness",
+        "title": "Entrepreneurship & Community Advisory",
+        "description": "Guides youth founders on financial recordkeeping, market validation, cooperative governance, and community outreach initiatives.",
+        "focus": "Venture clinics · Civic impact"
+      }
+    ]
+  }
+}

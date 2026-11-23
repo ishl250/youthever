@@ -1,0 +1,174 @@
+{
+  "hero": {
+    "eyebrow": "Inzozi Library · Nyakaliro, Rwanda",
+    "title": "Empowering Youth. Protecting Potential. Creating Impact.",
+    "description": "We connect, develop and empower young people to become leaders, innovators and changemakers who create lasting impact in their communities.",
+    "primaryCta": "Explore Our Work",
+    "secondaryCta": "Become a Member",
+    "imageAlt": "Young Rwandan students and emerging leaders collaborating around a wooden study table inside a sunlit library",
+    "prevSlide": "Previous hero scene",
+    "nextSlide": "Next hero scene",
+    "pauseSlides": "Pause hero animation",
+    "playSlides": "Play hero animation",
+    "slides": [
+      {
+        "label": "Inzozi Library Learning Hub",
+        "alt": "Young Rwandan students and emerging leaders collaborating around a wooden study table inside a sunlit library"
+      },
+      {
+        "label": "Leadership & Civic Dialogue",
+        "alt": "Young Rwandan woman speaking passionately during an interactive youth leadership workshop"
+      },
+      {
+        "label": "Technology & Digital Innovation",
+        "alt": "Young Rwandan software builders and innovators collaborating on laptops inside a workspace"
+      },
+      {
+        "label": "Community Action & Enterprise",
+        "alt": "Rwandan youth volunteers and emerging community leaders coordinating local social impact"
+      }
+    ]
+  },
+  "whoWeAre": {
+    "kicker": "Who We Are",
+    "title": "An Independent Youth-Driven Foundation Rooted in Nyakaliro",
+    "paragraph1": "Youth Ever Taskforce Foundation is an independent, youth-driven non-governmental organization headquartered at Inzozi Library in Nyakaliro, Rwanda. We exist to ensure that young people are not left navigating education, leadership, and career transitions in isolation.",
+    "paragraph2": "By combining structured mentorship, civic leadership formation, entrepreneurship incubation, and transparent achievement documentation, we build durable pathways from local talent to community-wide impact.",
+    "cta": "Read Our Full Story",
+    "overlayPrimary": "Youth-Led",
+    "overlaySecondary": "Inzozi Library · Nyakaliro",
+    "pullQuote": "Protecting Potential. Building Futures.",
+    "bridgeBanner": "Help us turn youth potential into lasting community impact.",
+    "bridgeCta": "Get Involved"
+  },
+  "visionMission": {
+    "kicker": "Institutional Direction",
+    "title": "Guided by Purpose, Grounded in Accountability",
+    "visionTitle": "Our Vision",
+    "visionText": "A generation of empowered, ethical, and innovative young leaders in Rwanda and beyond whose potential is protected, connected to real opportunity, and mobilized for sustainable community transformation.",
+    "missionTitle": "Our Mission",
+    "missionText": "To connect, develop, and empower youth through structured career databases, holistic capacity building, ethical leadership formation, enterprise support, and the formal recognition and protection of youth achievements."
+  },
+  "pillars": {
+    "kicker": "What We Do",
+    "title": "Five Strategic Pillars for Youth Potential",
+    "subtitle": "Every initiative at Youth Ever Taskforce Foundation operates within five interconnected pillars designed to protect potential at every stage of growth.",
+    "exploreAll": "Explore All Pillars"
+  },
+  "featuredPrograms": {
+    "kicker": "Foundation-Approved Initiatives",
+    "title": "Featured Programs",
+    "subtitle": "Only programs formally approved by the foundation board are published here. Each cohort blends practical mentorship with community accountability.",
+    "viewAll": "View All Programs",
+    "spotlightLabel": "Board-Approved Active Cohort"
+  },
+  "waysToEngage": {
+    "kicker": "Ways to Get Involved",
+    "title": "Be Part of Sustainable Change",
+    "subtitle": "There are four direct pathways to participate in Youth Ever Taskforce Foundation programs and strengthen youth opportunities in Nyakaliro.",
+    "items": {
+      "member": {
+        "title": "Become a Member",
+        "description": "Register your private-by-default profile and join active leadership and career cohorts."
+      },
+      "mentor": {
+        "title": "Mentor Youth",
+        "description": "Share industry experience, academic coaching, and ethical leadership guidance."
+      },
+      "volunteer": {
+        "title": "Volunteer",
+        "description": "Support workshops, library outreach, and community initiatives at Inzozi Library."
+      },
+      "partner": {
+        "title": "Partner With Us",
+        "description": "Collaborate on scholarships, apprenticeships, and verified youth development programs."
+      }
+    }
+  },
+  "impactSection": {
+    "kicker": "Verified Transparency",
+    "title": "Real Change Starts With Verified Action",
+    "subtitle": "We publish only verified records from our foundation registry. As cohorts and community projects complete independent verification, outcomes are added transparently below.",
+    "viewImpact": "Explore Our Impact",
+    "statLabels": {
+      "strategicPillars": "Strategic Pillars",
+      "approvedPrograms": "Approved Programs",
+      "verifiedProjects": "Verified Projects",
+      "openOpportunities": "Open Opportunities"
+    },
+    "transparencyNote": "Figures reflect verified entries currently registered in the Foundation CMS and Impact Registry. Unverified estimates are never published."
+  },
+  "stories": {
+    "kicker": "Voices & Pathways",
+    "title": "Youth Participation & Community Perspectives",
+    "subtitle": "Insights from members and mentors participating in foundation programs at Inzozi Library.",
+    "consentNote": "Published profiles reflect participants who opted in via their private-by-default member visibility settings.",
+    "defaultQuotes": [
+      {
+        "quote": "Having a dedicated space at Inzozi Library where young people document their learning goals, receive mentorship, and prepare project proposals turns scattered ambition into disciplined action.",
+        "name": "Foundation Mentorship Cohort Participant",
+        "role": "Leadership & Civic Dialogue Track · Nyakaliro",
+        "context": "Program Reflection (Anonymized unless member opts into public attribution)"
+      },
+      {
+        "quote": "Entrepreneurship sessions focus on real unit economics, cooperative governance, and financial recordkeeping rather than theory alone, helping young founders prepare credible plans.",
+        "name": "Enterprise Readiness Participant",
+        "role": "Innovation & Entrepreneurship Workshop · Nyakaliro",
+        "context": "Workshop Feedback"
+      }
+    ]
+  },
+  "opportunitiesSection": {
+    "kicker": "Career & Growth Access",
+    "title": "Current Opportunities",
+    "subtitle": "Curated scholarships, mentorship placements, internships, and entrepreneurship trainings verified for young people.",
+    "viewAll": "Browse All Opportunities"
+  },
+  "partnerships": {
+    "kicker": "Institutional Collaboration",
+    "title": "Partners & Collaboration Ecosystem",
+    "subtitle": "We collaborate with libraries, educational institutions, civic leaders, and development partners committed to transparent youth empowerment.",
+    "partnerCta": "Partner With Us",
+    "inquireCta": "Contact Partnerships Desk",
+    "collaborationTitle": "Build a Verified Partnership With Youth Ever Taskforce",
+    "collaborationSubtitle": "All institutional partnerships are governed by transparent agreements anchored around measurable youth outcomes in Nyakaliro and across Rwamagana District.",
+    "tracks": [
+      {
+        "title": "Cohort & Scholarship Sponsorship",
+        "description": "Co-fund Leadership Academy seminars, digital bootcamps, or higher education readiness fellowships."
+      },
+      {
+        "title": "Internships & Apprenticeships",
+        "description": "Host vetted youth members in structured work placements and technical project roles."
+      },
+      {
+        "title": "Inzozi Library Resources",
+        "description": "Equip reading spaces with books, laptops, reliable connectivity, and seminar materials."
+      },
+      {
+        "title": "Mentorship & Venture Advisory",
+        "description": "Contribute industry mentors and enterprise readiness reviewers for emerging youth founders."
+      }
+    ]
+  },
+  "team": {
+    "kicker": "Leadership & Stewardship",
+    "title": "Our Taskforce Team at Inzozi Library",
+    "subtitle": "Youth Ever Taskforce Foundation is coordinated by dedicated youth stewards, program facilitators, and community mentors committed to accountable execution.",
+    "viewAll": "Meet Team & Governance",
+    "joinCta": "Join as a Mentor"
+  },
+  "newsSection": {
+    "kicker": "Official Updates",
+    "title": "News & Announcements",
+    "subtitle": "Read official communications, program updates, and community briefings from Inzozi Library.",
+    "viewAll": "All News & Insights"
+  },
+  "membershipCta": {
+    "kicker": "Join the Taskforce",
+    "title": "Together, We Can Protect Youth Potential",
+    "description": "Whether you are a young student seeking mentorship, an innovator building a venture, or an experienced mentor ready to invest in the next generation, your contribution belongs here.",
+    "primaryBtn": "Apply for Membership",
+    "secondaryBtn": "Member Portal"
+  }
+}

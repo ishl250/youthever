@@ -1,0 +1,92 @@
+{
+  "member": {
+    "kicker": "Urubuga rw'Abanyamuryango",
+    "title": "Ibiro by'Umunyamuryango",
+    "subtitle": "Cunga umwirondoro wawe ubanza guhishwa, amashuri, ubumenyi, ibyagezweho, imishinga, impamyabushobozi n'ubusabe bw'amahirwe.",
+    "signInTab": "Injira nk'Umunyamuryango",
+    "registerTab": "Fungura Konti y'Umunyamuryango",
+    "signOut": "Sohoka",
+    "statusLabel": "Imiterere y'Ubunyamuryango",
+    "privacyBanner": "Kurinda Ibanga Ririho: Ibice byose by'umwirondoro wawe bihishwa ku mugaragaro keretse wowe ubwawe uhisemo kubigaragaza hasi.",
+    "tabs": {
+      "profile": "Umwirondoro",
+      "credentials": "Amashuri n'Ubumenyi",
+      "portfolio": "Ibyagezweho n'Imishinga",
+      "privacy": "Igenzura ry'Ibanga",
+      "applications": "Amahirwe Nasabye"
+    },
+    "visibilityToggles": {
+      "profilePublic": "Garagara ku Rutonde rw'Abanyamuryango Bemejwe",
+      "showEducation": "Garagaza Amashuri Nize",
+      "showSkills": "Garagaza Ubumenyi Bwanjye",
+      "showAchievements": "Garagaza Ibyagezweho Byemejwe",
+      "showProjects": "Garagaza Imishinga Yanjye",
+      "showCertificates": "Garagaza Impamyabushobozi",
+      "showRecommendations": "Garagaza Ubuhamya bw'Abajyanama"
+    },
+    "addEducation": "Ongeraho Amashuri",
+    "addProject": "Ongeraho Umushinga",
+    "addCertificate": "Ongeraho Impamyabushobozi",
+    "addSkill": "Ongeraho Ubumenyi",
+    "conceptNoteDatabaseTitle": "Umwirondoro wa Database y'Urubyiruko (Inkingi ya 1 & 5)",
+    "validation": {
+      "skillRequired": "Nyamuneka andika ubumenyi mbere yo kubika.",
+      "educationRequired": "Andika izina ry'ishuri n'icyiciro cy'impamyabumenyi.",
+      "projectRequired": "Andika izina ry'umushinga n'incamake yawo.",
+      "certificateRequired": "Andika izina ry'impamyabushobozi n'ikigo cyayitanze."
+    },
+    "noApplications": "Nturandikisha ubusabe bw'amahirwe. Sura urupapuro rw'Amahirwe ubashe gusaba.",
+    "portalPledgeTitle": "Ububiko bw'Abanyamuryango Burinda Ibanga",
+    "portalPledgeItems": [
+      "Umwirondoro wawe, amashuri n'imishinga biguma bihishwe keretse wowe ubwawe ubyemeye.",
+      "Andikisha ibikorwa byagenzuwe, imishinga y'umuryango n'impamyabushobozi.",
+      "Saba mu buryo bworoshye buruse, ubujyanama n'akazi byagenzuwe n'ikigo."
+    ],
+    "notMemberYet": "Uri mushya muri Youth Ever Taskforce Foundation?",
+    "applyHere": "Saba Kuba Umunyamuryango"
+  },
+  "admin": {
+    "brandLabel": "Ubuyobozi bw'Urubuga (CMS)",
+    "loginTitle": "Ubuyobozi bw'Ikigo",
+    "loginSubtitle": "Injira kugira ngo ucunge impapuro mu ndimi zombi, gahunda zemejwe, amakuru, amahirwe, amafoto n'ubusabe bw'abanyamuryango.",
+    "setupTitle": "Gutangiza Konti y'Umuyobozi wa Mbere",
+    "setupSubtitle": "Nta konti y'umuyobozi irashyirwaho. Shyiraho umuyobozi mukuru w'ikigo hasi aha.",
+    "claimAdminBtn": "Shyiraho Umuyobozi Mukuru",
+    "signInBtn": "Injira muri CMS",
+    "signOut": "Sohoka",
+    "nav": {
+      "dashboard": "Imbonerahamwe",
+      "pages": "Impapuro",
+      "programs": "Gahunda",
+      "projects": "Imishinga",
+      "news": "Amakuru",
+      "opportunities": "Amahirwe",
+      "members": "Abanyamuryango n'Ubusabe",
+      "mentorship": "Ubujyanama n'Ubutumwa",
+      "media": "Ububiko bw'Amafoto",
+      "partners": "Abafatanyabikorwa",
+      "settings": "Igenamiterere n'Uburenganzira"
+    },
+    "translationIndicator": "Uko Indimi Zombi Zuzuye",
+    "enReady": "EN Yuzuye",
+    "rwReady": "RW Yuzuye",
+    "rwMissing": "RW Iracyabura",
+    "humanReviewNote": "Inyandiko zose mu Cyongereza n'Ikinyarwanda zisuzumwa n'umuntu mbere yo gutangazwa ku mugaragaro.",
+    "metrics": {
+      "pendingApplications": "Ubusabe Bwategereje Isuzuma",
+      "approvedPrograms": "Gahunda Zemejwe n'Inama",
+      "publishedNews": "Amakuru Yatangajwe",
+      "bilingualScore": "Ikigereranyo cy'Indimi Zombi"
+    },
+    "auditLogTitle": "Inyandiko y'Ibyakozwe mu Miyoborere",
+    "approve": "Emeza",
+    "requestInfo": "Saba Andi Makuru",
+    "decline": "Hakanira",
+    "createNew": "Hanga Gishya",
+    "edit": "Hindura",
+    "delete": "Siba",
+    "publish": "Tangaza",
+    "archive": "Bika",
+    "confirmDelete": "Uremeza ko ushaka gukura iyi nyandiko mu bubiko?"
+  }
+}

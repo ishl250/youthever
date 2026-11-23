@@ -1,0 +1,1180 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowRight, Award, CheckCircle2, Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { PageHero } from '@/src/components/sections/PageHero';
+import { Button } from '@/src/components/ui/button';
+import { Checkbox } from '@/src/components/ui/checkbox';
+import { Input, Textarea } from '@/src/components/ui/input';
+import { Label } from '@/src/components/ui/label';
+import { Switch } from '@/src/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/src/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
+import {
+  FormStepActions,
+  FormStepHeader,
+  ListPaginationBar,
+  type FormStepMeta,
+} from '@/src/components/forms/FormPaginationControls';
+import { useAuth } from '@/src/app/authContext';
+import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
+import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
+import { createLoginSchema, createMemberRegisterSchema } from '@/src/schemas/forms';
+import { memberApi } from '@/src/services/api';
+import { getLocalizedText } from '@/src/utils/cmsHelpers';
+import {
+  clampStep,
+  MEMBER_REGISTER_STEP_FIELDS,
+  paginateItems,
+} from '@/src/utils/formPagination';
+import type {
+  Language,
+  MemberProfile,
+  MemberVisibility,
+  PillarId,
+} from '@/src/types/foundation';
+
+const TECH_IMG = '/src/assets/images/youth_tech_innovation_1795455207660.jpg';
+
+const PILLAR_OPTIONS: PillarId[] = [
+  'youth-database',
+  'youth-development',
+  'leadership',
+  'investment',
+  'achievements',
+];
+
+interface MemberRegisterValues {
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  district: string;
+  schoolUniversity: string;
+  fieldOfStudy: string;
+  graduationYear: string;
+  careerGoal: string;
+  headline: string;
+  consentAccepted: boolean;
+}
+
+export function MemberPortalPage() {
+  const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
+  const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
+  const { memberToken, memberProfile, setMemberSession } = useAuth();
+  const { data: bootstrapData, refetch: refetchBootstrap } = usePublicBootstrap();
+
+  useDocumentMeta({
+    title: t('dashboard:member.title'),
+    description: t('dashboard:member.subtitle'),
+  });
+
+  if (!memberToken || !memberProfile) {
+    return (
+      <div>
+        <PageHero
+          kicker={t('dashboard:member.kicker')}
+          title={t('dashboard:member.title')}
+          subtitle={t('dashboard:member.subtitle')}
+          backgroundImage={TECH_IMG}
+          breadcrumbs={[{ label: t('navigation:memberPortal') }]}
+        />
+        <section className="py-14 lg:py-20 bg-[#F7F8F4]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <MemberAuthLayout onSuccess={(token, member) => setMemberSession(token, member)} />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHero
+        kicker={t('dashboard:member.kicker')}
+        title={memberProfile.fullName}
+        subtitle={`${memberProfile.headline} · ${memberProfile.district}`}
+        backgroundImage={TECH_IMG}
+        breadcrumbs={[{ label: t('navigation:memberPortal') }]}
+      />
+      <section className="py-10 lg:py-14 bg-[#F7F8F4]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="rounded-2xl border border-[#D8E2DC] bg-[#ECF3EE] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <Lock className="h-5 w-5 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-xs sm:text-sm text-[#222C29] leading-relaxed">
+                {t('dashboard:member.privacyBanner')}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs font-semibold text-[#174B3A]">
+                {t('dashboard:member.statusLabel')}: {memberProfile.status}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMemberSession(null, null)}
+              >
+                {t('dashboard:member.signOut')}
+              </Button>
+            </div>
+          </div>
+
+          <MemberWorkspace
+            token={memberToken}
+            member={memberProfile}
+            opportunities={bootstrapData?.opportunities || []}
+            lang={lang}
+            onUpdated={(updated) => {
+              setMemberSession(memberToken, updated);
+              void refetchBootstrap();
+            }}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function MemberAuthLayout({
+  onSuccess,
+}: {
+  onSuccess: (token: string, member: MemberProfile) => void;
+}) {
+  const { t, i18n } = useTranslation(['dashboard', 'forms', 'common']);
+  const loginSchema = useMemo(() => createLoginSchema(t), [t, i18n.language]);
+  const registerSchema = useMemo(() => createMemberRegisterSchema(t), [t, i18n.language]);
+  const pledgeItems = t('dashboard:member.portalPledgeItems', { returnObjects: true }) as string[];
+  const registerSteps = t('forms:steps.memberRegister', { returnObjects: true }) as FormStepMeta[];
+
+  const [regStep, setRegStep] = useState(0);
+  const [regHighestStep, setRegHighestStep] = useState(0);
+
+  const loginForm = useForm<{ email: string; password: string }>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const registerForm = useForm<MemberRegisterValues>({
+    resolver: zodResolver(registerSchema),
+    mode: 'onTouched',
+    defaultValues: {
+      fullName: '',
+      email: '',
+      password: '',
+      phone: '',
+      district: '',
+      schoolUniversity: '',
+      fieldOfStudy: '',
+      graduationYear: '',
+      careerGoal: '',
+      headline: '',
+      consentAccepted: false,
+    },
+  });
+
+  const totalRegSteps = registerSteps.length || 2;
+
+  const handleRegNext = async () => {
+    const fields = [...MEMBER_REGISTER_STEP_FIELDS[regStep]] as Array<keyof MemberRegisterValues>;
+    const valid = await registerForm.trigger(fields);
+    if (!valid) return;
+    const next = clampStep(regStep + 1, totalRegSteps);
+    setRegStep(next);
+    setRegHighestStep((prev) => Math.max(prev, next));
+  };
+
+  const handleRegPrev = () => {
+    setRegStep((prev) => clampStep(prev - 1, totalRegSteps));
+  };
+
+  const onLogin = async (values: { email: string; password: string }) => {
+    try {
+      const res = await memberApi.login(values);
+      onSuccess(res.token, res.member);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const onRegister = async (values: MemberRegisterValues) => {
+    try {
+      const res = await memberApi.register(values);
+      onSuccess(res.token, res.member);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      {/* Left Institutional Pledge Card matching Home page */}
+      <aside className="lg:col-span-5 rounded-2xl bg-[#174B3A] text-white p-7 sm:p-8 space-y-6">
+        <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#103529]">
+          <ResponsiveImage
+            src={TECH_IMG}
+            alt={t('dashboard:member.title')}
+            fallbackTitle={t('dashboard:member.title')}
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28]">
+            {t('dashboard:member.kicker')}
+          </p>
+          <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
+            {t('dashboard:member.portalPledgeTitle')}
+          </h2>
+          <ul className="space-y-3 pt-1">
+            {pledgeItems.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2.5 text-sm text-white/85 leading-relaxed">
+                <CheckCircle2 className="h-4 w-4 text-[#F28C28] shrink-0 mt-1" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="pt-5 border-t border-white/15 space-y-3">
+          <p className="text-xs text-white/80">{t('dashboard:member.notMemberYet')}</p>
+          <Button
+            asChild
+            variant="outline"
+            className="w-full rounded-xl border-white/50 text-white hover:bg-white/15 hover:text-white"
+          >
+            <Link to="/get-involved">
+              <span>{t('dashboard:member.applyHere')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </aside>
+
+      {/* Right Sign In / Register Card */}
+      <div className="lg:col-span-7 rounded-2xl border border-[#D8E2DC] bg-white p-7 sm:p-10">
+        <Tabs defaultValue="signin">
+          <TabsList className="w-full grid grid-cols-2 mb-8 rounded-xl bg-[#F7F8F4] p-1.5 border border-[#D8E2DC]">
+            <TabsTrigger value="signin" className="rounded-lg">
+              {t('dashboard:member.signInTab')}
+            </TabsTrigger>
+            <TabsTrigger value="register" className="rounded-lg">
+              {t('dashboard:member.registerTab')}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="signin">
+            <form
+              data-testid="member-login-form"
+              onSubmit={loginForm.handleSubmit(onLogin)}
+              noValidate
+              className="space-y-5"
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="m-login-email">{t('forms:labels.email')}</Label>
+                <Input
+                  id="m-login-email"
+                  type="email"
+                  placeholder={t('forms:placeholders.email')}
+                  aria-invalid={Boolean(loginForm.formState.errors.email)}
+                  {...loginForm.register('email')}
+                />
+                {loginForm.formState.errors.email && (
+                  <p role="alert" className="text-xs text-red-700 font-medium">
+                    {loginForm.formState.errors.email.message}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="m-login-pass">{t('forms:labels.password')}</Label>
+                <Input
+                  id="m-login-pass"
+                  type="password"
+                  aria-invalid={Boolean(loginForm.formState.errors.password)}
+                  {...loginForm.register('password')}
+                />
+                {loginForm.formState.errors.password && (
+                  <p role="alert" className="text-xs text-red-700 font-medium">
+                    {loginForm.formState.errors.password.message}
+                  </p>
+                )}
+              </div>
+              <Button
+                type="submit"
+                variant="accent"
+                size="lg"
+                className="w-full rounded-xl"
+                disabled={loginForm.formState.isSubmitting}
+              >
+                <span>{t('dashboard:member.signInTab')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </form>
+          </TabsContent>
+
+          <TabsContent value="register">
+            <form
+              data-testid="member-register-form"
+              onSubmit={registerForm.handleSubmit(onRegister)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  regStep < totalRegSteps - 1 &&
+                  (e.target as HTMLElement)?.tagName === 'INPUT'
+                ) {
+                  e.preventDefault();
+                  void handleRegNext();
+                }
+              }}
+              noValidate
+              className="space-y-6"
+            >
+              <FormStepHeader
+                steps={registerSteps}
+                currentStep={regStep}
+                highestVisitedStep={regHighestStep}
+                onSelectStep={(idx) => setRegStep(clampStep(idx, totalRegSteps))}
+              />
+
+              {/* PAGE 1: Account Credentials & Contact */}
+              {regStep === 0 && (
+                <div className="space-y-4" data-testid="member-reg-step-1">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-reg-name">{t('forms:labels.fullName')}</Label>
+                    <Input
+                      id="m-reg-name"
+                      placeholder={t('forms:placeholders.fullName')}
+                      aria-invalid={Boolean(registerForm.formState.errors.fullName)}
+                      {...registerForm.register('fullName')}
+                    />
+                    {registerForm.formState.errors.fullName && (
+                      <p role="alert" className="text-xs text-red-700 font-medium">
+                        {registerForm.formState.errors.fullName.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-email">{t('forms:labels.email')}</Label>
+                      <Input
+                        id="m-reg-email"
+                        type="email"
+                        placeholder={t('forms:placeholders.email')}
+                        aria-invalid={Boolean(registerForm.formState.errors.email)}
+                        {...registerForm.register('email')}
+                      />
+                      {registerForm.formState.errors.email && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.email.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-pass">{t('forms:labels.password')}</Label>
+                      <Input
+                        id="m-reg-pass"
+                        type="password"
+                        aria-invalid={Boolean(registerForm.formState.errors.password)}
+                        {...registerForm.register('password')}
+                      />
+                      {registerForm.formState.errors.password && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.password.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-phone">{t('forms:labels.phone')}</Label>
+                      <Input
+                        id="m-reg-phone"
+                        placeholder={t('forms:placeholders.phone')}
+                        aria-invalid={Boolean(registerForm.formState.errors.phone)}
+                        {...registerForm.register('phone')}
+                      />
+                      {registerForm.formState.errors.phone && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.phone.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-dist">{t('forms:labels.district')}</Label>
+                      <Input
+                        id="m-reg-dist"
+                        placeholder={t('forms:placeholders.district')}
+                        aria-invalid={Boolean(registerForm.formState.errors.district)}
+                        {...registerForm.register('district')}
+                      />
+                      {registerForm.formState.errors.district && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.district.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 2: Pillar 1 Youth Database Entry & Privacy Pledge */}
+              {regStep === 1 && (
+                <div className="space-y-4" data-testid="member-reg-step-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-school">{t('forms:labels.schoolUniversity')}</Label>
+                      <Input
+                        id="m-reg-school"
+                        placeholder={t('forms:placeholders.schoolUniversity')}
+                        aria-invalid={Boolean(registerForm.formState.errors.schoolUniversity)}
+                        {...registerForm.register('schoolUniversity')}
+                      />
+                      {registerForm.formState.errors.schoolUniversity && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.schoolUniversity.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-field">{t('forms:labels.fieldOfStudy')}</Label>
+                      <Input
+                        id="m-reg-field"
+                        placeholder={t('forms:placeholders.fieldOfStudy')}
+                        aria-invalid={Boolean(registerForm.formState.errors.fieldOfStudy)}
+                        {...registerForm.register('fieldOfStudy')}
+                      />
+                      {registerForm.formState.errors.fieldOfStudy && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.fieldOfStudy.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-grad">{t('forms:labels.graduationYear')}</Label>
+                      <Input
+                        id="m-reg-grad"
+                        placeholder={t('forms:placeholders.graduationYear')}
+                        aria-invalid={Boolean(registerForm.formState.errors.graduationYear)}
+                        {...registerForm.register('graduationYear')}
+                      />
+                      {registerForm.formState.errors.graduationYear && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.graduationYear.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="m-reg-headline">{t('forms:labels.headline')}</Label>
+                      <Input
+                        id="m-reg-headline"
+                        placeholder={t('forms:placeholders.headline')}
+                        aria-invalid={Boolean(registerForm.formState.errors.headline)}
+                        {...registerForm.register('headline')}
+                      />
+                      {registerForm.formState.errors.headline && (
+                        <p role="alert" className="text-xs text-red-700 font-medium">
+                          {registerForm.formState.errors.headline.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-reg-goal">{t('forms:labels.careerGoal')}</Label>
+                    <Input
+                      id="m-reg-goal"
+                      placeholder={t('forms:placeholders.careerGoal')}
+                      aria-invalid={Boolean(registerForm.formState.errors.careerGoal)}
+                      {...registerForm.register('careerGoal')}
+                    />
+                    {registerForm.formState.errors.careerGoal && (
+                      <p role="alert" className="text-xs text-red-700 font-medium">
+                        {registerForm.formState.errors.careerGoal.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-[#D8E2DC] bg-[#ECF3EE] p-4 space-y-1.5">
+                    <div className="flex items-start gap-3">
+                      <Controller
+                        name="consentAccepted"
+                        control={registerForm.control}
+                        render={({ field }) => (
+                          <Checkbox
+                            id="m-reg-consent"
+                            checked={field.value}
+                            onCheckedChange={(val) => field.onChange(val === true)}
+                          />
+                        )}
+                      />
+                      <Label
+                        htmlFor="m-reg-consent"
+                        className="text-xs sm:text-sm leading-relaxed font-normal text-[#222C29] cursor-pointer"
+                      >
+                        {t('forms:labels.consent')}
+                      </Label>
+                    </div>
+                    {registerForm.formState.errors.consentAccepted && (
+                      <p role="alert" className="text-xs text-red-700 font-medium pl-8">
+                        {registerForm.formState.errors.consentAccepted.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <FormStepActions
+                currentStep={regStep}
+                totalSteps={totalRegSteps}
+                onPrev={handleRegPrev}
+                onNext={handleRegNext}
+                isSubmitting={registerForm.formState.isSubmitting}
+                submitLabel={t('forms:pagination.completeAccount')}
+              />
+            </form>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
+
+function MemberWorkspace({
+  token,
+  member,
+  opportunities,
+  lang,
+  onUpdated,
+}: {
+  token: string;
+  member: MemberProfile;
+  opportunities: Array<{ id: string; slug: string; title: { en: string; rw: string }; organization: string; deadline: string }>;
+  lang: Language;
+  onUpdated: (member: MemberProfile) => void;
+}) {
+  const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
+  const [saving, setSaving] = useState(false);
+
+  const [fullName, setFullName] = useState(member.fullName);
+  const [district, setDistrict] = useState(member.district);
+  const [phone, setPhone] = useState(member.phone);
+  const [headline, setHeadline] = useState(member.headline);
+  const [bio, setBio] = useState(member.bio);
+  const [schoolUniversity, setSchoolUniversity] = useState(member.schoolUniversity || '');
+  const [fieldOfStudy, setFieldOfStudy] = useState(member.fieldOfStudy || '');
+  const [graduationYear, setGraduationYear] = useState(member.graduationYear || '');
+  const [careerGoal, setCareerGoal] = useState(member.careerGoal || '');
+  const [primaryPillar, setPrimaryPillar] = useState<PillarId>(member.primaryPillar || 'youth-database');
+  const [achievementsSummary, setAchievementsSummary] = useState(member.achievementsSummary || '');
+  const [intellectualPropertyNote, setIntellectualPropertyNote] = useState(
+    member.intellectualPropertyNote || ''
+  );
+
+  const [newSkill, setNewSkill] = useState('');
+  const [skills, setSkills] = useState<string[]>(member.skills);
+  const [skillError, setSkillError] = useState('');
+
+  const [education, setEducation] = useState(member.education);
+  const [eduPage, setEduPage] = useState(1);
+  const [eduError, setEduError] = useState('');
+  const [eduForm, setEduForm] = useState({
+    institution: '',
+    qualification: '',
+    fieldOfStudy: '',
+    yearRange: '',
+  });
+
+  const [projects, setProjects] = useState(member.projects);
+  const [projPage, setProjPage] = useState(1);
+  const [projError, setProjError] = useState('');
+  const [projForm, setProjForm] = useState({ title: '', role: '', summary: '', year: '' });
+
+  const [certificates, setCertificates] = useState(member.certificates);
+  const [certPage, setCertPage] = useState(1);
+  const [certError, setCertError] = useState('');
+  const [certForm, setCertForm] = useState({ name: '', organization: '', issuedAt: '' });
+
+  const [appsPage, setAppsPage] = useState(1);
+  const [visibility, setVisibility] = useState<MemberVisibility>(member.visibility);
+
+  const saveChanges = async (patch: Partial<MemberProfile>) => {
+    setSaving(true);
+    try {
+      const res = await memberApi.updateProfile(token, patch);
+      onUpdated(res.member);
+      toast.success(t('forms:success.profileUpdated'));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleVisibility = (key: keyof MemberVisibility, val: boolean) => {
+    const next = { ...visibility, [key]: val };
+    setVisibility(next);
+    void saveChanges({ visibility: next });
+  };
+
+  const appliedOpps = opportunities.filter((o) => member.appliedOpportunityIds.includes(o.id));
+  const pagedEducation = paginateItems(education, eduPage, 3);
+  const pagedProjects = paginateItems(projects, projPage, 3);
+  const pagedCertificates = paginateItems(certificates, certPage, 3);
+  const pagedApps = paginateItems(appliedOpps, appsPage, 4);
+
+  return (
+    <Tabs defaultValue="profile" className="rounded-2xl border border-[#D8E2DC] bg-white p-6 sm:p-8">
+      <TabsList className="mb-6">
+        <TabsTrigger value="profile">{t('dashboard:member.tabs.profile')}</TabsTrigger>
+        <TabsTrigger value="credentials">{t('dashboard:member.tabs.credentials')}</TabsTrigger>
+        <TabsTrigger value="portfolio">{t('dashboard:member.tabs.portfolio')}</TabsTrigger>
+        <TabsTrigger value="privacy">{t('dashboard:member.tabs.privacy')}</TabsTrigger>
+        <TabsTrigger value="applications">{t('dashboard:member.tabs.applications')}</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="profile" className="space-y-6 max-w-3xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-name">{t('forms:labels.fullName')}</Label>
+            <Input id="prof-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-dist">{t('forms:labels.district')}</Label>
+            <Input id="prof-dist" value={district} onChange={(e) => setDistrict(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-phone">{t('forms:labels.phone')}</Label>
+            <Input id="prof-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-head">{t('forms:labels.headline')}</Label>
+            <Input id="prof-head" value={headline} onChange={(e) => setHeadline(e.target.value)} />
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#E6EDE9] space-y-4">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#174B3A]">
+            {t('dashboard:member.conceptNoteDatabaseTitle')}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="prof-school">{t('forms:labels.schoolUniversity')}</Label>
+              <Input
+                id="prof-school"
+                value={schoolUniversity}
+                onChange={(e) => setSchoolUniversity(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="prof-field">{t('forms:labels.fieldOfStudy')}</Label>
+              <Input
+                id="prof-field"
+                value={fieldOfStudy}
+                onChange={(e) => setFieldOfStudy(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="prof-grad">{t('forms:labels.graduationYear')}</Label>
+              <Input
+                id="prof-grad"
+                value={graduationYear}
+                onChange={(e) => setGraduationYear(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="prof-goal">{t('forms:labels.careerGoal')}</Label>
+              <Input
+                id="prof-goal"
+                value={careerGoal}
+                onChange={(e) => setCareerGoal(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('forms:labels.primaryPillar')}</Label>
+              <Select value={primaryPillar} onValueChange={(val) => setPrimaryPillar(val as PillarId)}>
+                <SelectTrigger aria-label={t('forms:labels.primaryPillar')}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PILLAR_OPTIONS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {t(`forms:options.pillars.${p}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-ach">{t('forms:labels.achievementsSummary')}</Label>
+            <Textarea
+              id="prof-ach"
+              rows={2}
+              value={achievementsSummary}
+              onChange={(e) => setAchievementsSummary(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-ip">{t('forms:labels.intellectualPropertyNote')}</Label>
+            <Textarea
+              id="prof-ip"
+              rows={2}
+              value={intellectualPropertyNote}
+              onChange={(e) => setIntellectualPropertyNote(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="prof-bio">Bio</Label>
+          <Textarea id="prof-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+        </div>
+
+        <Button
+          disabled={saving}
+          onClick={() =>
+            void saveChanges({
+              fullName,
+              district,
+              phone,
+              headline,
+              bio,
+              schoolUniversity: schoolUniversity.trim() || undefined,
+              fieldOfStudy: fieldOfStudy.trim() || undefined,
+              graduationYear: graduationYear.trim() || undefined,
+              careerGoal: careerGoal.trim() || undefined,
+              primaryPillar,
+              achievementsSummary: achievementsSummary.trim() || undefined,
+              intellectualPropertyNote: intellectualPropertyNote.trim() || undefined,
+            })
+          }
+        >
+          {saving ? t('common:submitting') : t('common:save')}
+        </Button>
+      </TabsContent>
+
+      <TabsContent value="credentials" className="space-y-8">
+        <div className="space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#222C29]">Skills</h3>
+          <div className="flex flex-wrap gap-2">
+            {skills.map((skill, idx) => (
+              <span
+                key={`${skill}-${idx}`}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8E2DC] bg-[#F7F8F4] px-3 py-1 text-xs font-medium text-[#222C29]"
+              >
+                {skill}
+                <button
+                  type="button"
+                  aria-label={`Remove ${skill}`}
+                  onClick={() => {
+                    const next = skills.filter((_, i) => i !== idx);
+                    setSkills(next);
+                    void saveChanges({ skills: next });
+                  }}
+                  className="text-[#4D5B56] hover:text-red-700 cursor-pointer"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+          <div className="space-y-1.5 max-w-md">
+            <div className="flex gap-2">
+              <Input
+                value={newSkill}
+                onChange={(e) => {
+                  setNewSkill(e.target.value);
+                  if (skillError) setSkillError('');
+                }}
+                placeholder={t('dashboard:member.addSkill')}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (!newSkill.trim()) {
+                    const msg = t('dashboard:member.validation.skillRequired');
+                    setSkillError(msg);
+                    toast.error(msg);
+                    return;
+                  }
+                  const next = [...skills, newSkill.trim()];
+                  setSkills(next);
+                  setNewSkill('');
+                  setSkillError('');
+                  void saveChanges({ skills: next });
+                }}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>{t('dashboard:member.addSkill')}</span>
+              </Button>
+            </div>
+            {skillError && (
+              <p role="alert" className="text-xs text-red-700 font-medium">
+                {skillError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-6 border-t border-[#D8E2DC] space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#222C29]">
+            {t('forms:labels.educationLevel')}
+          </h3>
+          {pagedEducation.items.map((edu) => (
+            <div
+              key={edu.id}
+              className="rounded-md border border-[#D8E2DC] p-4 flex items-center justify-between gap-4"
+            >
+              <div>
+                <div className="font-semibold text-sm text-[#222C29]">
+                  {edu.qualification} · {edu.fieldOfStudy}
+                </div>
+                <div className="text-xs text-[#4D5B56]">
+                  {edu.institution} ({edu.yearRange})
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Delete ${edu.institution}`}
+                onClick={() => {
+                  const next = education.filter((e) => e.id !== edu.id);
+                  setEducation(next);
+                  void saveChanges({ education: next });
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-red-700" />
+              </Button>
+            </div>
+          ))}
+          <ListPaginationBar {...pagedEducation} onPageChange={setEduPage} />
+
+          <div className="space-y-2 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <Input
+                placeholder="Institution"
+                value={eduForm.institution}
+                onChange={(e) => {
+                  setEduForm({ ...eduForm, institution: e.target.value });
+                  if (eduError) setEduError('');
+                }}
+              />
+              <Input
+                placeholder="Qualification"
+                value={eduForm.qualification}
+                onChange={(e) => {
+                  setEduForm({ ...eduForm, qualification: e.target.value });
+                  if (eduError) setEduError('');
+                }}
+              />
+              <Input
+                placeholder="Field of Study"
+                value={eduForm.fieldOfStudy}
+                onChange={(e) => setEduForm({ ...eduForm, fieldOfStudy: e.target.value })}
+              />
+              <div className="flex gap-2">
+                <Input
+                  placeholder="2022–2025"
+                  value={eduForm.yearRange}
+                  onChange={(e) => setEduForm({ ...eduForm, yearRange: e.target.value })}
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (!eduForm.institution.trim() || !eduForm.qualification.trim()) {
+                      const msg = t('dashboard:member.validation.educationRequired');
+                      setEduError(msg);
+                      toast.error(msg);
+                      return;
+                    }
+                    const next = [
+                      ...education,
+                      {
+                        id: `edu-${Date.now()}`,
+                        institution: eduForm.institution.trim(),
+                        qualification: eduForm.qualification.trim(),
+                        fieldOfStudy: eduForm.fieldOfStudy.trim() || 'General',
+                        yearRange: eduForm.yearRange.trim() || '2026',
+                      },
+                    ];
+                    setEducation(next);
+                    setEduForm({ institution: '', qualification: '', fieldOfStudy: '', yearRange: '' });
+                    setEduError('');
+                    void saveChanges({ education: next });
+                  }}
+                >
+                  {t('common:save')}
+                </Button>
+              </div>
+            </div>
+            {eduError && (
+              <p role="alert" className="text-xs text-red-700 font-medium">
+                {eduError}
+              </p>
+            )}
+          </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="portfolio" className="space-y-8">
+        <div className="space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#222C29]">Projects</h3>
+          {pagedProjects.items.map((p) => (
+            <div key={p.id} className="rounded-md border border-[#D8E2DC] p-4 flex justify-between gap-4">
+              <div>
+                <div className="font-semibold text-sm text-[#222C29]">
+                  {p.title} · {p.role} ({p.year})
+                </div>
+                <p className="text-xs text-[#4D5B56] mt-1">{p.summary}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const next = projects.filter((x) => x.id !== p.id);
+                  setProjects(next);
+                  void saveChanges({ projects: next });
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-red-700" />
+              </Button>
+            </div>
+          ))}
+          <ListPaginationBar {...pagedProjects} onPageChange={setProjPage} />
+
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <Input
+                placeholder="Project Title"
+                value={projForm.title}
+                onChange={(e) => {
+                  setProjForm({ ...projForm, title: e.target.value });
+                  if (projError) setProjError('');
+                }}
+              />
+              <Input
+                placeholder="Role"
+                value={projForm.role}
+                onChange={(e) => setProjForm({ ...projForm, role: e.target.value })}
+              />
+              <Input
+                placeholder="Summary"
+                value={projForm.summary}
+                onChange={(e) => {
+                  setProjForm({ ...projForm, summary: e.target.value });
+                  if (projError) setProjError('');
+                }}
+              />
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Year"
+                  value={projForm.year}
+                  onChange={(e) => setProjForm({ ...projForm, year: e.target.value })}
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (!projForm.title.trim() || !projForm.summary.trim()) {
+                      const msg = t('dashboard:member.validation.projectRequired');
+                      setProjError(msg);
+                      toast.error(msg);
+                      return;
+                    }
+                    const next = [
+                      ...projects,
+                      {
+                        id: `prj-${Date.now()}`,
+                        title: projForm.title.trim(),
+                        role: projForm.role.trim() || 'Contributor',
+                        summary: projForm.summary.trim(),
+                        year: projForm.year.trim() || '2026',
+                      },
+                    ];
+                    setProjects(next);
+                    setProjForm({ title: '', role: '', summary: '', year: '' });
+                    setProjError('');
+                    void saveChanges({ projects: next });
+                  }}
+                >
+                  {t('common:save')}
+                </Button>
+              </div>
+            </div>
+            {projError && (
+              <p role="alert" className="text-xs text-red-700 font-medium">
+                {projError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-6 border-t border-[#D8E2DC] space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#222C29]">Certificates & Achievements</h3>
+          {pagedCertificates.items.map((c) => (
+            <div key={c.id} className="rounded-md border border-[#D8E2DC] p-4 flex justify-between gap-4">
+              <div>
+                <div className="font-semibold text-sm text-[#222C29]">{c.name}</div>
+                <div className="text-xs text-[#4D5B56]">
+                  {c.organization} · {c.issuedAt}
+                </div>
+              </div>
+            </div>
+          ))}
+          <ListPaginationBar {...pagedCertificates} onPageChange={setCertPage} />
+
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Input
+                placeholder="Certificate Name"
+                value={certForm.name}
+                onChange={(e) => {
+                  setCertForm({ ...certForm, name: e.target.value });
+                  if (certError) setCertError('');
+                }}
+              />
+              <Input
+                placeholder="Issuing Organization"
+                value={certForm.organization}
+                onChange={(e) => {
+                  setCertForm({ ...certForm, organization: e.target.value });
+                  if (certError) setCertError('');
+                }}
+              />
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Issued Date"
+                  value={certForm.issuedAt}
+                  onChange={(e) => setCertForm({ ...certForm, issuedAt: e.target.value })}
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (!certForm.name.trim() || !certForm.organization.trim()) {
+                      const msg = t('dashboard:member.validation.certificateRequired');
+                      setCertError(msg);
+                      toast.error(msg);
+                      return;
+                    }
+                    const next = [
+                      ...certificates,
+                      {
+                        id: `cert-${Date.now()}`,
+                        name: certForm.name.trim(),
+                        organization: certForm.organization.trim(),
+                        issuedAt: certForm.issuedAt.trim() || '2026',
+                      },
+                    ];
+                    setCertificates(next);
+                    setCertForm({ name: '', organization: '', issuedAt: '' });
+                    setCertError('');
+                    void saveChanges({ certificates: next });
+                  }}
+                >
+                  {t('common:save')}
+                </Button>
+              </div>
+            </div>
+            {certError && (
+              <p role="alert" className="text-xs text-red-700 font-medium">
+                {certError}
+              </p>
+            )}
+          </div>
+
+          {member.achievements.length > 0 && (
+            <div className="space-y-2 pt-3">
+              {member.achievements.map((a) => (
+                <div key={a.id} className="flex items-center gap-2 text-sm text-[#222C29]">
+                  {a.verified ? (
+                    <ShieldCheck className="h-4 w-4 text-[#174B3A]" />
+                  ) : (
+                    <Award className="h-4 w-4 text-[#F28C28]" />
+                  )}
+                  <span>
+                    {a.title} — {a.issuer} ({a.year})
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </TabsContent>
+
+      <TabsContent value="privacy" className="space-y-4 max-w-xl">
+        {(Object.keys(visibility) as Array<keyof MemberVisibility>).map((key) => (
+          <div
+            key={key}
+            className="flex items-center justify-between gap-4 rounded-md border border-[#D8E2DC] p-4"
+          >
+            <Label htmlFor={`vis-${key}`} className="cursor-pointer font-medium">
+              {t(`dashboard:member.visibilityToggles.${key}`)}
+            </Label>
+            <Switch
+              id={`vis-${key}`}
+              checked={visibility[key]}
+              onCheckedChange={(val) => toggleVisibility(key, val)}
+            />
+          </div>
+        ))}
+      </TabsContent>
+
+      <TabsContent value="applications" className="space-y-4">
+        {appliedOpps.length === 0 ? (
+          <div className="rounded-md border border-[#D8E2DC] bg-[#F7F8F4] p-6 text-center space-y-3">
+            <p className="text-sm text-[#4D5B56]">{t('dashboard:member.noApplications')}</p>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/opportunities">{t('navigation:opportunities')}</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pagedApps.items.map((opp) => (
+              <div
+                key={opp.id}
+                className="rounded-md border border-[#D8E2DC] p-4 flex items-center justify-between gap-4"
+              >
+                <div>
+                  <div className="font-display font-bold text-[#222C29]">
+                    {getLocalizedText(opp.title, lang)}
+                  </div>
+                  <div className="text-xs text-[#4D5B56] mt-0.5">
+                    {opp.organization} · {opp.deadline}
+                  </div>
+                </div>
+                <Link
+                  to={`/opportunities/${opp.slug}`}
+                  className="text-xs font-semibold text-[#174B3A] hover:underline"
+                >
+                  {t('common:viewDetails')}
+                </Link>
+              </div>
+            ))}
+            <ListPaginationBar {...pagedApps} onPageChange={setAppsPage} />
+          </div>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}

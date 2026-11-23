@@ -1,0 +1,66 @@
+{
+  "kicker": "Verified Impact Registry",
+  "title": "Our Impact & Documented Work",
+  "subtitle": "Institutional credibility begins with truthfulness. We report only completed, verified projects, documented community activities, and formally audited milestones.",
+  "overview": {
+    "title": "Transparency Commitment",
+    "description": "Youth Ever Taskforce Foundation never publishes inflated estimates or unverified beneficiary projections. Metrics displayed below reflect verified records logged inside our institutional platform."
+  },
+  "showcase": {
+    "kicker": "Documented Impact",
+    "title": "Verified Projects & Active Cohorts",
+    "badgeLabel": "Verified & Documented",
+    "badgeSubtext": "Audited outcomes, transparent governance",
+    "blurb": "Explore every foundation-approved cohort and completed community milestone rooted at Inzozi Library.",
+    "viewAllLink": "View All Programs",
+    "projectTag": "PRJ",
+    "programTag": "PROG",
+    "contactPrompt": "Have questions about our verified impact or partnerships?",
+    "contactCta": "Contact Us Now"
+  },
+  "sections": {
+    "completedProjects": "Documented & Completed Projects",
+    "achievements": "Institutional Milestones",
+    "stories": "Member Voices & Outcomes",
+    "community": "Community Activities at Inzozi Library",
+    "reports": "Annual Reports & Governance Briefs",
+    "gallery": "Representative Documentary Photography",
+    "exploreGallery": "Explore Full Gallery"
+  },
+  "reportsEmpty": "Annual audited impact reports are compiled at the conclusion of each full program year and published here as verifiable institutional records.",
+  "annualReports": [
+    {
+      "year": "2026 Cycle",
+      "title": "Foundational Charter & Program Governance Framework",
+      "status": "Published Institutional Document",
+      "summary": "Establishes the five strategic pillars, board approval requirements for program activation, and private-by-default youth database standards."
+    }
+  ],
+  "chartTitle": "Verified Platform Registry Breakdown",
+  "chartSubtitle": "Live count of verified institutional records by operational category.",
+  "chartSeries": {
+    "approvedPrograms": "Approved Programs",
+    "verifiedProjects": "Verified Projects",
+    "publishedNews": "Published Updates",
+    "openOpportunities": "Open Opportunities"
+  },
+  "galleryPage": {
+    "kicker": "Documentary Gallery",
+    "title": "Visual Field Archive & Learning Environments",
+    "subtitle": "Authentic, unedited representative scenes depicting youth collaboration, civic leadership, entrepreneurship, and community initiatives anchored around Nyakaliro.",
+    "disclosureTitle": "Photographic Transparency Notice",
+    "disclosureBody": "Every image below depicts real learning, enterprise, and community collaboration environments. Representative imagery is explicitly captioned so no external subjects are ever misidentified as registered members.",
+    "showingLabel": "Showing {{count}} documented scenes",
+    "previousPhoto": "Previous scene",
+    "nextPhoto": "Next scene",
+    "inspectScene": "Inspect scene",
+    "categories": {
+      "all": "All Scenes",
+      "library": "Library & Study",
+      "leadership": "Leadership",
+      "entrepreneurship": "Entrepreneurship",
+      "technology": "Technology & Innovation",
+      "community": "Community Outreach"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #174B3A;
+  --color-forest-dark: #103529;
+  --color-forest-light: #216650;
+  --color-orange: #F28C28;
+  --color-orange-dark: #D97716;
+  --color-ivory: #F7F8F4;
+  --color-charcoal: #222C29;
+  --color-sage: #DCE9E1;
+  --color-sage-muted: #ECF3EE;
+  --color-border: #D8E2DC;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --background: #F7F8F4;
+  --foreground: #222C29;
+  --card: #FFFFFF;
+  --card-foreground: #222C29;
+  --primary: #174B3A;
+  --primary-foreground: #FFFFFF;
+  --secondary: #DCE9E1;
+  --secondary-foreground: #174B3A;
+  --accent: #F28C28;
+  --accent-foreground: #222C29;
+  --muted: #EEF2EE;
+  --muted-foreground: #4D5B56;
+  --border: #D8E2DC;
+  --ring: #174B3A;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background-color: var(--background);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #174B3A;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

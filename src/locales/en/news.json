@@ -1,0 +1,19 @@
+{
+  "kicker": "News & Insights",
+  "title": "Foundation Briefings & Community Stories",
+  "subtitle": "Official announcements, program updates, civic reflections, and opportunity alerts from Youth Ever Taskforce Foundation.",
+  "searchPlaceholder": "Search articles...",
+  "categories": {
+    "all": "All Updates",
+    "announcement": "Announcements",
+    "program-update": "Program Updates",
+    "community": "Community",
+    "leadership": "Leadership",
+    "opportunity-alert": "Opportunity Alerts"
+  },
+  "featuredLabel": "Featured Briefing",
+  "publishedOn": "Published",
+  "byAuthor": "By",
+  "relatedArticles": "Related Briefings",
+  "backToNews": "Back to News & Insights"
+}

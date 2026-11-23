@@ -1,0 +1,238 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import { Input } from '@/src/components/ui/input';
+import { Label } from '@/src/components/ui/label';
+import { LanguageSwitcher } from '@/src/components/navigation/LanguageSwitcher';
+import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
+import { useAuth } from '@/src/app/authContext';
+import { adminApi, type AdminAuthStatus } from '@/src/services/api';
+import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
+
+const HERO_LIBRARY_IMG = '/src/assets/images/hero_rwandan_youth_library_1795455207752.jpg';
+
+export function AdminLoginPage() {
+  const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
+  const navigate = useNavigate();
+  const { adminToken, setAdminSession } = useAuth();
+  const [status, setStatus] = useState<AdminAuthStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  useDocumentMeta({ title: t('dashboard:admin.loginTitle') });
+
+  useEffect(() => {
+    if (adminToken) {
+      navigate('/admin/dashboard', { replace: true });
+      return;
+    }
+    adminApi
+      .getAuthStatus(adminToken)
+      .then((res) => setStatus(res))
+      .catch(() =>
+        setStatus({
+          adminConfigured: true,
+          hasEnvPasscode: false,
+          authenticated: false,
+          user: null,
+        })
+      )
+      .finally(() => setLoading(false));
+  }, [adminToken, navigate]);
+
+  const handleBootstrap = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim().length < 2 || !email.includes('@') || password.length < 8) {
+      toast.error(t('forms:errors.passwordMin'));
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await adminApi.bootstrapAdmin({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      setAdminSession(res.token, res.user);
+      navigate('/admin/dashboard', { replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) return;
+    setSubmitting(true);
+    try {
+      const res = await adminApi.login({ email: email.trim() || undefined, password });
+      setAdminSession(res.token, res.user);
+      navigate('/admin/dashboard', { replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F8F4] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl space-y-6">
+        <div className="flex items-center justify-between">
+          <Link
+            to="/"
+            className="text-sm font-bold text-[#174B3A] hover:text-[#D97716] transition-colors"
+          >
+            ← {t('navigation:home')}
+          </Link>
+          <LanguageSwitcher />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Institutional Governance Panel matching Home page */}
+          <div className="lg:col-span-5 rounded-2xl bg-[#174B3A] text-white p-7 sm:p-8 flex flex-col justify-between space-y-6">
+            <div className="space-y-5">
+              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#103529]">
+                <ResponsiveImage
+                  src={HERO_LIBRARY_IMG}
+                  alt={t('dashboard:admin.loginTitle')}
+                  fallbackTitle={t('dashboard:admin.brandLabel')}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28] mb-1.5">
+                  {t('dashboard:admin.brandLabel')}
+                </p>
+                <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
+                  Youth Ever Taskforce Foundation
+                </h2>
+              </div>
+              <p className="text-sm text-white/85 leading-relaxed">
+                {t('dashboard:admin.humanReviewNote')}
+              </p>
+            </div>
+
+            <p className="text-xs text-white/75 pt-4 border-t border-white/15">
+              {t('common:location')}
+            </p>
+          </div>
+
+          {/* Right Admin Credential Form */}
+          <div className="lg:col-span-7 rounded-2xl border border-[#D8E2DC] bg-white p-7 sm:p-10 flex flex-col justify-center space-y-6">
+            <div className="space-y-2.5">
+              <div className="h-12 w-12 rounded-xl bg-[#174B3A] text-white flex items-center justify-center">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#222C29]">
+                {!loading && status && !status.adminConfigured
+                  ? t('dashboard:admin.setupTitle')
+                  : t('dashboard:admin.loginTitle')}
+              </h1>
+              <p className="text-sm text-[#4D5B56] leading-relaxed">
+                {!loading && status && !status.adminConfigured
+                  ? t('dashboard:admin.setupSubtitle')
+                  : t('dashboard:admin.loginSubtitle')}
+              </p>
+            </div>
+
+            {loading ? (
+              <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+            ) : status && !status.adminConfigured ? (
+              <form onSubmit={handleBootstrap} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="adm-name">{t('forms:labels.fullName')}</Label>
+                  <Input
+                    id="adm-name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Foundation Administrator"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="adm-email">{t('forms:labels.email')}</Label>
+                  <Input
+                    id="adm-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@youthevertaskforce.org"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="adm-pass">{t('forms:labels.password')}</Label>
+                  <Input
+                    id="adm-pass"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="accent"
+                  size="lg"
+                  className="w-full rounded-xl"
+                  disabled={submitting}
+                >
+                  <span>{t('dashboard:admin.claimAdminBtn')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-5">
+                {!status?.hasEnvPasscode && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="adm-login-email">{t('forms:labels.email')}</Label>
+                    <Input
+                      id="adm-login-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@youthevertaskforce.org"
+                    />
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  <Label htmlFor="adm-login-pass">{t('forms:labels.password')}</Label>
+                  <Input
+                    id="adm-login-pass"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="accent"
+                  size="lg"
+                  className="w-full rounded-xl"
+                  disabled={submitting}
+                >
+                  <span>{t('dashboard:admin.signInBtn')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

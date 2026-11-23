@@ -1,0 +1,183 @@
+{
+  "whatWeDo": {
+    "kicker": "What We Do",
+    "title": "Five Strategic Pillars for Lasting Youth Impact",
+    "subtitle": "Our work is organized around five mutually reinforcing pillars designed to connect potential with preparation, leadership, capital readiness, and credential protection.",
+    "purposeLabel": "Purpose",
+    "challengesLabel": "Challenges Addressed",
+    "approachLabel": "Strategic Approach",
+    "activitiesLabel": "Core Activities",
+    "outcomesLabel": "Expected Outcomes",
+    "participationLabel": "Participation Opportunities",
+    "relatedPrograms": "Related Approved Programs",
+    "joinPillar": "Participate in This Pillar",
+    "progression": {
+      "kicker": "How Youth Progress",
+      "title": "From Registration to Protected Achievement",
+      "subtitle": "Every pillar operates sequentially so a young person never enters an isolated workshop without a path toward mentorship, enterprise readiness, and verified credentials.",
+      "primaryCta": "View Approved Programs",
+      "secondaryCta": "Become a Member",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Profile & Connect",
+          "description": "Youth build private-by-default skill records inside our Youth Database and receive vetted scholarship, internship, and training alerts."
+        },
+        {
+          "number": "02",
+          "title": "Develop & Lead",
+          "description": "Participants enter approved Leadership Academy, holistic wellness, financial literacy, and venture readiness cohorts at Inzozi Library."
+        },
+        {
+          "number": "03",
+          "title": "Document & Protect",
+          "description": "Completed community projects, earned certificates, and mentor endorsements are verified and preserved inside the Achievement Registry."
+        }
+      ]
+    },
+    "pillars": {
+      "youth-database": {
+        "title": "Youth Database & Career Connectivity",
+        "summary": "Building a structured, privacy-respecting registry that connects youth skills, education, and aspirations with verified career, scholarship, and internship pathways.",
+        "purpose": "Ensure young people in Nyakaliro and across Rwanda have a credible digital record of their competencies and timely access to vetted career opportunities.",
+        "challenges": [
+          "Fragmented access to scholarships, internships, and employment openings.",
+          "Lack of structured talent profiles for emerging graduates and self-taught youth.",
+          "Privacy concerns around sharing personal educational records online."
+        ],
+        "approach": "We maintain a private-by-default member registry where youth control visibility section by section while receiving tailored opportunity alerts.",
+        "activities": [
+          "Member onboarding and skills profiling workshops at Inzozi Library.",
+          "CV, portfolio, and scholarship readiness clinics.",
+          "Curated matching to verified employment, internship, and training opportunities."
+        ],
+        "outcomes": [
+          "Higher application readiness among registered members.",
+          "Transparent, consent-based talent discovery for ethical partners.",
+          "Reduced information asymmetry for rural and peri-urban youth."
+        ],
+        "participation": "Register for the Member Portal to build your private-by-default profile or submit verified opportunities as an institutional partner."
+      },
+      "youth-development": {
+        "title": "Holistic Youth Development",
+        "summary": "Nurturing intellectual growth, physical and mental wellbeing, financial literacy, and life skills so youth thrive as whole individuals.",
+        "purpose": "Equip young people with foundational resilience, wellness habits, and practical literacy beyond formal classroom curricula.",
+        "challenges": [
+          "High academic and transition pressure without structured mental wellness support.",
+          "Limited practical financial management education before entering the workforce.",
+          "Need for safe, constructive community spaces for peer learning."
+        ],
+        "approach": "Guided small-group circles combining reading culture at Inzozi Library, wellness dialogues, and hands-on financial literacy modules.",
+        "activities": [
+          "Physical and mental wellness peer sessions.",
+          "Personal budgeting, savings, and cooperative financial literacy workshops.",
+          "Guided mentorship pairing with experienced professionals."
+        ],
+        "outcomes": [
+          "Improved personal financial discipline and resilience.",
+          "Stronger peer support networks centered on healthy development.",
+          "Preparedness for sustained academic and career commitments."
+        ],
+        "participation": "Join upcoming approved wellness, mentorship, or financial literacy cohorts open for registration."
+      },
+      "leadership": {
+        "title": "Leadership & Governance Development",
+        "summary": "Preparing ethical, accountable young leaders capable of serving civic institutions, community organizations, and youth-led initiatives.",
+        "purpose": "Cultivate servant leadership rooted in integrity, transparent governance, evidence-based dialogue, and community responsibility.",
+        "challenges": [
+          "Limited practical training in organizational governance and public speaking.",
+          "Need for ethical, community-first youth representation in local initiatives.",
+          "Gaps in project planning and accountable team management."
+        ],
+        "approach": "Structured Leadership Academy modules blending civic ethics, governance simulations, public communication, and supervised community stewardship.",
+        "activities": [
+          "Leadership Academy seminar series at Inzozi Library.",
+          "Youth bootcamps on civic project design and governance.",
+          "Community engagement days led by youth taskforce teams."
+        ],
+        "outcomes": [
+          "Youth equipped to lead local associations and civic projects responsibly.",
+          "Clearer standards of accountability and teamwork in community initiatives.",
+          "Active youth voice in community development dialogues."
+        ],
+        "participation": "Apply for the Leadership Academy or volunteer to co-coordinate community engagement initiatives."
+      },
+      "investment": {
+        "title": "Investment & Entrepreneurship",
+        "summary": "Supporting young innovators to transform locally relevant ideas into sustainable enterprises through business modeling, financial readiness, and collaboration.",
+        "purpose": "Strengthen youth self-reliance and local job creation by turning community challenges into viable social and commercial ventures.",
+        "challenges": [
+          "Early-stage youth ventures struggling with market validation and recordkeeping.",
+          "Limited access to structured pitch preparation and investment readiness coaching.",
+          "Disconnect between technical ideas and sustainable business models."
+        ],
+        "approach": "Cohort-based venture clinics pairing practical market testing, cooperative entrepreneurship, and ethical investor-readiness mentoring.",
+        "activities": [
+          "Innovation and entrepreneurship design sprints.",
+          "Business model canvas and financial projection clinics.",
+          "Community pitch reviews and peer advisory circles."
+        ],
+        "outcomes": [
+          "Viable, well-documented youth business plans ready for seed support.",
+          "Stronger financial compliance and customer validation practices.",
+          "Collaborative youth-led enterprises solving local needs."
+        ],
+        "participation": "Enroll in approved Entrepreneurship cohorts or partner with us as a business mentor."
+      },
+      "achievements": {
+        "title": "Achievement Recognition & Protection",
+        "summary": "Documenting, verifying, and safeguarding youth projects, certificates, and community contributions so earned progress is never lost.",
+        "purpose": "Protect youth potential by creating verifiable records of completed projects, earned certificates, and mentor recommendations.",
+        "challenges": [
+          "Valuable community and technical work by youth going undocumented.",
+          "Loss of physical certificates or lack of trusted verification for employers.",
+          "Insufficient recognition for ethical civic and social contributions."
+        ],
+        "approach": "Institutional verification workflows where completed program milestones, project artifacts, and mentor endorsements are recorded accurately.",
+        "activities": [
+          "Issuance and verification of foundation program certificates.",
+          "Structured documentation of youth-led community projects.",
+          "Annual achievement showcases and verified mentor recommendation logs."
+        ],
+        "outcomes": [
+          "Portable, trustworthy records of youth achievements.",
+          "Greater confidence for scholarship committees and partner organizations.",
+          "Institutional protection of youth intellectual and community contributions."
+        ],
+        "participation": "Members can record achievements and request foundation verification directly inside the Member Portal."
+      }
+    }
+  },
+  "programs": {
+    "kicker": "Approved Programs",
+    "title": "Structured Programs for Youth Growth",
+    "subtitle": "Every program displayed on our public website has passed institutional review. Unapproved proposals remain internal until formally authorized.",
+    "filterLabel": "Filter by category",
+    "categories": {
+      "all": "All Approved Programs",
+      "leadership-academy": "Leadership Academy",
+      "youth-mentorship": "Youth Mentorship",
+      "wellness": "Physical & Mental Wellness",
+      "financial-literacy": "Financial Literacy",
+      "innovation-entrepreneurship": "Innovation & Entrepreneurship",
+      "bootcamps": "Youth Bootcamps",
+      "community-engagement": "Community Engagement"
+    },
+    "status": {
+      "approved_active": "Active · Approved",
+      "approved_upcoming": "Upcoming · Approved",
+      "pending_approval": "Pending Board Approval",
+      "archived": "Archived"
+    },
+    "registrationOpen": "Registration Open",
+    "registrationClosed": "Cohort Preparing",
+    "detail": {
+      "objectives": "Program Objectives",
+      "eligibility": "Eligibility",
+      "schedule": "Schedule & Format",
+      "location": "Venue",
+      "registerCta": "Apply to Join Program",
+      "backToPrograms": "Back to All Programs"
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "labels": {
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone / WhatsApp Number",
+    "phoneOptional": "Phone / WhatsApp (Optional)",
+    "district": "Current Location (District / Sector)",
+    "ageGroup": "Age Group",
+    "track": "Participation Track",
+    "memberCategory": "Foundation Membership Category",
+    "educationLevel": "Academic Stage",
+    "schoolUniversity": "School / University / Institution",
+    "fieldOfStudy": "Field of Study / Department",
+    "graduationYear": "Graduation or Final Year",
+    "skills": "Specialized Skills",
+    "achievementsSummary": "Key Achievements & Honors",
+    "careerGoal": "What You Aim to Build or Do",
+    "primaryPillar": "Primary Foundation Pillar Focus",
+    "supportNeeds": "Opportunity & Program Support Sought",
+    "motivation": "Motivation & Collective Impact Plan",
+    "intellectualPropertyNote": "Innovation, Project or IP Protection Note (Optional)",
+    "consent": "I consent to 'YOUTH EVER' TASKFORCE FOUNDATION recording my profile under its Data Privacy Policy (all database profiles stay private unless explicitly shared by you).",
+    "organization": "Organization / Institution (Optional)",
+    "inquiryType": "Foundation Governance / Program Desk",
+    "subject": "Subject",
+    "message": "Message Details",
+    "password": "Password",
+    "headline": "Short Profile Headline"
+  },
+  "placeholders": {
+    "fullName": "e.g., Jean Paul Habimana",
+    "email": "name@example.com",
+    "phone": "+250 78X XXX XXX",
+    "district": "e.g., Rwamagana / Nyakaliro",
+    "schoolUniversity": "e.g., University of Rwanda / IPRC Ngoma / Nyakaliro TSS",
+    "fieldOfStudy": "e.g., Nursing, Software Engineering, Agribusiness, Education",
+    "graduationYear": "e.g., 2026",
+    "skills": "e.g., Clinical nursing care, Full-stack web apps, Agribusiness accounting",
+    "achievementsSummary": "e.g., Student guild project lead, Health Hackathon finalist, Inzozi community tutor",
+    "careerGoal": "e.g., Lead rural health clinics, launch a cooperative venture, or build digital tools",
+    "motivation": "Share your background and how 'Impinduka itangirira kuri twe' guides the work you want to lead with the Taskforce...",
+    "intellectualPropertyNote": "Describe any book, app, research, music, or business prototype you want documented or legally protected under Pillar 5...",
+    "organization": "e.g., Inzozi Community Partner / Hospital / Cooperative",
+    "subject": "Brief topic of your inquiry",
+    "message": "Provide details for our Monday Founders Assembly or Secretariat coordinator...",
+    "headline": "e.g., Final-Year Nursing Student & Youth Health Advocate"
+  },
+  "options": {
+    "ageGroups": [
+      { "value": "15-18", "label": "15–18 years" },
+      { "value": "19-24", "label": "19–24 years" },
+      { "value": "25-30", "label": "25–30 years" },
+      { "value": "31+", "label": "31+ years (Mentor / Advisor / Partner)" }
+    ],
+    "educationLevels": [
+      { "value": "final_year_university", "label": "Final-Year University / College Student" },
+      { "value": "university_graduate", "label": "University Graduate" },
+      { "value": "tvet", "label": "TVET / Vocational Student or Graduate" },
+      { "value": "secondary", "label": "Secondary School Student or Graduate" },
+      { "value": "practitioner", "label": "Practitioner / Entrepreneur / Advisor" }
+    ],
+    "memberCategories": {
+      "active_member": "Active Member (Project & Pillar Execution)",
+      "honorary_founder": "Honorary Founder / Senior Advisor & Mentor",
+      "founding_member": "Founding Member Cohort (Nov 2026 Assembly)",
+      "partner_sponsor": "Partner / Sponsor Organization"
+    },
+    "tracks": {
+      "member": "Youth Member",
+      "mentor": "Mentor / Advisor",
+      "volunteer": "Community Volunteer",
+      "partner": "Institutional Partner"
+    },
+    "pillars": {
+      "youth-database": "Pillar 1 · Youth Graduate & Final-Year Database",
+      "youth-development": "Pillar 2 · Holistic Health (Physical, Mental, Financial, Social & Moral)",
+      "leadership": "Pillar 3 · Leadership Academy, Shadow Leadership & Youth Assembly",
+      "investment": "Pillar 4 · Investment Lab, Cooperatives & Big Venture Projects",
+      "achievements": "Pillar 5 · Digital Profile of Honor & Intellectual Property Protection"
+    },
+    "supportNeeds": {
+      "employment": "Employment Placement",
+      "internship": "Internship / Clinical & Industry Placement",
+      "capital_investors": "Investors, Grants or Venture Capital",
+      "leadership_academy": "3-Month Leadership Academy & Shadowing",
+      "ip_legal_protection": "Documentation & IP / Legal Protection",
+      "holistic_mentorship": "Holistic Wellness & Senior Mentorship"
+    },
+    "inquiryTypes": {
+      "general": "Founders Assembly & General Secretariat (Mon 15:00–17:00)",
+      "partnership": "Sponsors & Institutional Partnerships",
+      "mentorship": "Senior Leaders & Shadow Mentorship",
+      "media": "Documentation, Publications & Youth Assembly",
+      "support": "Investment Lab, Resources & IP Legal Support"
+    }
+  },
+  "errors": {
+    "fullNameMin": "Please enter your full name (at least 2 characters).",
+    "emailInvalid": "Please enter a valid email address.",
+    "phoneMin": "Please enter a valid phone or WhatsApp number.",
+    "districtRequired": "Please specify your District / Sector location.",
+    "ageGroupRequired": "Please select an age group.",
+    "educationRequired": "Please select your academic stage.",
+    "schoolRequired": "Please enter your school, college, or university.",
+    "fieldOfStudyRequired": "Please specify your field of study or specialization.",
+    "graduationYearInvalid": "Please enter a 4-digit year (e.g., 2026).",
+    "skillsMin": "Please list your specialized skills.",
+    "achievementsRequired": "Please summarize at least one achievement, honor, or civic role.",
+    "careerGoalRequired": "Please describe what you aim to do or build.",
+    "supportNeedsRequired": "Select at least one support or pathway area.",
+    "motivationMin": "Please provide at least 20 characters describing your motivation.",
+    "consentRequired": "You must acknowledge the Data Privacy & Protection pledge to submit.",
+    "subjectMin": "Subject must be at least 4 characters.",
+    "messageMin": "Message must be at least 15 characters.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "loginPasswordRequired": "Please enter your password.",
+    "headlineMin": "Please enter a short headline (at least 4 characters)."
+  },
+  "pagination": {
+    "stepCounter": "Page {{current}} of {{total}}",
+    "nextStep": "Next Step",
+    "prevStep": "Previous Step",
+    "submitForm": "Submit Application",
+    "submitMessage": "Send Message",
+    "completeAccount": "Create Database Account",
+    "editSection": "Edit",
+    "showingRange": "Showing {{start}}–{{end}} of {{total}}",
+    "pageLabel": "Page {{page}} / {{totalPages}}",
+    "previousPage": "Previous",
+    "nextPage": "Next"
+  },
+  "steps": {
+    "membership": [
+      { "code": "01", "title": "Identity & Category" },
+      { "code": "02", "title": "School, Field & Skills" },
+      { "code": "03", "title": "Achievements & Goals" },
+      { "code": "04", "title": "Review & Data Privacy" }
+    ],
+    "contact": [
+      { "code": "01", "title": "Governance Desk" },
+      { "code": "02", "title": "Your Identity" },
+      { "code": "03", "title": "Message & Send" }
+    ],
+    "memberRegister": [
+      { "code": "01", "title": "Account & Contact" },
+      { "code": "02", "title": "Database & Privacy" }
+    ]
+  },
+  "sections": {
+    "identity": "01 · Identity, Location & Category",
+    "background": "02 · School, Field of Study & Specialized Skills",
+    "motivation": "03 · Achievements, Career Goals & Foundation Pillars",
+    "review": "04 · IP Note, Summary Review & Privacy Pledge",
+    "contactDetails": "02 · Sender & Organization Identity",
+    "inquiryTopic": "01 · Select Foundation Desk",
+    "yourMessage": "03 · Message Brief & Review"
+  },
+  "reviewSummaryTitle": "Confirm Your Concept Note Youth Database Entry",
+  "privacyPledge": "Protected under Pillar 1 & 5 Data Privacy Governance — zero unauthorized external disclosure.",
+  "success": {
+    "membershipSubmitted": "Your application and Youth Database entry have been recorded at Inzozi Library Nyakaliro for review.",
+    "contactSubmitted": "Your inquiry has been logged for our Secretariat and Monday Founders Assembly coordinators.",
+    "profileUpdated": "Your Youth Database profile and privacy settings have been saved.",
+    "opportunityApplied": "Your interest has been recorded in your member dashboard.",
+    "sendAnother": "Submit Another Response"
+  }
+}

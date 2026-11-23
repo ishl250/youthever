@@ -1,0 +1,348 @@
+export type Language = 'en' | 'rw';
+
+export interface LocalizedText {
+  en: string;
+  rw: string;
+}
+
+export type PillarId =
+  | 'youth-database'
+  | 'youth-development'
+  | 'leadership'
+  | 'investment'
+  | 'achievements';
+
+export type ProgramCategory =
+  | 'leadership-academy'
+  | 'youth-mentorship'
+  | 'wellness'
+  | 'financial-literacy'
+  | 'innovation-entrepreneurship'
+  | 'bootcamps'
+  | 'community-engagement';
+
+export type ProgramApprovalStatus =
+  | 'approved_active'
+  | 'approved_upcoming'
+  | 'pending_approval'
+  | 'archived';
+
+export interface Program {
+  id: string;
+  slug: string;
+  pillarId: PillarId;
+  category: ProgramCategory;
+  title: LocalizedText;
+  summary: LocalizedText;
+  description: LocalizedText;
+  objectives: { en: string[]; rw: string[] };
+  eligibility: LocalizedText;
+  schedule: LocalizedText;
+  location: string;
+  imageUrl: string;
+  imageCaption: LocalizedText;
+  approvalStatus: ProgramApprovalStatus;
+  approvedByBoard: boolean;
+  registrationOpen: boolean;
+  updatedAt: string;
+}
+
+export type ProjectStatus = 'completed' | 'in_progress' | 'planned';
+
+export interface Project {
+  id: string;
+  slug: string;
+  pillarId: PillarId;
+  title: LocalizedText;
+  summary: LocalizedText;
+  outcomes: LocalizedText;
+  location: string;
+  year: string;
+  status: ProjectStatus;
+  verified: boolean;
+  imageUrl: string;
+  imageCaption: LocalizedText;
+}
+
+export type ArticleStatus = 'published' | 'draft' | 'archived';
+export type NewsCategory =
+  | 'announcement'
+  | 'program-update'
+  | 'community'
+  | 'leadership'
+  | 'opportunity-alert';
+
+export interface NewsArticle {
+  id: string;
+  slug: string;
+  category: NewsCategory;
+  title: LocalizedText;
+  excerpt: LocalizedText;
+  body: LocalizedText;
+  author: string;
+  publishedAt: string;
+  featured: boolean;
+  status: ArticleStatus;
+  imageUrl: string;
+  imageCaption: LocalizedText;
+}
+
+export type OpportunityCategory =
+  | 'employment'
+  | 'internship'
+  | 'scholarship'
+  | 'mentorship'
+  | 'entrepreneurship'
+  | 'training';
+
+export type OpportunityStatus = 'open' | 'closed' | 'draft';
+
+export interface Opportunity {
+  id: string;
+  slug: string;
+  category: OpportunityCategory;
+  title: LocalizedText;
+  organization: string;
+  location: string;
+  deadline: string;
+  summary: LocalizedText;
+  description: LocalizedText;
+  requirements: { en: string[]; rw: string[] };
+  applicationUrl?: string;
+  internalApply: boolean;
+  status: OpportunityStatus;
+  createdAt: string;
+}
+
+export interface CmsPage {
+  id: string;
+  slug: string;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  body: LocalizedText;
+  seoDescription: LocalizedText;
+  status: ArticleStatus;
+  updatedAt: string;
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  sector: LocalizedText;
+  description: LocalizedText;
+  verifiedStatus: 'verified' | 'collaboration_open';
+  websiteUrl?: string;
+}
+
+export interface MediaAsset {
+  id: string;
+  title: string;
+  url: string;
+  altText: LocalizedText;
+  caption: LocalizedText;
+  category: 'library' | 'leadership' | 'entrepreneurship' | 'technology' | 'community';
+  isRepresentative: boolean;
+  createdAt: string;
+}
+
+export interface MemberVisibility {
+  profilePublic: boolean;
+  showEducation: boolean;
+  showSkills: boolean;
+  showAchievements: boolean;
+  showProjects: boolean;
+  showCertificates: boolean;
+  showRecommendations: boolean;
+}
+
+export interface MemberEducation {
+  id: string;
+  institution: string;
+  qualification: string;
+  fieldOfStudy: string;
+  yearRange: string;
+}
+
+export interface MemberAchievement {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  verified: boolean;
+}
+
+export interface MemberProject {
+  id: string;
+  title: string;
+  role: string;
+  summary: string;
+  year: string;
+}
+
+export interface MemberCertificate {
+  id: string;
+  name: string;
+  organization: string;
+  issuedAt: string;
+}
+
+export interface MemberRecommendation {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  statement: string;
+  issuedAt: string;
+}
+
+export type MemberCategory =
+  | 'active_member'
+  | 'honorary_founder'
+  | 'founding_member'
+  | 'partner_sponsor';
+
+export type SupportNeedCode =
+  | 'employment'
+  | 'internship'
+  | 'capital_investors'
+  | 'leadership_academy'
+  | 'ip_legal_protection'
+  | 'holistic_mentorship';
+
+export interface MemberProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  district: string;
+  phone: string;
+  headline: string;
+  bio: string;
+  schoolUniversity?: string;
+  fieldOfStudy?: string;
+  graduationYear?: string;
+  careerGoal?: string;
+  achievementsSummary?: string;
+  primaryPillar?: PillarId;
+  memberCategory?: MemberCategory;
+  intellectualPropertyNote?: string;
+  role: 'member' | 'mentor';
+  status: 'pending' | 'approved' | 'suspended';
+  education: MemberEducation[];
+  skills: string[];
+  achievements: MemberAchievement[];
+  projects: MemberProject[];
+  certificates: MemberCertificate[];
+  recommendations: MemberRecommendation[];
+  visibility: MemberVisibility;
+  appliedOpportunityIds: string[];
+  createdAt: string;
+}
+
+export type ApplicationStatus = 'pending' | 'approved' | 'needs_info' | 'declined';
+export type InvolvementTrack = 'member' | 'mentor' | 'volunteer' | 'partner';
+
+export interface MembershipApplication {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  district: string;
+  ageGroup: string;
+  educationLevel: string;
+  track: InvolvementTrack;
+  memberCategory: MemberCategory;
+  schoolUniversity: string;
+  fieldOfStudy: string;
+  graduationYear: string;
+  skills: string;
+  achievementsSummary: string;
+  careerGoal: string;
+  primaryPillar: PillarId;
+  supportNeeds: SupportNeedCode[];
+  motivation: string;
+  intellectualPropertyNote?: string;
+  consentAccepted: boolean;
+  status: ApplicationStatus;
+  reviewNotes?: string;
+  submittedAt: string;
+  reviewedAt?: string;
+}
+
+export interface ContactInquiry {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  organization?: string;
+  inquiryType: 'general' | 'partnership' | 'mentorship' | 'media' | 'support';
+  subject: string;
+  message: string;
+  status: 'new' | 'reviewed' | 'responded';
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actor: string;
+  actorRole: 'admin' | 'member' | 'system';
+  action: string;
+  targetType: string;
+  targetId: string;
+  summary: string;
+  timestamp: string;
+}
+
+export interface SiteSettings {
+  announcement: {
+    active: boolean;
+    text: LocalizedText;
+    ctaLabel: LocalizedText;
+    ctaLink: string;
+  };
+  membershipRegistrationOpen: boolean;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  socialLinks: {
+    linkedin?: string;
+    x?: string;
+    instagram?: string;
+  };
+  updatedAt: string;
+}
+
+export interface PublicBootstrapPayload {
+  pages: CmsPage[];
+  programs: Program[];
+  projects: Project[];
+  news: NewsArticle[];
+  opportunities: Opportunity[];
+  partners: Partner[];
+  media: MediaAsset[];
+  settings: SiteSettings;
+  publicMembers: Array<{
+    id: string;
+    fullName: string;
+    district: string;
+    headline: string;
+    role: 'member' | 'mentor';
+    primaryPillar?: PillarId;
+    schoolUniversity?: string;
+    fieldOfStudy?: string;
+    graduationYear?: string;
+    careerGoal?: string;
+    skills?: string[];
+    education?: MemberEducation[];
+    achievements?: MemberAchievement[];
+    projects?: MemberProject[];
+    certificates?: MemberCertificate[];
+    recommendations?: MemberRecommendation[];
+  }>;
+  stats: {
+    approvedActiveProgramsCount: number;
+    approvedUpcomingProgramsCount: number;
+    publishedNewsCount: number;
+    openOpportunitiesCount: number;
+    verifiedProjectsCount: number;
+    verifiedPartnersCount: number;
+  };
+}

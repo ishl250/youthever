@@ -1,0 +1,40 @@
+{
+  "kicker": "Twandikire & Aho Dukorera",
+  "title": "Vugana na Youth Ever Taskforce Foundation",
+  "subtitle": "Vugana n'itsinda ryacu muri Inzozi Library i Nyakaliro mu Rwanda ku bibazo rusange, ubufatanye bw'inzego, ubujyanama cyangwa itangazamakuru.",
+  "headquartersTitle": "Icyicaro Gikuru",
+  "addressValue": "Inzozi Library, Nyakaliro, Akarere ka Rwamagana, Intara y'Iburasirazuba, Rwanda",
+  "hoursTitle": "Amasaha yo Gukora",
+  "hoursValue": "Kuwa Mbere – Kuwa Gatanu, 08:30 – 17:00 (Isaha y'i Kigali)",
+  "mapTitle": "Aho Duherereye",
+  "mapNote": "Imibare y'ikarita ya GPS yagenzuwe neza ya Inzozi Library i Nyakaliro izashyirwaho nimara kwemezwa. Abadusura batubona muri Inzozi Library, Nyakaliro.",
+  "formTitle": "Ohereza Ubutumwa bw'Ikigo",
+  "formSubtitle": "Buri butumwa bubikwa mu mutekano bugashyikirizwa umuhuzabikorwa ubishinzwe.",
+  "socialTitle": "Imbuga Zemewe",
+  "getInvolved": {
+    "kicker": "Gira Uruhare",
+    "title": "Fatanya Natwe mu Kurema Impinduka",
+    "subtitle": "Iyandikishe nk'umunyamuryango ukiri muto, ube umujyanama w'abayobozi bato, umukorerabushake muri Inzozi Library cyangwa umufatanyabikorwa.",
+    "tracks": {
+      "member": {
+        "title": "Ba Umunyamuryango",
+        "description": "Injira mu bubiko bw'urubyiruko, wige muri gahunda zemejwe kandi wandikishe ibikorwa byawe."
+      },
+      "mentor": {
+        "title": "Ba Umujyanama",
+        "description": "Tanga ubumenyi mu mwuga, ubujyanama bw'imyuga cyangwa isuzuma ry'imishinga y'urubyiruko."
+      },
+      "volunteer": {
+        "title": "Ba Umukorerabushake",
+        "description": "Fasha mu matsinda yo gusoma, gutegura amahugurwa n'ibikorwa by'abaturage i Nyakaliro."
+      },
+      "partner": {
+        "title": "Ba Umufatanyabikorwa",
+        "description": "Fatanya natwe mu gutanga buruse, imenyerezamwuga, ibikoresho cyangwa amahugurwa."
+      }
+    },
+    "supportTitle": "Shyigikira Ikigo",
+    "supportDescription": "Twakira inkunga z'inzego zikorera mu mucyo, ibitabo by'isomero, amasaha y'ubujyanama n'ibikoresho by'ikoranabuhanga. Vugana n'ubuyobozi kugira ngo dushyireho amasezerano y'ubufatanye.",
+    "supportBtn": "Tangira Ibiganiro by'Ubufatanye"
+  }
+}

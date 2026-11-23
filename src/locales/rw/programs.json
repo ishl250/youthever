@@ -1,0 +1,183 @@
+{
+  "whatWeDo": {
+    "kicker": "Ibyo Dukora",
+    "title": "Inkingi Eshanu Ziteza Imbere Urubyiruko mu Buryo Burambye",
+    "subtitle": "Ibikorwa byacu biteguwe mu nkingi eshanu zuzuzanya kugira ngo impano ihuzwe n'imyiteguro, ubuyobozi, ubushobozi bw'imari no kurinda ibyagezweho.",
+    "purposeLabel": "Intego",
+    "challengesLabel": "Ibibazo Bikemurwa",
+    "approachLabel": "Uburyo Bw'Imikorere",
+    "activitiesLabel": "Ibikorwa Nyamukuru",
+    "outcomesLabel": "Ibyitezwe",
+    "participationLabel": "Uburyo bwo Kugira Uruhare",
+    "relatedPrograms": "Gahunda Zemejwe Zijyanye n'Iyi Nkingi",
+    "joinPillar": "Gira Uruhare muri Iyi Nkingi",
+    "progression": {
+      "kicker": "Uburyo Urubyiruko Rutera Imbere",
+      "title": "Kuva ku Kwiyandikisha kugera ku Gikorwa Kirinzwe",
+      "subtitle": "Buri nkingi ikorana n'izindi kugira ngo urubyiruko rugire umurongo ugaragara urugeza ku bujyanama, ubucuruzi n'ibyemezo byizewe.",
+      "primaryCta": "Reba Gahunda Zemejwe",
+      "secondaryCta": "Ba Umunyamuryango",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Iyandikishe kandi Uhuzwe",
+          "description": "Urubyiruko rwandika ubumenyi bwarwo mu bubiko burinda ibanga rugahabwa amakuru y'imenyerezamwuga, buruse n'amahugurwa yagenzuwe."
+        },
+        {
+          "number": "02",
+          "title": "Iyubake kandi Uyobore",
+          "description": "Abitabira binjira mu byiciro byemejwe by'ubuyobozi, ubuzima bwose, icungamari no gutegura imishinga muri Inzozi Library."
+        },
+        {
+          "number": "03",
+          "title": "Andika kandi Urinde",
+          "description": "Imishinga yarangiye, impamyabushobozi n'ubuhamya bw'abajyanama biragenzurwa kandi bikabikwa mu bubiko bw'ibyagezweho."
+        }
+      ]
+    },
+    "pillars": {
+      "youth-database": {
+        "title": "Ububiko bw'Amakuru y'Urubyiruko n'Imirimo",
+        "summary": "Kubaka ububiko bwizewe burinda ibanga buhuza ubumenyi, amashuri n'ibyifuzo by'urubyiruko n'amahirwe y'akazi, buruse n'imenyerezamwuga.",
+        "purpose": "Gufasha urubyiruko rwa Nyakaliro n'urw'u Rwanda muri rusange kugira umwirondoro wizewe ugaragaza ubushobozi bwarwo no kubona amahirwe ku gihe.",
+        "challenges": [
+          "Kutamenya amakuru y'akazi, buruse n'imenyerezamwuga ku gihe.",
+          "Kubura imyirondoro yanditse neza ku barangije amashuri n'abifitemo impano.",
+          "Impungenge z'ibanga ry'amakuru bwite ku mbuga za interineti."
+        ],
+        "approach": "Tubungabunga ububiko bw'abanyamuryango aho buri wese ahitamo igice kigaragara ku mugaragaro mu gihe abona amakuru y'amahirwe amubereye.",
+        "activities": [
+          "Amahugurwa yo kwiyandikisha no kugaragaza ubumenyi muri Inzozi Library.",
+          "Imfashanyigisho zo gutegura umwirondoro (CV) n'amadosiye ya buruse.",
+          "Guhuza abanyamuryango n'amahirwe y'akazi n'imenyerezamwuga yagenzuwe."
+        ],
+        "outcomes": [
+          "Urubyiruko rwiteguye neza gusaba amahirwe atandukanye.",
+          "Abafatanyabikorwa boroherwa no kubona impano mu mucyo.",
+          "Kugabanya icyuho cy'amakuru ku rubyiruko rwo mu cyaro no mu mijyi mito."
+        ],
+        "participation": "Iyandikishe mu Biro by'Abanyamuryango kugira ngo wubake umwirondoro wawe cyangwa utange amahirwe yizewe nk'umufatanyabikorwa."
+      },
+      "youth-development": {
+        "title": "Iterambere Rirambye ry'Urubyiruko",
+        "summary": "Gukuza ubwenge, ubuzima bw'umubiri n'ubwo mu mutwe, ubumenyi bw'imari n'ubuzima bwa buri munsi kugira ngo urubyiruko rukure mu mpande zose.",
+        "purpose": "Guha urubyiruko ubushobozi bwo kwiyubaka, kubungabunga ubuzima no gucunga neza umutungo birenze ibyo rwigira mu ishuri.",
+        "challenges": [
+          "Igitutu cy'amasomo n'ubuzima nyuma y'ishuri nta bufasha bw'ubujyanama.",
+          "Ubumenyi budahagije mu gucunga amafaranga mbere yo gutangira akazi.",
+          "Ikibazo cyo kubura aho urubyiruko ruhurira ngo rwige mu mutuzo."
+        ],
+        "approach": "Amatsinda mato ayoborwa ahuza umuco wo gusoma muri Inzozi Library, ibiganiro ku buzima bwo mu mutwe n'amasomo y'icungamari.",
+        "activities": [
+          "Ibiganiro ku buzima bw'umubiri n'ubwo mu mutwe.",
+          "Amahugurwa yo gutegura ingengo y'imari, kuzigama no gukorana n'amabanki.",
+          "Guhuzwa n'abajyanama bafite ubunararibonye."
+        ],
+        "outcomes": [
+          "Imicungire myiza y'umutungo n'ubushobozi bwo kwihangana mu bibazo.",
+          "Imikoranire myiza hagati y'urubyiruko ishingiye ku iterambere ryiza.",
+          "Kwitegura neza inshingano z'amasomo n'umurimo."
+        ],
+        "participation": "Injira mu byiciro byemejwe by'ubuzima, ubujyanama cyangwa ubumenyi bw'imari bifunguye ubu."
+      },
+      "leadership": {
+        "title": "Ubuyobozi n'Imiyoborere Myiza",
+        "summary": "Gutegura abayobozi bakiri bato bafite indangagaciro kandi babazwa inshingano bashobora kuyobora imiryango n'ibikorwa by'iterambere.",
+        "purpose": "Kwigisha ubuyobozi bushingiye ku murimo unoze, ubunyangamugayo, imiyoborere iboneye n'inshingano ku muryango.",
+        "challenges": [
+          "Ubumenyi buke mu miyoborere y'amashyirahamwe no kuvugira mu ruhame.",
+          "Ikenewe ry'abayobozi b'urubyiruko bashyira imbere inyungu rusange.",
+          "Ibyuho mu gutegura imishinga no kuyobora amatsinda mu mucyo."
+        ],
+        "approach": "Amasomo y'Ishuri ry'Ubuyobozi ahuza indangagaciro, imyitozo y'imiyoborere, kuvugira mu ruhame no gutegura ibikorwa by'abaturage.",
+        "activities": [
+          "Ibiganiro n'amahugurwa y'Ishuri ry'Ubuyobozi muri Inzozi Library.",
+          "Amahugurwa yo gutegura imishinga y'imibereho myiza.",
+          "Ibikorwa by'umuganda n'ubukangurambaga biyobowe n'urubyiruko."
+        ],
+        "outcomes": [
+          "Urubyiruko rushoboye kuyobora amashyirahamwe n'imishinga mu buryo bwizewe.",
+          "Ihame ryo kubazwa inshingano no gukorera hamwe mu bikorwa rusange.",
+          "Ijwi rifatika ry'urubyiruko mu iterambere ry'aho rutuye."
+        ],
+        "participation": "Saba kwiga mu Ishuri ry'Ubuyobozi cyangwa ube umukorerabushake mu bikorwa by'umuryango."
+      },
+      "investment": {
+        "title": "Ishoramari no Kwihangira Imirimo",
+        "summary": "Gufasha abahanzi bato guhindura ibitekerezo bikemura ibibazo by'aho batuye mo imishinga irambye ifite icungamari rinoze.",
+        "purpose": "Guteza imbere kwigira kw'urubyiruko no guhanga imirimo mishya binyuze mu gushinga imishinga ikora neza.",
+        "challenges": [
+          "Imishinga mito y'urubyiruko igorwa no kugenzura isoko n'ibitabo by'imari.",
+          "Kubura abatoza bafasha gutegura imishinga ishakirwa abaterankunga cyangwa abashoramari.",
+          "Icyuho hagati y'ubumenyi bw'ikoranabuhanga n'ubucuruzi burambye."
+        ],
+        "approach": "Amahugurwa y'itsinda ahuza isesengura ry'isoko, amakoperative y'urubyiruko n'ubujyanama mu myiteguro y'ishoramari.",
+        "activities": [
+          "Amahugurwa yo guhanga udushya no kwihangira imirimo.",
+          "Gutegura gahunda y'ubucuruzi n'imibare y'inyungu n'igishoro.",
+          "Kumurika imishinga imbere y'abajyanama n'abandi banyamuryango."
+        ],
+        "outcomes": [
+          "Imishinga yanditse neza yiteguye gushyigikirwa.",
+          "Imikorere myiza mu kubara umutungo no gusuzuma abakiliya.",
+          "Ibigo by'urubyiruko bikemura ibibazo by'aho batuye."
+        ],
+        "participation": "Iyandikishe muri gahunda zemejwe zo kwihangira imirimo cyangwa ufatanye natwe nk'umutoza w'ubucuruzi."
+      },
+      "achievements": {
+        "title": "Kumenyekanisha no Kurinda Ibikorwa Byagezweho",
+        "summary": "Kwandika, kugenzura no kubungabunga imishinga, impamyabushobozi n'umusanzu w'urubyiruko kugira ngo intambwe zatewe zitazimira.",
+        "purpose": "Kurinda impano y'urubyiruko hakorwa inyandiko zizewe z'imishinga yarangiye, impamyabushobozi n'ubuhamya bw'abajyanama.",
+        "challenges": [
+          "Ibikorwa by'indashyikirwa by'urubyiruko bitandikwa ngo bimenyekane.",
+          "Gutakaza impamyabushobozi z'impapuro cyangwa kubura uburyo abakoresha bazigenzura.",
+          "Kutamenyekanisha umusanzu w'urubyiruko mu bikorwa by'ubutabazi n'umuryango."
+        ],
+        "approach": "Uburyo bw'ikigo bwo kugenzura no kubika ibikorwa byarangiye, impamyabushobozi n'ubuhamya bw'abatoza.",
+        "activities": [
+          "Gutanga no kugenzura impamyabushobozi za gahunda z'ikigo.",
+          "Kwandika mu buryo bwizewe imishinga iyoborwa n'urubyiruko.",
+          "Imurikabikorwa ngarukamwaka no kubika ibyemezo by'abajyanama."
+        ],
+        "outcomes": [
+          "Inyandiko zizewe kandi zimukanwa z'ibyo umunyamuryango yagezeho.",
+          "Icyizere gikomeye ku bashinzwe gutanga buruse n'abakoresha.",
+          "Uburinzi bw'umutungo w'ubwenge n'ibikorwa by'urubyiruko."
+        ],
+        "participation": "Abanyamuryango bashobora kwandikisha ibikorwa byabo bagasaba ko byemezwa n'ikigo binyuze mu Biro by'Abanyamuryango."
+      }
+    }
+  },
+  "programs": {
+    "kicker": "Gahunda Zemejwe",
+    "title": "Gahunda Ziteguye Neza Ziteza Imbere Urubyiruko",
+    "subtitle": "Buri gahunda igaragara ku rubuga yabanje kwemezwa n'ubuyobozi bw'ikigo. Imishinga itaremezwa iguma mu buyobozi.",
+    "filterLabel": "Shungura ku cyiciro",
+    "categories": {
+      "all": "Gahunda Zose Zemejwe",
+      "leadership-academy": "Ishuri ry'Ubuyobozi",
+      "youth-mentorship": "Ubujyanama bw'Urubyiruko",
+      "wellness": "Ubuzima bw'Umubiri n'Umutwe",
+      "financial-literacy": "Ubumenyi bw'Imari",
+      "innovation-entrepreneurship": "Udushya no Kwihangira Imirimo",
+      "bootcamps": "Amahugurwa Yihariye",
+      "community-engagement": "Ibikorwa by'Umuryango"
+    },
+    "status": {
+      "approved_active": "Irakora · Yemejwe",
+      "approved_upcoming": "Iregereje · Yemejwe",
+      "pending_approval": "Itegereje Kwemezwa",
+      "archived": "Yabitswe"
+    },
+    "registrationOpen": "Kwiyandikisha Birafunguye",
+    "registrationClosed": "Icyiciro Kirategurwa",
+    "detail": {
+      "objectives": "Intego za Gahunda",
+      "eligibility": "Abemerewe",
+      "schedule": "Gahunda n'Igihe",
+      "location": "Aho Bibera",
+      "registerCta": "Saba Kujya muri Iyi Gahunda",
+      "backToPrograms": "Subira kuri Gahunda Zose"
+    }
+  }
+}

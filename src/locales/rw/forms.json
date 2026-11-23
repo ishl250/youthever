@@ -1,0 +1,167 @@
+{
+  "labels": {
+    "fullName": "Amazina Yose",
+    "email": "Imeyili",
+    "phone": "Telefoni / WhatsApp",
+    "phoneOptional": "Telefoni / WhatsApp (Bitari itegeko)",
+    "district": "Aho Aherereye (Akarere / Umurenge)",
+    "ageGroup": "Ikigero cy'Imyaka",
+    "track": "Uburyo bwo Kugira Uruhare",
+    "memberCategory": "Icyiciro cy'Umunyamuryango mu Kigo",
+    "educationLevel": "Icyiciro cy'Amasomo",
+    "schoolUniversity": "Ishuri / Kaminuza / Ikigo",
+    "fieldOfStudy": "Ishami Yize cyangwa Umwuga",
+    "graduationYear": "Umwaka Yasoje cyangwa Asoza",
+    "skills": "Ubumenyi Bwihariye (Skills)",
+    "achievementsSummary": "Ibigwi Yagize & Inshingano",
+    "careerGoal": "Icyo Ashaka Gukora cyangwa Kubaka",
+    "primaryPillar": "Inkingi y'Umuryango Yibandaho",
+    "supportNeeds": "Ubufasha n'Amahirwe Akeneye muri Database",
+    "motivation": "Impamvu n'Umugambi w'Impinduka Rusange",
+    "intellectualPropertyNote": "Igihangano, App cyangwa Umushinga Ukeneye Kurindwa (Bitari itegeko)",
+    "consent": "Nemeye ko 'YOUTH EVER' TASKFORCE FOUNDATION ibika umwirondoro wanjye mu bubiko bufite ubwirinzi bw'amakuru (nta makuru atangwa ku bandi ntabiherewe uburenganzira).",
+    "organization": "Ikigo / Koperative / Umuryango (Bitari itegeko)",
+    "inquiryType": "Urwego rwa Taskforce Rwandikirwa",
+    "subject": "Impamvu y'Ubutumwa",
+    "message": "Ubutumwa Burambuye",
+    "password": "Ijambo ry'Ibanga",
+    "headline": "Incamake y'Umwirondoro"
+  },
+  "placeholders": {
+    "fullName": "Urugero: Jean Paul Habimana",
+    "email": "izina@urugero.rw",
+    "phone": "+250 78X XXX XXX",
+    "district": "Urugero: Rwamagana / Nyakaliro",
+    "schoolUniversity": "Urugero: Kaminuza y'u Rwanda / IPRC Ngoma / Nyakaliro TSS",
+    "fieldOfStudy": "Urugero: Ubuforomo (Nursing), Ikoranabuhanga, Ubuhinzi, Uburezi",
+    "graduationYear": "Urugero: 2026",
+    "skills": "Urugero: Ubuvuzi bw'ibanze, gukora porogaramu, icungamutungo rya koperative",
+    "achievementsSummary": "Urugero: Umuyobozi w'umushinga w'abanyeshuri, umwigisha w'ubukorerabushake i Nyakaliro",
+    "careerGoal": "Urugero: Kuba umuyobozi mu rwego rw'ubuzima cyangwa gutangiza umushinga w'ubuhinzi",
+    "motivation": "Sobanura uko wumva ihame ryacu 'Impinduka itangirira kuri twe, ikagukira mu bikorwa rusange' n'umusanzu wawe...",
+    "intellectualPropertyNote": "Sobanura niba ufite igitabo, app, umuziki cyangwa igitekerezo cy'umushinga gikeneye kwandikwa no kurindwa mu nkingi ya 5...",
+    "organization": "Urugero: Ibitaro / Ishuri / Umufatanyabikorwa",
+    "subject": "Incamake y'ibyo wandikira ikigo",
+    "message": "Andika ubutumwa bwawe kugira ngo busuzumwe n'Inama Nkuru yo kuwa Mbere cyangwa Ububiko...",
+    "headline": "Urugero: Umunyeshuri Ugiye Gusoza Ubuforomo n'Umukangurambaga w'Urubyiruko"
+  },
+  "options": {
+    "ageGroups": [
+      { "value": "15-18", "label": "Imyaka 15–18" },
+      { "value": "19-24", "label": "Imyaka 19–24" },
+      { "value": "25-30", "label": "Imyaka 25–30" },
+      { "value": "31+", "label": "Imyaka 31+ (Umujyanama / Umufatanyabikorwa)" }
+    ],
+    "educationLevels": [
+      { "value": "final_year_university", "label": "Umunyeshuri uri mu mwaka wa nyuma (Final Year)" },
+      { "value": "university_graduate", "label": "Uwarangije Kaminuza / Amashuri Makuru" },
+      { "value": "tvet", "label": "Imyuga n'Ubumenyingiro (TVET)" },
+      { "value": "secondary", "label": "Amashuri Yisumbuye" },
+      { "value": "practitioner", "label": "Rwiyemezamirimo / Umujyanama" }
+    ],
+    "memberCategories": {
+      "active_member": "Active Member (Abakora imishinga n'ibikorwa)",
+      "honorary_founder": "Honorary Founder / Umujyanama Mukuru",
+      "founding_member": "Founding Member (Icyiciro cya 09/11/2026)",
+      "partner_sponsor": "Umufatanyabikorwa / Umuterankunga"
+    },
+    "tracks": {
+      "member": "Umunyamuryango Ukiri Muto",
+      "mentor": "Umujyanama / Mentor",
+      "volunteer": "Umukorerabushake",
+      "partner": "Umufatanyabikorwa"
+    },
+    "pillars": {
+      "youth-database": "Inkingi ya 1 · Kubaka Database y'Urubyiruko Rusoza Amasomo",
+      "youth-development": "Inkingi ya 2 · Ubuzima Bwose (Umubiri, Umutwe, Ubukungu, Imibereho n'Umutima)",
+      "leadership": "Inkingi ya 3 · Leadership Academy, Shadow Leadership & Inteko y'Urubyiruko",
+      "investment": "Inkingi ya 4 · Investment Lab, Koperative n'Imishinga Migari",
+      "achievements": "Inkingi ya 5 · Profile y'Ibigwi & Kurinda Impano (Intellectual Property)"
+    },
+    "supportNeeds": {
+      "employment": "Guhuzwa n'Akazi",
+      "internship": "Imenyerezamwuga (Internship)",
+      "capital_investors": "Abashoramari, Inguzanyo n'Abaterankunga",
+      "leadership_academy": "Amahugurwa y'Amezi 3 y'Ubuyobozi",
+      "ip_legal_protection": "Kwandikisha Ibigwi & Ubufasha mu Mategeko (IP)",
+      "holistic_mentorship": "Ubujyanama ku Buzima & Abayobozi Bakuru"
+    },
+    "inquiryTypes": {
+      "general": "Inama Nkuru y'Abashinze & Ububiko (Kuwa Mbere 15:00–17:00)",
+      "partnership": "Abaterankunga & Abafatanyabikorwa",
+      "mentorship": "Abajyanama Bakuru & Shadow Leadership",
+      "media": "Inyandiko, Itumanaho & Inteko y'Urubyiruko",
+      "support": "Investment Lab, Imishinga & Uburinzi mu Mategeko (IP)"
+    }
+  },
+  "errors": {
+    "fullNameMin": "Nyamuneka andika amazina yawe yose (nibura inyuguti 2).",
+    "emailInvalid": "Nyamuneka andika imeyili ikora neza.",
+    "phoneMin": "Nyamuneka andika nimero ya telefoni cyangwa WhatsApp ikora.",
+    "districtRequired": "Nyamuneka garagaza aho uherereye (Akarere / Umurenge).",
+    "ageGroupRequired": "Nyamuneka hitamo ikigero cy'imyaka.",
+    "educationRequired": "Nyamuneka hitamo icyiciro cy'amasomo.",
+    "schoolRequired": "Nyamuneka andika ishuri cyangwa kaminuza wizeho.",
+    "fieldOfStudyRequired": "Nyamuneka garagaza ishami wize cyangwa umwuga wawe.",
+    "graduationYearInvalid": "Andika umwaka w'imibare 4 (urugero: 2026).",
+    "skillsMin": "Nyamuneka garagaza ubumenyi bwawe bwihariye.",
+    "achievementsRequired": "Nyamuneka garagaza nibura igikorwa kimwe cyangwa igigwi wagize.",
+    "careerGoalRequired": "Nyamuneka sobanura icyo wifuza gukora cyangwa kubaka.",
+    "supportNeedsRequired": "Hitamo nibura inzira imwe y'ubufasha wifuza.",
+    "motivationMin": "Nyamuneka sobanura nibura mu nyuguti 20 impamvu yawe.",
+    "consentRequired": "Ugomba kwemera amabwiriza yo kurinda amakuru (Data Privacy) mbere yo kohereza.",
+    "subjectMin": "Impamvu y'ubutumwa igomba kugira nibura inyuguti 4.",
+    "messageMin": "Ubutumwa bugomba kugira nibura inyuguti 15.",
+    "passwordMin": "Ijambo ry'ibanga rigomba kugira nibura inyuguti 8.",
+    "loginPasswordRequired": "Nyamuneka andika ijambo ry'ibanga ryawe.",
+    "headlineMin": "Nyamuneka andika incamake ngufi (nibura inyuguti 4)."
+  },
+  "pagination": {
+    "stepCounter": "Urupapuro {{current}} kuri {{total}}",
+    "nextStep": "Komeza",
+    "prevStep": "Subira Inyuma",
+    "submitForm": "Ohereza Ubusabe",
+    "submitMessage": "Ohereza Ubutumwa",
+    "completeAccount": "Fungura Konti muri Database",
+    "editSection": "Hindura",
+    "showingRange": "Bigaragaza {{start}}–{{end}} kuri {{total}}",
+    "pageLabel": "Urupapuro {{page}} / {{totalPages}}",
+    "previousPage": "Ibiri inyuma",
+    "nextPage": "Ibikurikira"
+  },
+  "steps": {
+    "membership": [
+      { "code": "01", "title": "Umwirondoro & Icyiciro" },
+      { "code": "02", "title": "Ishuri, Ishami & Ubumenyi" },
+      { "code": "03", "title": "Ibigwi, Intego & Inkingi" },
+      { "code": "04", "title": "Isuzuma & Data Privacy" }
+    ],
+    "contact": [
+      { "code": "01", "title": "Urwego Rwandikirwa" },
+      { "code": "02", "title": "Umwirondoro Wawe" },
+      { "code": "03", "title": "Ubutumwa & Kohereza" }
+    ],
+    "memberRegister": [
+      { "code": "01", "title": "Konti & Aho Ubarizwa" },
+      { "code": "02", "title": "Database & Ubwirinzi" }
+    ]
+  },
+  "sections": {
+    "identity": "01 · Umwirondoro, Aho Aherereye & Icyiciro",
+    "background": "02 · Ishuri/Kaminuza, Ishami Yize & Ubumenyi Bwihariye",
+    "motivation": "03 · Ibigwi, Icyo Ashaka Gukora & Inkingi",
+    "review": "04 · Kurinda Impano (IP), Isuzuma & Data Privacy",
+    "contactDetails": "02 · Umwirondoro w'Uwanditse",
+    "inquiryTopic": "01 · Hitamo Urwego rwa Taskforce",
+    "yourMessage": "03 · Ibisobanuro by'Ubutumwa"
+  },
+  "reviewSummaryTitle": "Emeza Amakuru yawe ya Database y'Urubyiruko",
+  "privacyPledge": "Amakuru yawe arinzwe n'amahame ya Data Privacy mu nkingi ya 1 na 5 — nta makuru atangwa ku bandi ntabiherewe uburenganzira.",
+  "success": {
+    "membershipSubmitted": "Ubusabe bwawe n'amakuru ya Youth Database byakiriwe muri Inzozi Library Nyakaliro.",
+    "contactSubmitted": "Ubutumwa bwawe bwanditswe ku rutonde rw'Ububiko n'Inama Nkuru yo kuwa Mbere.",
+    "profileUpdated": "Umwirondoro wawe wa Youth Database n'igenzura ry'ibanga byabitswe.",
+    "opportunityApplied": "Ubusabe bwawe kuri aya mahirwe bwanditswe mu biro byawe.",
+    "sendAnother": "Ohereza Ikindi"
+  }
+}

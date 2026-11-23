@@ -1,0 +1,761 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import { Input, Textarea } from '@/src/components/ui/input';
+import { Label } from '@/src/components/ui/label';
+import { Switch } from '@/src/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/src/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/src/components/ui/select';
+import { useAuth } from '@/src/app/authContext';
+import { useAdminOverview } from '@/src/hooks/useFoundationData';
+import { adminApi } from '@/src/services/api';
+import { computeTranslationCompleteness } from '@/src/utils/cmsHelpers';
+import type {
+  ArticleStatus,
+  CmsPage,
+  NewsArticle,
+  NewsCategory,
+  Opportunity,
+  OpportunityCategory,
+  PillarId,
+  Program,
+  ProgramApprovalStatus,
+  ProgramCategory,
+  Project,
+  ProjectStatus,
+} from '@/src/types/foundation';
+
+function BilingualIndicator({ enOk, rwOk }: { enOk: boolean; rwOk: boolean }) {
+  const { t } = useTranslation('dashboard');
+  return (
+    <span className="text-xs font-medium text-[#4D5B56]">
+      {enOk ? t('admin.enReady') : 'EN Missing'} ·{' '}
+      <span className={rwOk ? 'text-[#174B3A]' : 'text-[#D97716] font-semibold'}>
+        {rwOk ? t('admin.rwReady') : t('admin.rwMissing')}
+      </span>
+    </span>
+  );
+}
+
+export function AdminPagesManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [editing, setEditing] = useState<CmsPage | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const [titleEn, setTitleEn] = useState('');
+  const [titleRw, setTitleRw] = useState('');
+  const [subEn, setSubEn] = useState('');
+  const [subRw, setSubRw] = useState('');
+  const [bodyEn, setBodyEn] = useState('');
+  const [bodyRw, setBodyRw] = useState('');
+  const [status, setStatus] = useState<ArticleStatus>('draft');
+
+  const openEditor = (page?: CmsPage) => {
+    setEditing(page || null);
+    setTitleEn(page?.title.en || '');
+    setTitleRw(page?.title.rw || '');
+    setSubEn(page?.subtitle.en || '');
+    setSubRw(page?.subtitle.rw || '');
+    setBodyEn(page?.body.en || '');
+    setBodyRw(page?.body.rw || '');
+    setStatus(page?.status || 'draft');
+    setOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!adminToken || !titleEn.trim()) return;
+    const payload = {
+      title: { en: titleEn, rw: titleRw },
+      subtitle: { en: subEn, rw: subRw },
+      body: { en: bodyEn, rw: bodyRw },
+      seoDescription: { en: subEn, rw: subRw },
+      status,
+    };
+    try {
+      if (editing) await adminApi.updatePage(adminToken, editing.id, payload);
+      else await adminApi.createPage(adminToken, payload);
+      toast.success(t('common:save'));
+      setOpen(false);
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          {t('dashboard:admin.nav.pages')}
+        </h1>
+        <Button onClick={() => openEditor()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{t('dashboard:admin.createNew')}</span>
+        </Button>
+      </div>
+
+      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+        {(data?.pages || []).map((p) => {
+          const comp = computeTranslationCompleteness([
+            { key: 'title', value: p.title },
+            { key: 'body', value: p.body },
+          ]);
+          return (
+            <div key={p.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="font-display font-bold text-[#222C29]">{p.title.en}</div>
+                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                  <span>/{p.slug}</span>
+                  <span>·</span>
+                  <span>{p.status}</span>
+                  <span>·</span>
+                  <BilingualIndicator enOk={comp.enComplete} rwOk={comp.rwComplete} />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => openEditor(p)}>
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('dashboard:admin.edit')}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Delete ${p.title.en}`}
+                  onClick={async () => {
+                    if (!adminToken) return;
+                    await adminApi.deletePage(adminToken, p.id);
+                    await refetch();
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-red-700" />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="en">
+            <TabsList className="mb-4">
+              <TabsTrigger value="en">English (EN)</TabsTrigger>
+              <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
+            </TabsList>
+            <TabsContent value="en" className="space-y-3">
+              <Label>Title (EN)</Label>
+              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Label>Subtitle (EN)</Label>
+              <Input value={subEn} onChange={(e) => setSubEn(e.target.value)} />
+              <Label>Body (EN)</Label>
+              <Textarea rows={5} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+            </TabsContent>
+            <TabsContent value="rw" className="space-y-3">
+              <Label>Umutwe (RW)</Label>
+              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Label>Incamake (RW)</Label>
+              <Input value={subRw} onChange={(e) => setSubRw(e.target.value)} />
+              <Label>Inyandiko (RW)</Label>
+              <Textarea rows={5} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
+            </TabsContent>
+          </Tabs>
+          <div className="flex items-center justify-between pt-3">
+            <Select value={status} onValueChange={(v) => setStatus(v as ArticleStatus)}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="published">Published</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={handleSave}>{t('common:save')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function AdminProgramsManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [editing, setEditing] = useState<Program | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const [titleEn, setTitleEn] = useState('');
+  const [titleRw, setTitleRw] = useState('');
+  const [summaryEn, setSummaryEn] = useState('');
+  const [summaryRw, setSummaryRw] = useState('');
+  const [descEn, setDescEn] = useState('');
+  const [descRw, setDescRw] = useState('');
+  const [category, setCategory] = useState<ProgramCategory>('leadership-academy');
+  const [pillarId, setPillarId] = useState<PillarId>('leadership');
+  const [approvalStatus, setApprovalStatus] = useState<ProgramApprovalStatus>('pending_approval');
+  const [approvedByBoard, setApprovedByBoard] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  const openEditor = (p?: Program) => {
+    setEditing(p || null);
+    setTitleEn(p?.title.en || '');
+    setTitleRw(p?.title.rw || '');
+    setSummaryEn(p?.summary.en || '');
+    setSummaryRw(p?.summary.rw || '');
+    setDescEn(p?.description.en || '');
+    setDescRw(p?.description.rw || '');
+    setCategory(p?.category || 'leadership-academy');
+    setPillarId(p?.pillarId || 'leadership');
+    setApprovalStatus(p?.approvalStatus || 'pending_approval');
+    setApprovedByBoard(Boolean(p?.approvedByBoard));
+    setRegistrationOpen(Boolean(p?.registrationOpen));
+    setOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!adminToken || !titleEn.trim()) return;
+    const payload = {
+      title: { en: titleEn, rw: titleRw },
+      summary: { en: summaryEn, rw: summaryRw },
+      description: { en: descEn, rw: descRw },
+      category,
+      pillarId,
+      approvalStatus,
+      approvedByBoard,
+      registrationOpen,
+    };
+    try {
+      if (editing) await adminApi.updateProgram(adminToken, editing.id, payload);
+      else await adminApi.createProgram(adminToken, payload);
+      toast.success(t('common:save'));
+      setOpen(false);
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          {t('dashboard:admin.nav.programs')}
+        </h1>
+        <Button onClick={() => openEditor()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{t('dashboard:admin.createNew')}</span>
+        </Button>
+      </div>
+
+      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+        {(data?.programs || []).map((p) => {
+          const comp = computeTranslationCompleteness([
+            { key: 'title', value: p.title },
+            { key: 'summary', value: p.summary },
+          ]);
+          return (
+            <div key={p.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="font-display font-bold text-[#222C29]">{p.title.en}</div>
+                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                  <span>{p.approvalStatus}</span>
+                  <span>·</span>
+                  <span>{p.approvedByBoard ? 'Board Approved' : 'Internal Proposal'}</span>
+                  <span>·</span>
+                  <BilingualIndicator enOk={comp.enComplete} rwOk={comp.rwComplete} />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => openEditor(p)}>
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('dashboard:admin.edit')}</span>
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="en">
+            <TabsList className="mb-4">
+              <TabsTrigger value="en">English (EN)</TabsTrigger>
+              <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
+            </TabsList>
+            <TabsContent value="en" className="space-y-3">
+              <Label>Program Title (EN)</Label>
+              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Label>Summary (EN)</Label>
+              <Textarea rows={2} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+              <Label>Full Description (EN)</Label>
+              <Textarea rows={4} value={descEn} onChange={(e) => setDescEn(e.target.value)} />
+            </TabsContent>
+            <TabsContent value="rw" className="space-y-3">
+              <Label>Izina rya Gahunda (RW)</Label>
+              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Label>Incamake (RW)</Label>
+              <Textarea rows={2} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+              <Label>Ibisobanuro Birambuye (RW)</Label>
+              <Textarea rows={4} value={descRw} onChange={(e) => setDescRw(e.target.value)} />
+            </TabsContent>
+          </Tabs>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div>
+              <Label className="mb-1 block">Pillar</Label>
+              <Select value={pillarId} onValueChange={(v) => setPillarId(v as PillarId)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="youth-database">Youth Database</SelectItem>
+                  <SelectItem value="youth-development">Holistic Development</SelectItem>
+                  <SelectItem value="leadership">Leadership</SelectItem>
+                  <SelectItem value="investment">Investment & Entrepreneurship</SelectItem>
+                  <SelectItem value="achievements">Achievements</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="mb-1 block">Category</Label>
+              <Select value={category} onValueChange={(v) => setCategory(v as ProgramCategory)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="leadership-academy">Leadership Academy</SelectItem>
+                  <SelectItem value="youth-mentorship">Youth Mentorship</SelectItem>
+                  <SelectItem value="wellness">Physical & Mental Wellness</SelectItem>
+                  <SelectItem value="financial-literacy">Financial Literacy</SelectItem>
+                  <SelectItem value="innovation-entrepreneurship">Innovation & Entrepreneurship</SelectItem>
+                  <SelectItem value="bootcamps">Youth Bootcamps</SelectItem>
+                  <SelectItem value="community-engagement">Community Engagement</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="mb-1 block">Approval Status</Label>
+              <Select value={approvalStatus} onValueChange={(v) => setApprovalStatus(v as ProgramApprovalStatus)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending_approval">Pending Board Approval</SelectItem>
+                  <SelectItem value="approved_active">Approved · Active</SelectItem>
+                  <SelectItem value="approved_upcoming">Approved · Upcoming</SelectItem>
+                  <SelectItem value="archived">Archived</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EEF2EE]">
+            <div className="flex items-center gap-3">
+              <Switch checked={approvedByBoard} onCheckedChange={setApprovedByBoard} id="board-app" />
+              <Label htmlFor="board-app">Board Authorized for Public Display</Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch checked={registrationOpen} onCheckedChange={setRegistrationOpen} id="reg-open" />
+              <Label htmlFor="reg-open">Registration Open</Label>
+            </div>
+            <Button onClick={handleSave}>{t('common:save')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function AdminProjectsManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Project | null>(null);
+  const [titleEn, setTitleEn] = useState('');
+  const [titleRw, setTitleRw] = useState('');
+  const [summaryEn, setSummaryEn] = useState('');
+  const [summaryRw, setSummaryRw] = useState('');
+  const [status, setStatus] = useState<ProjectStatus>('in_progress');
+  const [verified, setVerified] = useState(false);
+
+  const openEditor = (proj?: Project) => {
+    setEditing(proj || null);
+    setTitleEn(proj?.title.en || '');
+    setTitleRw(proj?.title.rw || '');
+    setSummaryEn(proj?.summary.en || '');
+    setSummaryRw(proj?.summary.rw || '');
+    setStatus(proj?.status || 'in_progress');
+    setVerified(Boolean(proj?.verified));
+    setOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!adminToken || !titleEn.trim()) return;
+    const payload = {
+      title: { en: titleEn, rw: titleRw },
+      summary: { en: summaryEn, rw: summaryRw },
+      status,
+      verified,
+    };
+    if (editing) await adminApi.updateProject(adminToken, editing.id, payload);
+    else await adminApi.createProject(adminToken, payload);
+    toast.success(t('common:save'));
+    setOpen(false);
+    await refetch();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          {t('dashboard:admin.nav.projects')}
+        </h1>
+        <Button onClick={() => openEditor()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{t('dashboard:admin.createNew')}</span>
+        </Button>
+      </div>
+      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+        {(data?.projects || []).map((proj) => (
+          <div key={proj.id} className="p-5 flex items-center justify-between gap-4">
+            <div>
+              <div className="font-display font-bold text-[#222C29]">{proj.title.en}</div>
+              <div className="text-xs text-[#4D5B56] mt-1">
+                {proj.status} · {proj.verified ? 'Verified Public Record' : 'Unverified Draft'}
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => openEditor(proj)}>
+              {t('dashboard:admin.edit')}
+            </Button>
+          </div>
+        ))}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="en">
+            <TabsList className="mb-4">
+              <TabsTrigger value="en">English (EN)</TabsTrigger>
+              <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
+            </TabsList>
+            <TabsContent value="en" className="space-y-3">
+              <Label>Title (EN)</Label>
+              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Label>Summary (EN)</Label>
+              <Textarea rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+            </TabsContent>
+            <TabsContent value="rw" className="space-y-3">
+              <Label>Izina (RW)</Label>
+              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Label>Incamake (RW)</Label>
+              <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+            </TabsContent>
+          </Tabs>
+          <div className="flex items-center justify-between pt-3">
+            <Select value={status} onValueChange={(v) => setStatus(v as ProjectStatus)}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="planned">Planned</SelectItem>
+              </SelectContent>
+            </Select>
+            <div className="flex items-center gap-2">
+              <Switch checked={verified} onCheckedChange={setVerified} id="proj-ver" />
+              <Label htmlFor="proj-ver">Verified</Label>
+            </div>
+            <Button onClick={handleSave}>{t('common:save')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function AdminNewsManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<NewsArticle | null>(null);
+  const [titleEn, setTitleEn] = useState('');
+  const [titleRw, setTitleRw] = useState('');
+  const [excerptEn, setExcerptEn] = useState('');
+  const [excerptRw, setExcerptRw] = useState('');
+  const [bodyEn, setBodyEn] = useState('');
+  const [bodyRw, setBodyRw] = useState('');
+  const [category, setCategory] = useState<NewsCategory>('announcement');
+  const [status, setStatus] = useState<ArticleStatus>('published');
+
+  const openEditor = (item?: NewsArticle) => {
+    setEditing(item || null);
+    setTitleEn(item?.title.en || '');
+    setTitleRw(item?.title.rw || '');
+    setExcerptEn(item?.excerpt.en || '');
+    setExcerptRw(item?.excerpt.rw || '');
+    setBodyEn(item?.body.en || '');
+    setBodyRw(item?.body.rw || '');
+    setCategory(item?.category || 'announcement');
+    setStatus(item?.status || 'published');
+    setOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!adminToken || !titleEn.trim()) return;
+    const payload = {
+      title: { en: titleEn, rw: titleRw },
+      excerpt: { en: excerptEn, rw: excerptRw },
+      body: { en: bodyEn, rw: bodyRw },
+      category,
+      status,
+    };
+    if (editing) await adminApi.updateNews(adminToken, editing.id, payload);
+    else await adminApi.createNews(adminToken, payload);
+    toast.success(t('common:save'));
+    setOpen(false);
+    await refetch();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          {t('dashboard:admin.nav.news')}
+        </h1>
+        <Button onClick={() => openEditor()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{t('dashboard:admin.createNew')}</span>
+        </Button>
+      </div>
+
+      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+        {(data?.news || []).map((n) => {
+          const comp = computeTranslationCompleteness([
+            { key: 'title', value: n.title },
+            { key: 'body', value: n.body },
+          ]);
+          return (
+            <div key={n.id} className="p-5 flex items-center justify-between gap-4">
+              <div>
+                <div className="font-display font-bold text-[#222C29]">{n.title.en}</div>
+                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                  <span>{n.category}</span>
+                  <span>·</span>
+                  <span>{n.status}</span>
+                  <span>·</span>
+                  <BilingualIndicator enOk={comp.enComplete} rwOk={comp.rwComplete} />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => openEditor(n)}>
+                  {t('dashboard:admin.edit')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Delete ${n.title.en}`}
+                  onClick={async () => {
+                    if (!adminToken) return;
+                    await adminApi.deleteNews(adminToken, n.id);
+                    await refetch();
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-red-700" />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="en">
+            <TabsList className="mb-4">
+              <TabsTrigger value="en">English (EN)</TabsTrigger>
+              <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
+            </TabsList>
+            <TabsContent value="en" className="space-y-3">
+              <Label>Headline (EN)</Label>
+              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Label>Excerpt (EN)</Label>
+              <Textarea rows={2} value={excerptEn} onChange={(e) => setExcerptEn(e.target.value)} />
+              <Label>Body (EN)</Label>
+              <Textarea rows={4} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+            </TabsContent>
+            <TabsContent value="rw" className="space-y-3">
+              <Label>Umutwe w'Inkuru (RW)</Label>
+              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Label>Incamake (RW)</Label>
+              <Textarea rows={2} value={excerptRw} onChange={(e) => setExcerptRw(e.target.value)} />
+              <Label>Inkuru Yose (RW)</Label>
+              <Textarea rows={4} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
+            </TabsContent>
+          </Tabs>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+            <Select value={category} onValueChange={(v) => setCategory(v as NewsCategory)}>
+              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="announcement">Announcement</SelectItem>
+                <SelectItem value="program-update">Program Update</SelectItem>
+                <SelectItem value="community">Community</SelectItem>
+                <SelectItem value="leadership">Leadership</SelectItem>
+                <SelectItem value="opportunity-alert">Opportunity Alert</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={status} onValueChange={(v) => setStatus(v as ArticleStatus)}>
+              <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="published">Published</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={handleSave}>{t('common:save')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export function AdminOpportunitiesManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Opportunity | null>(null);
+  const [titleEn, setTitleEn] = useState('');
+  const [titleRw, setTitleRw] = useState('');
+  const [summaryEn, setSummaryEn] = useState('');
+  const [summaryRw, setSummaryRw] = useState('');
+  const [organization, setOrganization] = useState('Youth Ever Taskforce Foundation');
+  const [deadline, setDeadline] = useState('2027-01-31');
+  const [category, setCategory] = useState<OpportunityCategory>('training');
+
+  const openEditor = (opp?: Opportunity) => {
+    setEditing(opp || null);
+    setTitleEn(opp?.title.en || '');
+    setTitleRw(opp?.title.rw || '');
+    setSummaryEn(opp?.summary.en || '');
+    setSummaryRw(opp?.summary.rw || '');
+    setOrganization(opp?.organization || 'Youth Ever Taskforce Foundation');
+    setDeadline(opp?.deadline || '2027-01-31');
+    setCategory(opp?.category || 'training');
+    setOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!adminToken || !titleEn.trim()) return;
+    const payload = {
+      title: { en: titleEn, rw: titleRw },
+      summary: { en: summaryEn, rw: summaryRw },
+      description: { en: summaryEn, rw: summaryRw },
+      organization,
+      deadline,
+      category,
+      status: 'open' as const,
+    };
+    if (editing) await adminApi.updateOpportunity(adminToken, editing.id, payload);
+    else await adminApi.createOpportunity(adminToken, payload);
+    toast.success(t('common:save'));
+    setOpen(false);
+    await refetch();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          {t('dashboard:admin.nav.opportunities')}
+        </h1>
+        <Button onClick={() => openEditor()}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{t('dashboard:admin.createNew')}</span>
+        </Button>
+      </div>
+      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+        {(data?.opportunities || []).map((o) => (
+          <div key={o.id} className="p-5 flex items-center justify-between gap-4">
+            <div>
+              <div className="font-display font-bold text-[#222C29]">{o.title.en}</div>
+              <div className="text-xs text-[#4D5B56] mt-1">
+                {o.category} · {o.organization} · {o.deadline}
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => openEditor(o)}>
+              {t('dashboard:admin.edit')}
+            </Button>
+          </div>
+        ))}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="en">
+            <TabsList className="mb-4">
+              <TabsTrigger value="en">English (EN)</TabsTrigger>
+              <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
+            </TabsList>
+            <TabsContent value="en" className="space-y-3">
+              <Label>Title (EN)</Label>
+              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Label>Summary (EN)</Label>
+              <Textarea rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+            </TabsContent>
+            <TabsContent value="rw" className="space-y-3">
+              <Label>Izina (RW)</Label>
+              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Label>Incamake (RW)</Label>
+              <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+            </TabsContent>
+          </Tabs>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <Input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organization" />
+            <Input value={deadline} onChange={(e) => setDeadline(e.target.value)} placeholder="YYYY-MM-DD" />
+            <Select value={category} onValueChange={(v) => setCategory(v as OpportunityCategory)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="employment">Employment</SelectItem>
+                <SelectItem value="internship">Internship</SelectItem>
+                <SelectItem value="scholarship">Scholarship</SelectItem>
+                <SelectItem value="mentorship">Mentorship</SelectItem>
+                <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
+                <SelectItem value="training">Training</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex justify-end pt-3">
+            <Button onClick={handleSave}>{t('common:save')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -1,0 +1,174 @@
+{
+  "hero": {
+    "eyebrow": "Inzozi Library · Nyakaliro, Rwanda",
+    "title": "Kubaka Ubushobozi bw'Urubyiruko. Kurinda Impano. Kurema Impinduka.",
+    "description": "Duhuza, dutegura kandi twongerera ubushobozi urubyiruko kugira ngo rube abayobozi, abahanzi b'udushya n'abatanga impinduka zirambye mu muryango.",
+    "primaryCta": "Reba Ibikorwa Byacu",
+    "secondaryCta": "Ba Umunyamuryango",
+    "imageAlt": "Urubyiruko rw'Abanyarwanda ruri gufatanya mu masomo no kungurana ibitekerezo ku meza yo mu isomero rifite urumuri",
+    "prevSlide": "Ifoto ibanza",
+    "nextSlide": "Ifoto ikurikira",
+    "pauseSlides": "Hagarika iyerekana",
+    "playSlides": "Komeza iyerekana",
+    "slides": [
+      {
+        "label": "Icyicaro muri Inzozi Library",
+        "alt": "Urubyiruko rw'Abanyarwanda ruri gufatanya mu masomo no kungurana ibitekerezo ku meza yo mu isomero rifite urumuri"
+      },
+      {
+        "label": "Ubuyobozi n'Ibiganiro",
+        "alt": "Umukobwa w'Umunyarwandakazi atanga igitekerezo mu mahugurwa y'ubuyobozi bw'urubyiruko"
+      },
+      {
+        "label": "Ikoranabuhanga n'Udushya",
+        "alt": "Urubyiruko rw'Abanyarwanda ruri gukorera hamwe kuri mudasobwa mu mahugurwa y'ikoranabuhanga"
+      },
+      {
+        "label": "Ibikorwa by'Umuryango",
+        "alt": "Urubyiruko rw'abakorerabushake muri gahunda z'impinduka mu muryango i Nyakaliro"
+      }
+    ]
+  },
+  "whoWeAre": {
+    "kicker": "Abo Turibo",
+    "title": "Umuryango Wigenga Uyobowe n'Urubyiruko Ukorera i Nyakaliro",
+    "paragraph1": "Youth Ever Taskforce Foundation ni umuryango wigenga utari uwa leta uyobowe n'urubyiruko, ufite icyicaro muri Inzozi Library i Nyakaliro mu Rwanda. Twashyiriweho gufasha urubyiruko kubona umurongo uhamye mu burezi, ubuyobozi no guhanga imirimo aho kwirwanaho rwenyine.",
+    "paragraph2": "Binyuze mu bujyanama bw'abahanga, inyigisho z'ubuyobozi, guteza imbere ba rwiyemezamirimo no kubika neza ibyagezweho, twubaka inzira zirambye zihuza impano z'urubyiruko n'impinduka mu muryango mugari.",
+    "cta": "Soma Amateka Yacu",
+    "overlayPrimary": "Uyobowe n'Urubyiruko",
+    "overlaySecondary": "Inzozi Library · Nyakaliro",
+    "pullQuote": "Kurinda Impano. Kubaka Ejo Hazaza.",
+    "bridgeBanner": "Dufashe guhindura impano z'urubyiruko mo impinduka zirambye.",
+    "bridgeCta": "Gira Uruhare"
+  },
+  "visionMission": {
+    "kicker": "Umurongo w'Ikigo",
+    "title": "Tuyobowe n'Intego, Twubakiye ku Kuri no Kubazwa Inshingano",
+    "visionTitle": "Icyerekezo Cyacu",
+    "visionText": "Igisekuru cy'abayobozi bakiri bato bashoboye, bafite indangagaciro kandi bahanga udushya mu Rwanda no hanze yarwo, aho impano zabo zirindwa, zigahuzwa n'amahirwe nyayo kandi zigakoreshwa mu mpinduka zirambye.",
+    "missionTitle": "Intego Nyamukuru Yacu",
+    "missionText": "Guhuza, gutegura no guteza imbere urubyiruko binyuze mu bubiko bw'amakuru y'imyuga, iterambere rirambye ry'ubushobozi, imiyoborere myiza, guteza imbere imishinga no kurinda ibikorwa byagezweho."
+  },
+  "pillars": {
+    "kicker": "Ibyo Dukora",
+    "title": "Inkingi Eshanu Z'Ingenzi ku Rubyiruko",
+    "subtitle": "Buri gikorwa cya Youth Ever Taskforce Foundation gishingiye ku nkingi eshanu zuzuzanya zigamije kurinda no gukuza impano y'urubyiruko mu byiciro byose.",
+    "exploreAll": "Reba Inkingi Zose"
+  },
+  "featuredPrograms": {
+    "kicker": "Gahunda Zemejwe n'Ikigo",
+    "title": "Gahunda Z'Ingenzi",
+    "subtitle": "Gahunda zashyizwe ahagaragara ni izemejwe ku mugaragaro n'inama y'ubuyobozi bw'ikigo gusa. Buri cyiciro gihuza ubumenyi ngiro n'ubujyanama.",
+    "viewAll": "Reba Gahunda Zose",
+    "spotlightLabel": "Gahunda Yemejwe Iri Gukora"
+  },
+  "waysToEngage": {
+    "kicker": "Uburyo bwo Kugira Uruhare",
+    "title": "Gira Uruhare mu Mpinduka Zirambye",
+    "subtitle": "Hari inzira enye zigaragara zo kugira uruhare muri Youth Ever Taskforce Foundation no kongerera urubyiruko amahirwe i Nyakaliro.",
+    "items": {
+      "member": {
+        "title": "Ba Umunyamuryango",
+        "description": "Iyandikishe mu bubiko burindwa kandi winjire mu byiciro by'ubuyobozi n'imyuga."
+      },
+      "mentor": {
+        "title": "Tanga Ubujyanama",
+        "description": "Sangiza urubyiruko ubunararibonye mu kazi, amasomo n'imiyoborere myiza."
+      },
+      "volunteer": {
+        "title": "Ba Umukorerabushake",
+        "description": "Fasha mu mahugurwa, ibikorwa by'isomero n'imishinga y'abaturage muri Inzozi Library."
+      },
+      "partner": {
+        "title": "Fatanya Natwe",
+        "description": "Dukorane kuri buruse, imenyerezamwuga n'imishinga yemejwe y'urubyiruko."
+      }
+    }
+  },
+  "impactSection": {
+    "kicker": "Umusaruro Ugaragara kandi Wizewe",
+    "title": "Impinduka Nyazo Zitangirira ku Bikorwa Byagenzuwe",
+    "subtitle": "Dutangaza gusa imibare n'amakuru byagenzuwe mu bubiko bw'ikigo. Uko ibyiciro n'imishinga irangira ikanagenzurwa, ibyavuyemo bishyirwa ahagaragara hano.",
+    "viewImpact": "Reba Umusaruro Wacu",
+    "statLabels": {
+      "strategicPillars": "Inkingi Z'Ingenzi",
+      "approvedPrograms": "Gahunda Zemejwe",
+      "verifiedProjects": "Imishinga Yagenzuwe",
+      "openOpportunities": "Amahirwe Afunguye"
+    },
+    "transparencyNote": "Imibare igaragaza ibikorwa nyakuri byamaze kwandikwa no kwemezwa mu bubiko bw'ikigo. Ntitwigera dutangaza imibare y'ibihimbano."
+  },
+  "stories": {
+    "kicker": "Amajwi y'Urubyiruko",
+    "title": "Ibitekerezo by'Abitabira Gahunda n'Abajyanama",
+    "subtitle": "Ubuhamya n'ubunararibonye bw'urubyiruko rwitabira gahunda z'ikigo muri Inzozi Library.",
+    "consentNote": "Imyirondoro igaragara aha ni iy'abanyamuryango bahisemo kuyishyira ku mugaragaro binyuze mu buryo bwabo bwo gucunga ibanga.",
+    "defaultQuotes": [
+      {
+        "quote": "Kugira ahantu hihariye muri Inzozi Library aho urubyiruko rwandikisha intego zarwo, rukabona abajyanama rukanategura imishinga, bihindura inzozi zitatanye mo ibikorwa bifite gahunda.",
+        "name": "Uwitabiriye Icyiciro cy'Ubujyanama",
+        "role": "Ubuyobozi n'Ibiganiro ku Mibereho · Nyakaliro",
+        "context": "Igitekerezo cyavuye mu mahugurwa (Izina ryarindwa igihe cyose nyiraryo ataryemeye)"
+      },
+      {
+        "quote": "Amasomo yo kwihangira imirimo yibanda ku kubara inyungu nyayo, imiyoborere y'amakoperative n'icungamari ritari mu magambo gusa, bifasha ba rwiyemezamirimo bato gutegura imishinga yizewe.",
+        "name": "Uwitabiriye Amahugurwa y'Imishinga",
+        "role": "Udushya no Kwihangira Imirimo · Nyakaliro",
+        "context": "Ubuhamya bw'amahugurwa"
+      }
+    ]
+  },
+  "opportunitiesSection": {
+    "kicker": "Imirimo n'Iterambere",
+    "title": "Amahirwe Ahari Ubu",
+    "subtitle": "Buri mahirwe ya buruse, imenyerezamwuga, akazi, ubujyanama n'amahugurwa yagenzuwe ku nyungu z'urubyiruko.",
+    "viewAll": "Reba Amahirwe Yose"
+  },
+  "partnerships": {
+    "kicker": "Ubufatanye bw'Inzego",
+    "title": "Abafatanyabikorwa n'Uruhare rw'Abandi",
+    "subtitle": "Dukorana n'amasomero, ibigo by'amashuri, abayobozi b'imiryango n'abafatanyabikorwa biyemeje guteza imbere urubyiruko mu mucyo.",
+    "partnerCta": "Fatanya Natwe",
+    "inquireCta": "Vugana n'Ishami ry'Ubufatanye",
+    "collaborationTitle": "Ubaka Ubufatanye Bwizewe na Youth Ever Taskforce",
+    "collaborationSubtitle": "Ubufatanye bwose bw'inzego buyoborwa n'amasezerano asobanutse agamije impinduka zigaragara ku rubyiruko rw'i Nyakaliro no mu karere ka Rwamagana.",
+    "tracks": [
+      {
+        "title": "Gutera Inkunga Ibyiciro na Buruse",
+        "description": "Fatanya natwe mu gutera inkunga amasomo y'ubuyobozi, ikoranabuhanga n'imyiteguro ya buruse."
+      },
+      {
+        "title": "Imenyerezamwuga n'Imirimo",
+        "description": "Ha amahirwe abanyamuryango bacu yo kwimenyereza umwuga no gukora imishinga y'ikoranabuhanga."
+      },
+      {
+        "title": "Ibikoresho bya Inzozi Library",
+        "description": "Shyigikira isomero n'ibitabo, mudasobwa, interineti n'ibikoresho by'amahugurwa."
+      },
+      {
+        "title": "Ubujyanama mu Bucuruzi",
+        "description": "Tanga abajyanama bafasha ba rwiyemezamirimo bato gutegura imishinga irambye."
+      }
+    ]
+  },
+  "team": {
+    "kicker": "Ubuyobozi n'Imikorere",
+    "title": "Itsinda Riyobora Ibikorwa muri Inzozi Library",
+    "subtitle": "Ibikorwa bya Youth Ever Taskforce Foundation biyoborwa n'urubyiruko rwitanga, abafasha mu mahugurwa n'abajyanama b'umuryango.",
+    "viewAll": "Reba Itsinda n'Imiyoborere",
+    "joinCta": "Tanga Ubujyanama"
+  },
+  "newsSection": {
+    "kicker": "Amakuru y'Ikigo",
+    "title": "Amakuru n'Amatangazo",
+    "subtitle": "Soma amatangazo yemewe, amakuru ya gahunda n'ibiganiro byavuye muri Inzozi Library.",
+    "viewAll": "Amakuru Yose"
+  },
+  "membershipCta": {
+    "kicker": "Injira mu Muryango",
+    "title": "Hamwe, Twarinda Impano y'Urubyiruko",
+    "description": "Waba uri umunyeshuri ushaka umujyanama, umuhanga utegura umushinga, cyangwa umujyanama witeguye gusangiza ubumenyi abato, umwanya wawe uri hano.",
+    "primaryBtn": "Saba Kuba Umunyamuryango",
+    "secondaryBtn": "Ibiro by'Abanyamuryango"
+  }
+}
