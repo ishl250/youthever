@@ -731,10 +731,19 @@ export function AdminOpportunitiesManager() {
   const [titleRw, setTitleRw] = useState('');
   const [summaryEn, setSummaryEn] = useState('');
   const [summaryRw, setSummaryRw] = useState('');
+  const [descriptionEn, setDescriptionEn] = useState('');
+  const [descriptionRw, setDescriptionRw] = useState('');
   const [organization, setOrganization] = useState('Youth Ever Taskforce Foundation');
-  const [deadline, setDeadline] = useState('2027-01-31');
+  const [location, setLocation] = useState('Nyakaliro, Rwanda');
+  const [deadline, setDeadline] = useState('');
+  const [requirementsEn, setRequirementsEn] = useState('');
+  const [requirementsRw, setRequirementsRw] = useState('');
+  const [applicationUrl, setApplicationUrl] = useState('');
+  const [internalApply, setInternalApply] = useState(true);
   const [category, setCategory] = useState<OpportunityCategory>('training');
   const [status, setStatus] = useState<Opportunity['status']>('open');
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const openEditor = (opp?: Opportunity) => {
     setEditing(opp || null);
@@ -742,29 +751,55 @@ export function AdminOpportunitiesManager() {
     setTitleRw(opp?.title.rw || '');
     setSummaryEn(opp?.summary.en || '');
     setSummaryRw(opp?.summary.rw || '');
+    setDescriptionEn(opp?.description.en || '');
+    setDescriptionRw(opp?.description.rw || '');
     setOrganization(opp?.organization || 'Youth Ever Taskforce Foundation');
-    setDeadline(opp?.deadline || '2027-01-31');
+    setLocation(opp?.location || 'Nyakaliro, Rwanda');
+    setDeadline(opp?.deadline || '');
+    setRequirementsEn(opp?.requirements.en.join('\n') || '');
+    setRequirementsRw(opp?.requirements.rw.join('\n') || '');
+    setApplicationUrl(opp?.applicationUrl || '');
+    setInternalApply(opp?.internalApply ?? true);
     setCategory(opp?.category || 'training');
     setStatus(opp?.status || 'open');
     setOpen(true);
   };
 
   const handleSave = async () => {
-    if (!adminToken || !titleEn.trim()) return;
+    if (!adminToken) return;
+    if (!titleEn.trim()) {
+      toast.error('Please enter an English opportunity title.');
+      return;
+    }
+
+    setSaving(true);
     const payload = {
-      title: { en: titleEn, rw: titleRw },
-      summary: { en: summaryEn, rw: summaryRw },
-      description: { en: summaryEn, rw: summaryRw },
-      organization,
+      title: { en: titleEn.trim(), rw: titleRw.trim() },
+      summary: { en: summaryEn.trim(), rw: summaryRw.trim() },
+      description: { en: descriptionEn.trim(), rw: descriptionRw.trim() },
+      organization: organization.trim(),
+      location: location.trim(),
       deadline,
+      requirements: {
+        en: requirementsEn.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+        rw: requirementsRw.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+      },
+      applicationUrl: applicationUrl.trim() || undefined,
+      internalApply,
       category,
       status,
     };
-    if (editing) await adminApi.updateOpportunity(adminToken, editing.id, payload);
-    else await adminApi.createOpportunity(adminToken, payload);
-    toast.success(t('common:save'));
-    setOpen(false);
-    await refetch();
+    try {
+      if (editing) await adminApi.updateOpportunity(adminToken, editing.id, payload);
+      else await adminApi.createOpportunity(adminToken, payload);
+      await refetch();
+      toast.success(editing ? 'Opportunity updated' : 'Opportunity created');
+      setOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -780,7 +815,7 @@ export function AdminOpportunitiesManager() {
       </div>
       <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
         {(data?.opportunities || []).map((o) => (
-          <div key={o.id} className="p-5 flex items-center justify-between gap-4">
+          <div key={o.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="font-display font-bold text-[#222C29]">{o.title.en}</div>
               <div className="text-xs text-[#4D5B56] mt-1">
@@ -788,6 +823,17 @@ export function AdminOpportunitiesManager() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  o.status === 'open'
+                    ? 'bg-green-100 text-green-800'
+                    : o.status === 'closed'
+                      ? 'bg-[#EEF2EE] text-[#4D5B56]'
+                      : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {o.status}
+              </span>
               <Button variant="outline" size="sm" onClick={() => openEditor(o)}>
                 {t('dashboard:admin.edit')}
               </Button>
@@ -795,14 +841,19 @@ export function AdminOpportunitiesManager() {
                 variant="ghost"
                 size="sm"
                 aria-label={`Delete ${o.title.en}`}
+                disabled={deletingId === o.id}
                 onClick={async () => {
                   if (!adminToken) return;
+                  if (!window.confirm(`Delete "${o.title.en}"? This cannot be undone.`)) return;
+                  setDeletingId(o.id);
                   try {
                     await adminApi.deleteOpportunity(adminToken, o.id);
-                    toast.success('Opportunity deleted');
                     await refetch();
+                    toast.success('Opportunity deleted');
                   } catch (err) {
                     toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                  } finally {
+                    setDeletingId(null);
                   }
                 }}
               >
@@ -824,20 +875,35 @@ export function AdminOpportunitiesManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>Title (EN)</Label>
-              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input required value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Summary (EN)</Label>
               <Textarea rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+              <Label>Description (EN)</Label>
+              <Textarea rows={5} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} />
+              <Label>Requirements (EN, one per line)</Label>
+              <Textarea rows={3} value={requirementsEn} onChange={(e) => setRequirementsEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Izina (RW)</Label>
               <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
               <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+              <Label>Ubusobanuro (RW)</Label>
+              <Textarea rows={5} value={descriptionRw} onChange={(e) => setDescriptionRw(e.target.value)} />
+              <Label>Ibisabwa (RW, kimwe kuri buri murongo)</Label>
+              <Textarea rows={3} value={requirementsRw} onChange={(e) => setRequirementsRw(e.target.value)} />
             </TabsContent>
           </Tabs>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <Input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organization" />
-            <Input value={deadline} onChange={(e) => setDeadline(e.target.value)} placeholder="YYYY-MM-DD" />
+            <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
+            <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="Application deadline" />
+            <Input
+              type="url"
+              value={applicationUrl}
+              onChange={(e) => setApplicationUrl(e.target.value)}
+              placeholder="External application URL (optional)"
+            />
             <Select value={category} onValueChange={(v) => setCategory(v as OpportunityCategory)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -850,6 +916,10 @@ export function AdminOpportunitiesManager() {
               </SelectContent>
             </Select>
           </div>
+          <div className="flex items-center gap-3 pt-2">
+            <Switch checked={internalApply} onCheckedChange={setInternalApply} id="opportunity-internal-apply" />
+            <Label htmlFor="opportunity-internal-apply">Allow applications through the member portal</Label>
+          </div>
           <div className="flex items-center justify-between gap-3 pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as Opportunity['status'])}>
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
@@ -859,7 +929,9 @@ export function AdminOpportunitiesManager() {
                 <SelectItem value="draft">Draft</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSave}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving ? t('common:submitting') : status === 'draft' ? 'Save draft' : status === 'open' ? 'Publish opportunity' : 'Save changes'}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

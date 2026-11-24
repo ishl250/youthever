@@ -602,6 +602,7 @@ export function AdminSettingsManager() {
   const [linkedin, setLinkedin] = useState(data?.settings.socialLinks.linkedin || '');
   const [xLink, setXLink] = useState(data?.settings.socialLinks.x || '');
   const [instagram, setInstagram] = useState(data?.settings.socialLinks.instagram || '');
+  const [youtube, setYoutube] = useState(data?.settings.socialLinks.youtube || '');
 
   useEffect(() => {
     if (!data?.settings) return;
@@ -615,6 +616,7 @@ export function AdminSettingsManager() {
     setLinkedin(data.settings.socialLinks.linkedin || '');
     setXLink(data.settings.socialLinks.x || '');
     setInstagram(data.settings.socialLinks.instagram || '');
+    setYoutube(data.settings.socialLinks.youtube || '');
   }, [data?.settings]);
 
   const [newAdmName, setNewAdmName] = useState('');
@@ -631,9 +633,10 @@ export function AdminSettingsManager() {
         address,
         membershipRegistrationOpen: membershipOpen,
         socialLinks: {
-          linkedin: linkedin || undefined,
-          x: xLink || undefined,
-          instagram: instagram || undefined,
+          linkedin: linkedin.trim(),
+          x: xLink.trim(),
+          instagram: instagram.trim(),
+          youtube: youtube.trim(),
         },
         announcement: {
           active: annActive,
@@ -730,6 +733,10 @@ export function AdminSettingsManager() {
           <div className="space-y-1.5">
             <Label>Instagram URL</Label>
             <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>YouTube URL</Label>
+            <Input value={youtube} onChange={(e) => setYoutube(e.target.value)} />
           </div>
         </div>
         <Button onClick={saveSettings}>{t('common:save')}</Button>

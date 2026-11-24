@@ -305,6 +305,7 @@ export const settingsUpdateSchema = z.object({
       linkedin: z.string().trim().optional(),
       x: z.string().trim().optional(),
       instagram: z.string().trim().optional(),
+      youtube: z.string().trim().optional(),
     })
     .partial()
     .optional(),

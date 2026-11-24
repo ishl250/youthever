@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { publicApi } from '@/src/services/api';
+import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 
 const GALLERY_IMAGES = [
   {
@@ -33,9 +34,21 @@ const GALLERY_IMAGES = [
 
 export function Footer() {
   const { t } = useTranslation(['navigation', 'forms', 'common']);
+  const { data } = usePublicBootstrap();
   const year = new Date().getFullYear();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const socialLinks = [
+    { label: 'YouTube', href: data?.settings?.socialLinks?.youtube, Icon: Youtube },
+    { label: 'Instagram', href: data?.settings?.socialLinks?.instagram, Icon: Instagram },
+    { label: 'LinkedIn', href: data?.settings?.socialLinks?.linkedin, Icon: Linkedin },
+  ].flatMap((social) => {
+    const href = social.href?.trim();
+    if (!href || !/^https?:\/\/\S+$/i.test(href)) return [];
+    const path = href.replace(/^https?:\/\/[^/?#]+/i, '').split(/[?#]/, 1)[0];
+    if (!path || path === '/') return [];
+    return [{ ...social, href }];
+  });
 
   const handleStayConnected = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,6 +153,22 @@ export function Footer() {
                 <a href="tel:0787377750" className="hover:text-white">0787377750</a>
               </li>
             </ul>
+            {socialLinks.length > 0 && (
+              <nav aria-label="Social media" className="flex items-center gap-3 pt-1">
+                {socialLinks.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit YETF on ${label}`}
+                    className="rounded-full border border-white/20 p-2 text-white/85 transition-colors hover:border-[#F28C28] hover:text-[#F28C28]"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
+            )}
           </div>
 
           <div className="lg:col-span-2">

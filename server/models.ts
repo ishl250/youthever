@@ -431,6 +431,7 @@ const settingSchema = new Schema(
       linkedin: { type: String },
       x: { type: String },
       instagram: { type: String },
+      youtube: { type: String },
     },
     updatedAt: { type: String, required: true },
   },

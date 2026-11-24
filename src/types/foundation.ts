@@ -334,6 +334,7 @@ export interface SiteSettings {
     linkedin?: string;
     x?: string;
     instagram?: string;
+    youtube?: string;
   };
   updatedAt: string;
 }

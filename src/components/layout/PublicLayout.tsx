@@ -6,6 +6,7 @@ import { MobileNavbar } from '@/src/components/navigation/MobileNavbar';
 import { Footer } from './Footer';
 import { BackToTop } from './BackToTop';
 import { CookieConsent } from './CookieConsent';
+import { InstallPrompt } from './InstallPrompt';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <Footer />
       <BackToTop />
       <CookieConsent />
+      <InstallPrompt />
     </div>
   );
 }

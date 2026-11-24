@@ -42,6 +42,13 @@
   "submit": "Ohereza",
   "submitting": "Birimo koherezwa...",
   "requiredField": "Birakenewe",
+  "installPrompt": {
+    "title": "Shyira Youth Ever Taskforce ku gikoresho",
+    "description": "Ongeraho urubuga rw'ikigo kuri ecran y'itangiriro kugira ngo urubone vuba.",
+    "action": "Shyiraho",
+    "instructions": "Fungura menu ya mushakisha uhitemo “Add to Home Screen” cyangwa “Install app”.",
+    "failure": "Porogaramu ntiyashoboye gushyirwaho. Ongera ugerageze ukoresheje menu ya mushakisha."
+  },
   "legal": {
     "privacyTitle": "Politiki y'Ibanga",
     "termsTitle": "Amategeko yo Gukoresha Urubuga",

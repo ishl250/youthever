@@ -42,6 +42,13 @@
   "submit": "Submit",
   "submitting": "Submitting...",
   "requiredField": "Required",
+  "installPrompt": {
+    "title": "Install Youth Ever Taskforce",
+    "description": "Add the foundation website to your home screen for quick access.",
+    "action": "Install",
+    "instructions": "Use your browser menu and choose “Add to Home Screen” or “Install app”.",
+    "failure": "The app could not be installed right now. Please try again from your browser menu."
+  },
   "legal": {
     "privacyTitle": "Privacy Policy",
     "termsTitle": "Terms of Use",
