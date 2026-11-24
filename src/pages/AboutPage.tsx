@@ -285,7 +285,12 @@ export function AboutPage() {
                 <span>{t('about:team.privacyNotice')}</span>
               </div>
               <div className="flex flex-wrap gap-3 pt-1">
-                <Button asChild variant="accent" size="lg" className="rounded-lg">
+                <Button
+                  asChild
+                  variant="accent"
+                  size="lg"
+                  className="h-auto min-h-12 w-full shrink px-3 text-center whitespace-normal rounded-lg sm:w-auto sm:shrink-0 sm:px-7"
+                >
                   <Link to="/get-involved?track=mentor">
                     <span>{t('about:team.joinTeamCta')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

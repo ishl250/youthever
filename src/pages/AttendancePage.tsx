@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import {
   ArrowLeft,
   CalendarDays,
@@ -30,11 +32,12 @@ const initialForm = {
   village: '',
   phone: '',
   education: '',
+  otherEducation: '',
   employmentStatus: '' as '' | 'employed' | 'not-employed' | 'self-employed' | 'student',
 };
 
-function formatMeetingDate(value: string) {
-  return new Date(value).toLocaleDateString('en-RW', {
+function formatMeetingDate(value: string, language: string) {
+  return new Date(value).toLocaleDateString(language === 'rw' ? 'rw-RW' : 'en-RW', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -43,6 +46,11 @@ function formatMeetingDate(value: string) {
 }
 
 export function AttendancePage() {
+  const { t, i18n } = useTranslation('forms');
+  useDocumentMeta({
+    title: t('attendance.title'),
+    description: t('attendance.description'),
+  });
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [selectedMeetingId, setSelectedMeetingId] = useState('');
   const [form, setForm] = useState(initialForm);
@@ -57,8 +65,8 @@ export function AttendancePage() {
         const firstOpen = res.meetings.find((meeting) => meeting.status === 'scheduled');
         if (firstOpen) setSelectedMeetingId(firstOpen.id);
       })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Could not load meetings'));
-  }, []);
+      .catch((err) => toast.error(err instanceof Error ? err.message : t('attendance.loadFailed')));
+  }, [t]);
 
   const selectedMeeting = useMemo(
     () => meetings.find((meeting) => meeting.id === selectedMeetingId),
@@ -77,9 +85,10 @@ export function AttendancePage() {
       !form.village.trim() ||
       !form.phone.trim() ||
       !form.education.trim() ||
+      (form.education === 'other' && !form.otherEducation.trim()) ||
       !form.employmentStatus
     ) {
-      toast.error('Choose a meeting and complete all required fields');
+      toast.error(t('attendance.validationError'));
       return;
     }
 
@@ -91,14 +100,15 @@ export function AttendancePage() {
         age: Number(form.age),
         village: form.village.trim(),
         phone: form.phone.trim(),
-        education: form.education.trim(),
+        education:
+          form.education === 'other' ? form.otherEducation.trim() : form.education.trim(),
         employmentStatus: form.employmentStatus,
       });
       setCreatedId(record.id);
       setForm(initialForm);
-      toast.success(`Attendance submitted. Your ID is ${record.id}`);
+      toast.success(t('attendance.submitSuccess', { id: record.id }));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not submit attendance');
+      toast.error(err instanceof Error ? err.message : t('attendance.submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -108,9 +118,9 @@ export function AttendancePage() {
     if (!createdId) return;
     try {
       await navigator.clipboard.writeText(createdId);
-      toast.success('Attendance ID copied');
+      toast.success(t('attendance.copied'));
     } catch {
-      toast.error('Could not copy the ID');
+      toast.error(t('attendance.copyFailed'));
     }
   };
 
@@ -122,7 +132,7 @@ export function AttendancePage() {
           className="inline-flex items-center gap-2 text-sm font-bold text-[#174B3A] hover:text-[#D97716]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to home
+          {t('navigation:home')}
         </Link>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
@@ -133,14 +143,13 @@ export function AttendancePage() {
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
-                  Meeting attendance
+                  {t('attendance.kicker')}
                 </p>
                 <h1 className="mt-1 font-display text-2xl font-extrabold text-[#222C29] sm:text-3xl">
-                  Register your attendance
+                  {t('attendance.title')}
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-[#4D5B56]">
-                  Select the meeting you attended, then enter your details. A unique YETF attendance ID
-                  will be generated for you.
+                  {t('attendance.description')}
                 </p>
               </div>
             </div>
@@ -150,88 +159,142 @@ export function AttendancePage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[#4D5B56]">
-                      Attendance confirmed
+                      {t('attendance.confirmed')}
                     </p>
                     <p className="mt-1 font-mono text-lg font-bold text-[#174B3A]">{createdId}</p>
                     <p className="mt-1 text-xs text-[#4D5B56]">
-                      Keep this ID for follow-up, verification, or future opportunities.
+                      {t('attendance.keepId')}
                     </p>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={() => void copyId()}>
                     <Copy className="h-4 w-4" />
-                    Copy
+                    {t('attendance.copy')}
                   </Button>
                 </div>
               </div>
             )}
 
-            <form onSubmit={submit} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <form onSubmit={submit} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="fullName">Full name *</Label>
+                <Label htmlFor="attendance-meeting">{t('attendance.meetingAndDate')} *</Label>
+                <Select
+                  value={selectedMeetingId}
+                  onValueChange={setSelectedMeetingId}
+                  disabled={meetings.length === 0}
+                >
+                  <SelectTrigger
+                    id="attendance-meeting"
+                    aria-label={t('attendance.meetingAndDate')}
+                    aria-required="true"
+                  >
+                    <SelectValue
+                      className="min-w-0 flex-1 truncate text-left"
+                      placeholder={
+                        meetings.length
+                          ? t('attendance.selectMeeting')
+                          : t('attendance.noMeetingsAvailable')
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-64">
+                    {meetings.map((meeting) => (
+                      <SelectItem key={meeting.id} value={meeting.id} className="whitespace-normal">
+                        {meeting.title} · {formatMeetingDate(meeting.meetingDate, i18n.language)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs leading-relaxed text-[#4D5B56]">
+                  {t('attendance.meetingHelp')}
+                </p>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="fullName">{t('attendance.fullName')} *</Label>
                 <Input
                   id="fullName"
                   autoComplete="name"
+                  required
                   value={form.fullName}
                   onChange={(event) => update('fullName', event.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="age">Age *</Label>
+                <Label htmlFor="age">{t('attendance.age')} *</Label>
                 <Input
                   id="age"
                   type="number"
                   min="5"
                   max="120"
                   inputMode="numeric"
+                  required
                   value={form.age}
                   onChange={(event) => update('age', event.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="village">Village *</Label>
+                <Label htmlFor="village">{t('attendance.village')} *</Label>
                 <Input
                   id="village"
+                  autoComplete="address-level3"
+                  required
                   value={form.village}
                   onChange={(event) => update('village', event.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="phone">Phone number *</Label>
+                <Label htmlFor="phone">{t('attendance.phone')} *</Label>
                 <Input
                   id="phone"
                   type="tel"
                   autoComplete="tel"
                   placeholder="+250 7XX XXX XXX"
+                  required
                   value={form.phone}
                   onChange={(event) => update('phone', event.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="education">Education *</Label>
-                <Input
-                  id="education"
-                  placeholder="HEG, MEG, EC, ACC, or other level"
-                  value={form.education}
-                  onChange={(event) => update('education', event.target.value)}
-                />
+                <Label htmlFor="education">{t('attendance.education')} *</Label>
+                <Select value={form.education} onValueChange={(value) => update('education', value)}>
+                  <SelectTrigger id="education" aria-required="true">
+                    <SelectValue placeholder={t('attendance.educationPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="EC">EC</SelectItem>
+                    <SelectItem value="HEG">HEG</SelectItem>
+                    <SelectItem value="MEG">MEG</SelectItem>
+                    <SelectItem value="ACC">ACC</SelectItem>
+                    <SelectItem value="other">{t('attendance.otherEducation')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {form.education === 'other' && (
+                  <Input
+                    aria-label={t('attendance.otherEducation')}
+                    autoComplete="off"
+                    placeholder={t('attendance.otherEducationPlaceholder')}
+                    required
+                    value={form.otherEducation}
+                    onChange={(event) => update('otherEducation', event.target.value)}
+                  />
+                )}
                 <p className="text-[11px] text-[#4D5B56]">
-                  Enter HEG or MEG directly if that is your education level.
+                  {t('attendance.educationHint')}
                 </p>
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label>Employment status *</Label>
+                <Label htmlFor="employment-status">{t('attendance.employmentStatus')} *</Label>
                 <Select
                   value={form.employmentStatus}
                   onValueChange={(value) => update('employmentStatus', value)}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select employment status" />
+                  <SelectTrigger id="employment-status" aria-required="true">
+                    <SelectValue placeholder={t('attendance.employmentStatus')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="employed">Employed</SelectItem>
-                    <SelectItem value="not-employed">Not employed</SelectItem>
-                    <SelectItem value="self-employed">Self-employed</SelectItem>
-                    <SelectItem value="student">Student</SelectItem>
+                    <SelectItem value="employed">{t('attendance.employmentOptions.employed')}</SelectItem>
+                    <SelectItem value="not-employed">{t('attendance.employmentOptions.notEmployed')}</SelectItem>
+                    <SelectItem value="self-employed">{t('attendance.employmentOptions.selfEmployed')}</SelectItem>
+                    <SelectItem value="student">{t('attendance.employmentOptions.student')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -243,11 +306,11 @@ export function AttendancePage() {
                   className="w-full rounded-xl"
                   disabled={submitting || !selectedMeeting}
                 >
-                  {submitting ? 'Submitting...' : 'Submit attendance'}
+                  {submitting ? t('attendance.submitting') : t('attendance.submit')}
                 </Button>
                 {!selectedMeeting && (
                   <p className="mt-2 text-center text-xs font-medium text-[#B45309]">
-                    Select a meeting from the list to continue.
+                    {t('attendance.selectMeetingToContinue')}
                   </p>
                 )}
               </div>
@@ -257,7 +320,9 @@ export function AttendancePage() {
           <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-[#D8E2DC] bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-[#222C29]">Choose a meeting</h2>
+                <h2 className="font-display text-lg font-bold text-[#222C29]">
+                  {t('attendance.chooseMeeting')}
+                </h2>
                 <span className="rounded-full bg-[#F7F8F4] px-2.5 py-1 text-xs font-semibold text-[#174B3A]">
                   {meetings.length}
                 </span>
@@ -282,7 +347,7 @@ export function AttendancePage() {
                       </div>
                       <span className="mt-2 flex items-center gap-1.5 text-xs text-[#4D5B56]">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {formatMeetingDate(meeting.meetingDate)}
+                        {formatMeetingDate(meeting.meetingDate, i18n.language)}
                       </span>
                       <span className="mt-1 flex items-center gap-1.5 text-xs text-[#4D5B56]">
                         <MapPin className="h-3.5 w-3.5" />
@@ -293,7 +358,7 @@ export function AttendancePage() {
                 })}
                 {meetings.length === 0 && (
                   <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
-                    No meetings are currently listed. Please check back later or contact the foundation.
+                    {t('attendance.noMeetings')}
                   </p>
                 )}
               </div>
@@ -302,19 +367,21 @@ export function AttendancePage() {
             <div className="rounded-2xl border border-[#D8E2DC] bg-[#174B3A] p-5 text-white">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Users className="h-4 w-4" />
-                Your attendance summary
+                {t('attendance.summary')}
               </div>
-              <p className="mt-3 text-xs uppercase tracking-[0.12em] text-white/60">Meeting</p>
+              <p className="mt-3 text-xs uppercase tracking-[0.12em] text-white/60">
+                {t('attendance.meeting')}
+              </p>
               <p className="mt-1 text-sm font-semibold">
-                {selectedMeeting?.title || 'No meeting selected'}
+                {selectedMeeting?.title || t('attendance.noMeetingSelected')}
               </p>
               {selectedMeeting && (
                 <p className="mt-1 text-xs text-white/70">
-                  {formatMeetingDate(selectedMeeting.meetingDate)} · {selectedMeeting.location}
+                  {formatMeetingDate(selectedMeeting.meetingDate, i18n.language)} · {selectedMeeting.location}
                 </p>
               )}
               <div className="mt-4 border-t border-white/15 pt-3 text-xs text-white/70">
-                Your details are used for attendance records, follow-up, and foundation opportunities.
+                {t('attendance.privacyNote')}
               </div>
             </div>
           </aside>

@@ -27,7 +27,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         onClick={() => setLanguage('en')}
         aria-pressed={currentLang === 'en'}
         className={cn(
-          'px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap',
+          'px-1.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap sm:px-2.5',
           currentLang === 'en'
             ? 'bg-[#174B3A] text-white'
             : 'text-[#4D5B56] hover:text-[#174B3A]'
@@ -40,7 +40,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         onClick={() => setLanguage('rw')}
         aria-pressed={currentLang === 'rw'}
         className={cn(
-          'px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap',
+          'px-1.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap sm:px-2.5',
           currentLang === 'rw'
             ? 'bg-[#174B3A] text-white'
             : 'text-[#4D5B56] hover:text-[#174B3A]'

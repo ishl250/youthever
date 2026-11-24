@@ -13,7 +13,7 @@ import { ClipboardCheck, GraduationCap, Languages, Newspaper, CalendarCheck } fr
 import { ImpactStat } from '@/src/components/cards/ImpactStat';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
-import { computeTranslationCompleteness } from '@/src/utils/cmsHelpers';
+import { computeTranslationCompleteness, getLocalizedText } from '@/src/utils/cmsHelpers';
 import { formatLocalizedDate } from '@/src/utils/format';
 import type { Language } from '@/src/types/foundation';
 
@@ -34,8 +34,8 @@ export function AdminDashboardPage() {
 
   const bilingualChecks = [
     ...data.pages.map((p) => ({
-      type: 'Page',
-      title: p.title.en,
+      type: t('dashboard:admin.recordTypes.page'),
+      title: getLocalizedText(p.title, lang),
       to: '/admin/pages',
       status: computeTranslationCompleteness([
         { key: 'title', value: p.title },
@@ -43,8 +43,8 @@ export function AdminDashboardPage() {
       ]),
     })),
     ...data.programs.map((p) => ({
-      type: 'Program',
-      title: p.title.en,
+      type: t('dashboard:admin.recordTypes.program'),
+      title: getLocalizedText(p.title, lang),
       to: '/admin/programs',
       status: computeTranslationCompleteness([
         { key: 'title', value: p.title },
@@ -53,8 +53,8 @@ export function AdminDashboardPage() {
       ]),
     })),
     ...data.news.map((n) => ({
-      type: 'News',
-      title: n.title.en,
+      type: t('dashboard:admin.recordTypes.news'),
+      title: getLocalizedText(n.title, lang),
       to: '/admin/news',
       status: computeTranslationCompleteness([
         { key: 'title', value: n.title },
@@ -63,8 +63,8 @@ export function AdminDashboardPage() {
       ]),
     })),
     ...data.opportunities.map((o) => ({
-      type: 'Opportunity',
-      title: o.title.en,
+      type: t('dashboard:admin.recordTypes.opportunity'),
+      title: getLocalizedText(o.title, lang),
       to: '/admin/opportunities',
       status: computeTranslationCompleteness([
         { key: 'title', value: o.title },
@@ -98,7 +98,7 @@ export function AdminDashboardPage() {
         <p className="text-xs text-[#4D5B56]">{t('dashboard:admin.humanReviewNote')}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
         <ImpactStat
           label={t('dashboard:admin.metrics.pendingApplications')}
           value={pendingApps}
@@ -120,7 +120,7 @@ export function AdminDashboardPage() {
           icon={Languages}
         />
         <ImpactStat
-          label="Meeting attendance"
+          label={t('dashboard:admin.metrics.attendance')}
           value={data.attendance?.length || 0}
           icon={CalendarCheck}
         />
@@ -129,7 +129,7 @@ export function AdminDashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <div className="xl:col-span-6 rounded-lg border border-[#D8E2DC] bg-white p-6">
           <h2 className="font-display text-lg font-bold text-[#222C29] mb-4">
-            CMS Content Inventory
+            {t('dashboard:admin.contentInventory')}
           </h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -152,9 +152,11 @@ export function AdminDashboardPage() {
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
-                  <th className="py-2 pr-3 font-semibold">Record</th>
-                  <th className="py-2 px-3 font-semibold">EN / RW</th>
-                  <th className="py-2 pl-3 font-semibold text-right tabular-nums">%</th>
+                  <th className="py-2 pr-3 font-semibold">{t('dashboard:admin.record')}</th>
+                  <th className="py-2 px-3 font-semibold">{t('dashboard:admin.enRw')}</th>
+                  <th className="py-2 pl-3 font-semibold text-right tabular-nums">
+                    {t('dashboard:admin.percentage')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -166,7 +168,10 @@ export function AdminDashboardPage() {
                       </Link>
                     </td>
                     <td className="py-2.5 px-3 text-xs text-[#4D5B56]">
-                      {row.status.enComplete ? t('dashboard:admin.enReady') : 'EN Missing'} ·{' '}
+                      {row.status.enComplete
+                        ? t('dashboard:admin.enReady')
+                        : t('dashboard:admin.enMissing')}{' '}
+                      ·{' '}
                       {row.status.rwComplete ? t('dashboard:admin.rwReady') : t('dashboard:admin.rwMissing')}
                     </td>
                     <td className="py-2.5 pl-3 text-right font-semibold tabular-nums text-[#174B3A]">
@@ -188,10 +193,10 @@ export function AdminDashboardPage() {
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
-                <th className="py-2 pr-4 font-semibold">Time</th>
-                <th className="py-2 px-4 font-semibold">Actor</th>
-                <th className="py-2 px-4 font-semibold">Action</th>
-                <th className="py-2 pl-4 font-semibold">Summary</th>
+                <th className="py-2 pr-4 font-semibold">{t('dashboard:admin.auditColumns.time')}</th>
+                <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.actor')}</th>
+                <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.action')}</th>
+                <th className="py-2 pl-4 font-semibold">{t('dashboard:admin.auditColumns.summary')}</th>
               </tr>
             </thead>
             <tbody>

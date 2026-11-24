@@ -25,11 +25,11 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#D8E2DC] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-6">
+      <div className="mx-auto max-w-[1380px] px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 xl:gap-6">
         {/* Zone 1: Single-line institutional brand wordmark */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] rounded-sm"
+          className="inline-flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] rounded-sm xl:flex-none"
         >
           <svg
             width="28"
@@ -49,8 +49,11 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
             />
             <circle cx="16" cy="8.5" r="2" fill="#F28C28" />
           </svg>
-          <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#174B3A]">
+          <span className="hidden truncate font-display text-base font-extrabold tracking-tight text-[#174B3A] sm:inline sm:text-lg">
             Youth Ever Taskforce
+          </span>
+          <span className="truncate font-display text-sm font-extrabold tracking-tight text-[#174B3A] sm:hidden">
+            Youth Ever
           </span>
         </Link>
 
@@ -79,7 +82,7 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
         </nav>
 
         {/* Zone 3: Language Switcher + Primary CTA + Mobile drawer trigger */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
           <LanguageSwitcher />
           <Button asChild variant="accent" size="sm" className="hidden sm:inline-flex rounded-lg">
             <Link to="/get-involved">{t('becomeMember')}</Link>

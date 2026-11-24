@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,9 +12,11 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Menu,
   Newspaper,
   Settings,
   Users,
+  X,
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { PageLoader } from '@/src/components/ui/PageLoader';
@@ -27,9 +29,15 @@ import type { AdminPermission } from '@/src/types/foundation';
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation(['dashboard', 'navigation']);
   const { adminToken, adminUser, adminRestoring, setAdminSession, canAdmin } = useAuth();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   if (adminRestoring) {
-    return <PageLoader label={t('common:loading')} detail="Restoring administrator session" />;
+    return (
+      <PageLoader
+        label={t('common:loading')}
+        detail={t('dashboard:admin.restoringSession')}
+      />
+    );
   }
 
   if (!adminToken) {
@@ -74,12 +82,39 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <Link to="/admin/dashboard" className="font-display font-bold text-[#174B3A] text-base">
             {t('dashboard:admin.brandLabel')}
           </Link>
-          <span className="text-xs font-medium text-[#4D5B56]">{adminUser?.role}</span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-[#4D5B56]">{adminUser?.role}</span>
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D8E2DC] text-[#174B3A] lg:hidden"
+              aria-label={
+                mobileNavOpen
+                  ? t('navigation:closeMenu')
+                  : t('navigation:openMenu')
+              }
+              aria-expanded={mobileNavOpen}
+              aria-controls="admin-navigation"
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              {mobileNavOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
         <nav
-          aria-label="Administration Navigation"
-          className="flex-1 min-h-0 overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto p-3 flex lg:flex-col gap-1"
+          id="admin-navigation"
+          aria-label={t('navigation:adminNavigation')}
+          className={cn(
+            'min-h-0 gap-1 p-3 lg:flex-1 lg:overflow-x-hidden lg:overflow-y-auto',
+            mobileNavOpen
+              ? 'flex max-h-[60vh] flex-col overflow-y-auto'
+              : 'hidden',
+            'lg:flex lg:flex-col'
+          )}
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -87,6 +122,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
+                onClick={() => setMobileNavOpen(false)}
                 className={({ isActive }) =>
                   cn(
                     'flex items-center gap-2.5 px-3 py-2 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors',

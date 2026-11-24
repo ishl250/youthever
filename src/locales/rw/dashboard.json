@@ -47,6 +47,7 @@
   },
   "admin": {
     "brandLabel": "Ubuyobozi bw'Urubuga (CMS)",
+    "restoringSession": "Turimo kugarura konti y'ubuyobozi",
     "loginTitle": "Ubuyobozi bw'Ikigo",
     "loginSubtitle": "Injira kugira ngo ucunge impapuro mu ndimi zombi, gahunda zemejwe, amakuru, amahirwe, amafoto n'ubusabe bw'abanyamuryango.",
     "setupTitle": "Gutangiza Konti y'Umuyobozi wa Mbere",
@@ -72,13 +73,31 @@
     "translationIndicator": "Uko Indimi Zombi Zuzuye",
     "enReady": "EN Yuzuye",
     "rwReady": "RW Yuzuye",
+    "enMissing": "EN Ntuzuye",
     "rwMissing": "RW Iracyabura",
     "humanReviewNote": "Inyandiko zose mu Cyongereza n'Ikinyarwanda zisuzumwa n'umuntu mbere yo gutangazwa ku mugaragaro.",
+    "contentInventory": "Inyandiko ziri muri CMS",
+    "record": "Inyandiko",
+    "enRw": "EN / RW",
+    "percentage": "%",
+    "recordTypes": {
+      "page": "Urupapuro",
+      "program": "Gahunda",
+      "news": "Amakuru",
+      "opportunity": "Amahirwe"
+    },
+    "auditColumns": {
+      "time": "Igihe",
+      "actor": "Uwakoze",
+      "action": "Igikorwa",
+      "summary": "Incamake"
+    },
     "metrics": {
       "pendingApplications": "Ubusabe Bwategereje Isuzuma",
       "approvedPrograms": "Gahunda Zemejwe n'Inama",
       "publishedNews": "Amakuru Yatangajwe",
-      "bilingualScore": "Ikigereranyo cy'Indimi Zombi"
+      "bilingualScore": "Ikigereranyo cy'Indimi Zombi",
+      "attendance": "Abitabiriye inama"
     },
     "auditLogTitle": "Inyandiko y'Ibyakozwe mu Miyoborere",
     "approve": "Emeza",
