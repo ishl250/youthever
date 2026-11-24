@@ -44,6 +44,31 @@ export async function createApp(): Promise<Express> {
   const isProd = process.env.NODE_ENV === 'production';
   const { apiLimiter, formLimiter, authLimiter } = buildRateLimiters();
 
+  const allowedOrigins = new Set(
+    [
+      'https://youthever.vercel.app',
+      'https://youthevertaskforce.onrender.com',
+      process.env.APP_URL?.trim(),
+      ...(process.env.ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()) || []),
+    ].filter((origin): origin is string => Boolean(origin)).map((origin) => origin.replace(/\/$/, ''))
+  );
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin?.replace(/\/$/, '');
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-csrf-token');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader('Vary', 'Origin');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(origin && allowedOrigins.has(origin) ? 204 : 403).end();
+      return;
+    }
+    next();
+  });
+
   app.disable('x-powered-by');
   app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
 

@@ -34,11 +34,11 @@ async function loadLogoDataUrl(): Promise<string | null> {
       item.src = url;
     });
     const canvas = document.createElement('canvas');
-    canvas.width = 240;
-    canvas.height = 240;
+    canvas.width = 32;
+    canvas.height = 32;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    context.drawImage(image, 0, 0, 240, 240);
+    context.drawImage(image, 0, 0, 32, 32);
     URL.revokeObjectURL(url);
     return canvas.toDataURL('image/png');
   } catch {
@@ -82,9 +82,6 @@ export function AdminMeetingsManager() {
     Village: record.village,
     Phone: record.phone,
     Education: record.education,
-    EC: record.ec || '',
-    HEG: record.heg || '',
-    ACC: record.acc || '',
     Employment: employmentLabel(record.employmentStatus),
     Submitted: record.submittedAt,
   }));
@@ -190,7 +187,7 @@ export function AdminMeetingsManager() {
       startY: 36,
       head: [[
         'YETF ID', 'Meeting', 'Date', 'Name', 'Age', 'Village', 'Phone',
-        'Education', 'EC', 'HEG', 'ACC', 'Employment',
+        'Education', 'Employment',
       ]],
       body: filteredAttendance.map((record) => [
         record.id,
@@ -201,9 +198,6 @@ export function AdminMeetingsManager() {
         record.village,
         record.phone,
         record.education,
-        record.ec || '',
-        record.heg || '',
-        record.acc || '',
         employmentLabel(record.employmentStatus),
       ]),
       styles: { fontSize: 7, cellPadding: 1.5 },
@@ -344,7 +338,7 @@ export function AdminMeetingsManager() {
             <table className="w-full min-w-[980px] text-left text-xs">
               <thead>
                 <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
-                  {['YETF ID', 'Date', 'Name', 'Age', 'Village', 'Phone', 'Education', 'EC', 'HEG', 'ACC', 'Employment', ''].map((header) => (
+                  {['YETF ID', 'Date', 'Name', 'Age', 'Village', 'Phone', 'Education', 'Employment', ''].map((header) => (
                     <th key={header} className="py-2 pr-3 font-semibold">{header}</th>
                   ))}
                 </tr>
@@ -359,9 +353,6 @@ export function AdminMeetingsManager() {
                     <td className="py-3 pr-3">{record.village}</td>
                     <td className="py-3 pr-3">{record.phone}</td>
                     <td className="py-3 pr-3">{record.education}</td>
-                    <td className="py-3 pr-3">{record.ec || '-'}</td>
-                    <td className="py-3 pr-3">{record.heg || '-'}</td>
-                    <td className="py-3 pr-3">{record.acc || '-'}</td>
                     <td className="py-3 pr-3">{employmentLabel(record.employmentStatus)}</td>
                     <td className="py-3 pr-3">
                       <button
@@ -377,7 +368,7 @@ export function AdminMeetingsManager() {
                 ))}
                 {!filteredAttendance.length && (
                   <tr>
-                    <td colSpan={12} className="py-8 text-center text-[#4D5B56]">
+                    <td colSpan={9} className="py-8 text-center text-[#4D5B56]">
                       No attendance records match the selected filters.
                     </td>
                   </tr>

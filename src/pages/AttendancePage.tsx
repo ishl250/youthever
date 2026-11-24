@@ -17,14 +17,12 @@ import type { Meeting } from '@/src/types/foundation';
 
 const initialForm = {
   meetingId: '',
+  meetingDate: '',
   fullName: '',
   age: '',
   village: '',
   phone: '',
   education: '',
-  ec: '',
-  heg: '',
-  acc: '',
   employmentStatus: '' as '' | 'employed' | 'not-employed' | 'self-employed' | 'student',
 };
 
@@ -44,10 +42,23 @@ export function AttendancePage() {
   const update = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
 
+  const filteredMeetings = form.meetingDate
+    ? meetings.filter((meeting) => meeting.meetingDate === form.meetingDate)
+    : [];
+
+  const updateMeetingDate = (meetingDate: string) => {
+    const matches = meetings.filter((meeting) => meeting.meetingDate === meetingDate);
+    setForm((current) => ({
+      ...current,
+      meetingDate,
+      meetingId: matches.length === 1 ? matches[0].id : '',
+    }));
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (
-      !form.meetingId ||
+      (!form.meetingId && filteredMeetings.length !== 1) ||
       !form.fullName.trim() ||
       !form.age ||
       !form.village.trim() ||
@@ -68,9 +79,6 @@ export function AttendancePage() {
         village: form.village.trim(),
         phone: form.phone.trim(),
         education: form.education.trim(),
-        ec: form.ec.trim() || undefined,
-        heg: form.heg.trim() || undefined,
-        acc: form.acc.trim() || undefined,
         employmentStatus: form.employmentStatus,
       });
       setCreatedId(record.id);
@@ -116,19 +124,6 @@ export function AttendancePage() {
 
           <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="sm:col-span-2 space-y-1.5">
-              <Label htmlFor="meeting">Meeting and date *</Label>
-              <Select value={form.meetingId} onValueChange={(value) => update('meetingId', value)}>
-                <SelectTrigger id="meeting"><SelectValue placeholder="Select a meeting" /></SelectTrigger>
-                <SelectContent>
-                  {meetings.map((meeting) => (
-                    <SelectItem key={meeting.id} value={meeting.id}>
-                      {meeting.title} — {meeting.meetingDate}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="sm:col-span-2 space-y-1.5">
               <Label htmlFor="fullName">Full name *</Label>
               <Input id="fullName" value={form.fullName} onChange={(e) => update('fullName', e.target.value)} />
             </div>
@@ -146,19 +141,12 @@ export function AttendancePage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="education">Education *</Label>
-              <Input id="education" value={form.education} onChange={(e) => update('education', e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ec">EC</Label>
-              <Input id="ec" value={form.ec} onChange={(e) => update('ec', e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="heg">HEG</Label>
-              <Input id="heg" value={form.heg} onChange={(e) => update('heg', e.target.value)} />
-            </div>
-            <div className="sm:col-span-2 space-y-1.5">
-              <Label htmlFor="acc">ACC</Label>
-              <Input id="acc" value={form.acc} onChange={(e) => update('acc', e.target.value)} />
+              <Input
+                id="education"
+                placeholder="EC, HEG, ACC or other education level"
+                value={form.education}
+                onChange={(e) => update('education', e.target.value)}
+              />
             </div>
             <div className="sm:col-span-2 space-y-1.5">
               <Label>Employment status *</Label>
@@ -172,6 +160,30 @@ export function AttendancePage() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="sm:col-span-2 space-y-1.5">
+              <Label htmlFor="meetingDate">Meeting date *</Label>
+              <Input
+                id="meetingDate"
+                type="date"
+                value={form.meetingDate}
+                onChange={(e) => updateMeetingDate(e.target.value)}
+              />
+            </div>
+            {filteredMeetings.length > 1 && (
+              <div className="sm:col-span-2 space-y-1.5">
+                <Label htmlFor="meeting">Meeting *</Label>
+                <Select value={form.meetingId} onValueChange={(value) => update('meetingId', value)}>
+                  <SelectTrigger id="meeting"><SelectValue placeholder="Select the meeting" /></SelectTrigger>
+                  <SelectContent>
+                    {filteredMeetings.map((meeting) => (
+                      <SelectItem key={meeting.id} value={meeting.id}>
+                        {meeting.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="sm:col-span-2">
               <Button type="submit" variant="accent" size="lg" className="w-full rounded-xl" disabled={submitting}>
                 {submitting ? 'Submitting...' : 'Submit attendance'}

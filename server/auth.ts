@@ -124,7 +124,7 @@ function cookieOptions(maxAgeSeconds: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
+    sameSite: (process.env.NODE_ENV === 'production' ? 'none' : 'lax') as 'none' | 'lax',
     path: '/',
     maxAge: maxAgeSeconds * 1000,
   };
@@ -147,8 +147,13 @@ function setSessionCookies(
 
 export function clearSessionCookies(res: Response, realm: Realm): void {
   const names = cookieNames(realm);
-  res.clearCookie(names.session, { path: '/' });
-  res.clearCookie(names.csrf, { path: '/' });
+  const clearOptions = {
+    path: '/',
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: (process.env.NODE_ENV === 'production' ? 'none' : 'lax') as 'none' | 'lax',
+  };
+  res.clearCookie(names.session, clearOptions);
+  res.clearCookie(names.csrf, clearOptions);
 }
 
 export async function createSession(

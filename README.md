@@ -239,6 +239,12 @@ npm run build
 
 ## Production Notes
 
+- The Render backend is configured at `https://youthevertaskforce.onrender.com`.
+- The Vercel public frontend is configured at `https://youthever.vercel.app`.
+- Vercel proxies `/api/*`, `/robots.txt`, and `/sitemap.xml` to the Render backend.
+- CORS allows the Vercel and Render origins, including credentialed cookie/CSRF requests.
+- Set `APP_URL=https://youthevertaskforce.onrender.com` on Render.
+- Set the Vercel custom domain or deployment URL as the canonical public frontend URL.
 - Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, and `APP_URL`.
 - Set `TRUST_PROXY=true` behind a reverse proxy or load balancer.
 - Serve over HTTPS so `Secure` session cookies are accepted.

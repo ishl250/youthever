@@ -1,0 +1,17 @@
+{
+  "name": "Youth Ever Taskforce Foundation",
+  "short_name": "YETF",
+  "description": "Empowering Youth. Protecting Potential. Creating Impact.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F8F4",
+  "theme_color": "#174B3A",
+  "icons": [
+    {
+      "src": "/yetf-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

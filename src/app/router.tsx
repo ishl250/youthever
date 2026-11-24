@@ -112,10 +112,25 @@ function ScrollToTopOnNavigate() {
 }
 
 function RouteLoader() {
-  const { t } = useTranslation('common');
   return (
-    <div className="min-h-[40vh] flex items-center justify-center p-8 text-sm text-[#4D5B56]">
-      {t('loading')}
+    <div
+      className="min-h-[70vh] flex items-center justify-center bg-[#F7F8F4] p-8"
+      role="status"
+      aria-label="Loading Youth Ever Taskforce Foundation"
+    >
+      <div className="flex flex-col items-center text-center">
+        <img
+          src="/yetf-logo.svg"
+          alt="Youth Ever Taskforce Foundation"
+          className="h-14 w-14 object-contain rounded-lg shadow-md animate-pulse"
+        />
+        <p className="mt-5 font-display text-sm font-extrabold text-[#174B3A]">
+          Empowering Youth. Protecting Potential.
+        </p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-[#D97716]">
+          Creating Impact.
+        </p>
+      </div>
     </div>
   );
 }
