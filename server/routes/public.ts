@@ -60,7 +60,11 @@ router.get(
   asyncHandler(async (req, res) => {
     const origin =
       process.env.APP_URL?.replace(/\/$/, '') ||
-      `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+      (req.get('host')?.includes('onrender.com')
+        ? 'https://youthevertaskforce.onrender.com'
+        : req.get('host')?.includes('vercel.app')
+          ? 'https://youthever.vercel.app'
+          : `${req.protocol}://${req.get('host') || 'youthevertaskforce.onrender.com'}`);
 
     const [programs, news, opportunities] = await Promise.all([
       ProgramModel.find({

@@ -81,7 +81,11 @@ export function ContactPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-[#F28C28] shrink-0" aria-hidden="true" />
-                  <span className="tabular-nums">{settings?.contactPhone || '+250 780 000 000'}</span>
+                  <span className="tabular-nums">
+                    <a href="tel:0787377750" className="hover:text-[#F28C28] transition-colors">
+                      {settings?.contactPhone || '0787377750'}
+                    </a>
+                  </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Clock className="h-5 w-5 text-[#F28C28] shrink-0 mt-0.5" aria-hidden="true" />

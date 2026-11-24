@@ -137,7 +137,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5 text-[#F28C28] shrink-0" aria-hidden="true" />
-                <span>+250 780 000 000</span>
+                <a href="tel:0787377750" className="hover:text-white">0787377750</a>
               </li>
             </ul>
           </div>

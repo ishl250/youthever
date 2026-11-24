@@ -425,7 +425,7 @@ const settingSchema = new Schema(
     },
     membershipRegistrationOpen: { type: Boolean, default: true },
     contactEmail: { type: String, default: 'contact@youthevertaskforce.org' },
-    contactPhone: { type: String, default: '+250 780 000 000' },
+    contactPhone: { type: String, default: '0787377750' },
     address: { type: String, default: 'Inzozi Library, Nyakaliro, Rwamagana District, Rwanda' },
     socialLinks: {
       linkedin: { type: String },

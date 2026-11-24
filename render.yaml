@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: youthevertaskforce
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://youthevertaskforce.onrender.com
+      - key: TRUST_PROXY
+        value: "true"

@@ -719,7 +719,7 @@ export function createInitialStore(): FoundationStore {
       },
       membershipRegistrationOpen: true,
       contactEmail: 'contact@youthevertaskforce.org',
-      contactPhone: '+250 780 000 000',
+      contactPhone: '0787377750',
       address: 'Inzozi Library, Nyakaliro, Rwamagana District, Rwanda',
       socialLinks: {
         linkedin: 'https://www.linkedin.com',
