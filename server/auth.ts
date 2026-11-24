@@ -5,6 +5,12 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { SessionModel } from './models';
 import { asyncHandler, HttpError, safeEqualHex, sha256 } from './http';
 import {
+  adminPermissionForRoute,
+  getAdminPermissions,
+  hasAdminPermission,
+  type AdminPermission,
+} from './roles';
+import {
   ADMIN_CSRF_COOKIE,
   ADMIN_SESSION_COOKIE,
   MEMBER_CSRF_COOKIE,
@@ -15,8 +21,8 @@ const ISSUER = 'yetf-api';
 const AUDIENCE = 'yetf-web';
 const DEV_SECRET = crypto.randomBytes(48).toString('hex');
 
-export type AuthRole = 'admin' | 'editor' | 'reviewer' | 'member';
-export type AdminRole = Exclude<AuthRole, 'member'>;
+export type AuthRole = string;
+export type AdminRole = string;
 export type Realm = 'admin' | 'member';
 
 export interface SessionClaims extends jwt.JwtPayload {
@@ -213,7 +219,7 @@ export async function resolveSession(
   if (!payload) return null;
 
   if (realm === 'admin') {
-    if (!['admin', 'editor', 'reviewer'].includes(payload.role)) return null;
+    if (!payload.role || payload.role === 'member') return null;
   } else if (payload.role !== 'member') {
     return null;
   }
@@ -252,6 +258,35 @@ export function requireAuth(realm: Realm, allowedRoles?: AuthRole[]): RequestHan
       throw new HttpError(403, 'You do not have permission to perform this action');
     }
     (req as AuthedRequest).auth = resolved.payload;
+    next();
+  });
+}
+
+export function requirePermission(permission: AdminPermission): RequestHandler {
+  return asyncHandler(async (req, _res, next: NextFunction) => {
+    const auth = (req as AuthedRequest).auth;
+    if (!auth) throw new HttpError(401, 'Administrator authentication required');
+    const permissions = await getAdminPermissions(auth.role);
+    if (!hasAdminPermission(permissions, permission)) {
+      throw new HttpError(403, 'You do not have permission to perform this action');
+    }
+    next();
+  });
+}
+
+export function requireRoutePermission(): RequestHandler {
+  return asyncHandler(async (req, _res, next: NextFunction) => {
+    const auth = (req as AuthedRequest).auth;
+    if (!auth) throw new HttpError(401, 'Administrator authentication required');
+    const permission = adminPermissionForRoute(req.method, req.originalUrl);
+    if (!permission) {
+      next();
+      return;
+    }
+    const permissions = await getAdminPermissions(auth.role);
+    if (!hasAdminPermission(permissions, permission)) {
+      throw new HttpError(403, 'You do not have permission to perform this action');
+    }
     next();
   });
 }

@@ -34,8 +34,10 @@ import {
   bootstrapAdminSchema,
   contactSchema,
   adminLoginSchema,
+  adminRegisterSchema,
 } from '../validation';
 import { appendAuditLog } from '../store';
+import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
 import type { MemberProfile } from '../../src/types/foundation';
 
@@ -348,17 +350,21 @@ router.get(
     const envPasscode = process.env.ADMIN_PASSCODE?.trim();
     const adminCount = await AdminModel.estimatedDocumentCount();
     const resolved = await resolveSession(req, 'admin').catch(() => null);
+    const permissions = resolved ? await getAdminPermissions(resolved.payload.role) : [];
 
     res.json({
       adminConfigured: Boolean(envPasscode) || adminCount > 0,
       hasEnvPasscode: Boolean(envPasscode),
+      registrationOpen: process.env.ADMIN_REGISTRATION_OPEN !== 'false',
       authenticated: Boolean(resolved),
+      permissions,
       user: resolved
         ? {
             sub: resolved.payload.sub,
             email: resolved.payload.email,
             name: resolved.payload.name,
             role: resolved.payload.role,
+            permissions,
           }
         : null,
     });
@@ -375,6 +381,7 @@ router.post(
       throw new HttpError(409, 'Administrator credentials are already configured');
     }
 
+    await ensureDefaultAdminRoles();
     const payload = parseOrThrow(bootstrapAdminSchema, req.body);
     const email = normalizeEmail(payload.email);
     const passwordHash = await hashPassword(payload.password);
@@ -404,11 +411,81 @@ router.post(
       res
     );
 
+    const permissions = await getAdminPermissions('admin');
+
     res.status(201).json({
       token: session.token,
       csrfToken: session.csrfToken,
       expiresAt: session.expiresAt,
-      user: { sub: admin.id, email: admin.email, name: admin.name, role: 'admin' },
+      permissions,
+      user: { sub: admin.id, email: admin.email, name: admin.name, role: 'admin', permissions },
+    });
+  })
+);
+
+router.post(
+  '/api/auth/register-admin',
+  asyncHandler(async (req, res) => {
+    if (process.env.ADMIN_REGISTRATION_OPEN === 'false') {
+      throw new HttpError(403, 'Administrator registration is currently closed');
+    }
+
+    const payload = parseOrThrow(adminRegisterSchema, req.body);
+    const registrationPasscode = process.env.ADMIN_REGISTRATION_PASSCODE?.trim();
+    if (registrationPasscode && !verifyConstantTime(payload.passcode || '', registrationPasscode)) {
+      throw new HttpError(403, 'A valid administrator registration passcode is required');
+    }
+
+    await ensureDefaultAdminRoles();
+    const email = normalizeEmail(payload.email);
+    if (await AdminModel.exists({ email })) {
+      throw new HttpError(409, 'An administrator with this email already exists');
+    }
+
+    const adminCount = await AdminModel.estimatedDocumentCount();
+    const role = adminCount === 0 ? 'admin' : 'reviewer';
+    const admin = await AdminModel.create({
+      id: generateId('adm'),
+      name: payload.name,
+      email,
+      role,
+      status: 'active',
+      passwordHash: await hashPassword(payload.password),
+      createdAt: nowIso(),
+      lastLoginAt: nowIso(),
+    });
+
+    await appendAuditLog(
+      admin.email,
+      'admin',
+      'ADMIN_REGISTERED',
+      'admin',
+      admin.id,
+      adminCount === 0
+        ? 'Primary administrator account registered publicly'
+        : 'Administrator account registered with the default reviewer role'
+    );
+
+    const session = await createSession(
+      { id: admin.id, email: admin.email, name: admin.name, role: admin.role },
+      'admin',
+      req,
+      res
+    );
+    const permissions = await getAdminPermissions(admin.role);
+
+    res.status(201).json({
+      token: session.token,
+      csrfToken: session.csrfToken,
+      expiresAt: session.expiresAt,
+      permissions,
+      user: {
+        sub: admin.id,
+        email: admin.email,
+        name: admin.name,
+        role: admin.role,
+        permissions,
+      },
     });
   })
 );
@@ -431,12 +508,20 @@ router.post(
         req,
         res
       );
+      const permissions = await getAdminPermissions('admin');
 
       res.json({
         token: session.token,
         csrfToken: session.csrfToken,
         expiresAt: session.expiresAt,
-        user: { sub: 'env-admin', email, name: 'Foundation Administrator', role: 'admin' },
+        permissions,
+        user: {
+          sub: 'env-admin',
+          email,
+          name: 'Foundation Administrator',
+          role: 'admin',
+          permissions,
+        },
       });
       return;
     }
@@ -467,6 +552,10 @@ router.post(
       throw new HttpError(401, 'Invalid administrator email or password');
     }
 
+    if (admin.status === 'suspended') {
+      throw new HttpError(403, 'This administrator account is suspended');
+    }
+
     admin.failedLoginAttempts = 0;
     admin.lockedUntil = null;
     admin.lastLoginAt = nowIso();
@@ -478,12 +567,20 @@ router.post(
       req,
       res
     );
+    const permissions = await getAdminPermissions(admin.role);
 
     res.json({
       token: session.token,
       csrfToken: session.csrfToken,
       expiresAt: session.expiresAt,
-      user: { sub: admin.id, email: admin.email, name: admin.name, role: admin.role },
+      permissions,
+      user: {
+        sub: admin.id,
+        email: admin.email,
+        name: admin.name,
+        role: admin.role,
+        permissions,
+      },
     });
   })
 );

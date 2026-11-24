@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { MemberModel, OpportunityApplicationModel, OpportunityModel } from '../models';
 import {
   asyncHandler,
   generateId,
+  getMaxUploadBytes,
   HttpError,
   normalizeEmail,
   normalizePhone,
@@ -18,12 +20,23 @@ import {
   verifyPassword,
   type AuthedRequest,
 } from '../auth';
-import { memberLoginSchema, memberRegisterSchema, memberUpdateSchema } from '../validation';
+import {
+  memberLoginSchema,
+  memberMediaUploadSchema,
+  memberRegisterSchema,
+  memberUpdateSchema,
+} from '../validation';
 import { appendAuditLog } from '../store';
+import { deleteCloudinaryMemberFile, uploadMemberFileBuffer } from '../cloudinary';
 import { DEFAULT_MEMBER_VISIBILITY } from '../../src/utils/cmsHelpers';
-import type { MemberProfile } from '../../src/types/foundation';
+import type { MemberDocument, MemberProfile } from '../../src/types/foundation';
 
 const router = Router();
+
+const memberUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: getMaxUploadBytes() },
+});
 
 function toMemberJson(member: InstanceType<typeof MemberModel>): MemberProfile {
   return member.toJSON() as unknown as MemberProfile;
@@ -262,6 +275,116 @@ router.patch(
       'member',
       member.id,
       'Member updated profile and privacy settings'
+    );
+
+    res.json({ member: toMemberJson(member) });
+  })
+);
+
+router.post(
+  '/api/member/media/upload',
+  requireAuth('member'),
+  memberUpload.single('file'),
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const member = await MemberModel.findOne({ id: auth.sub });
+    if (!member) throw new HttpError(404, 'Member profile not found');
+    if (!req.file) throw new HttpError(400, 'Choose a file to upload');
+
+    const payload = parseOrThrow(memberMediaUploadSchema, req.body);
+    const kind = payload.kind;
+    const upload = await uploadMemberFileBuffer(req.file.buffer, req.file.mimetype, kind);
+
+    if (kind === 'avatar') {
+      const previousAvatarPublicId = member.avatarPublicId;
+      member.avatarUrl = upload.url;
+      member.avatarPublicId = upload.publicId;
+      member.updatedAt = nowIso();
+      await member.save();
+      if (previousAvatarPublicId && previousAvatarPublicId !== upload.publicId) {
+        await deleteCloudinaryMemberFile(previousAvatarPublicId).catch((error: unknown) => {
+          console.error('Could not remove replaced member avatar from Cloudinary:', error);
+        });
+      }
+      await appendAuditLog(
+        member.email,
+        'member',
+        'MEMBER_AVATAR_UPDATED',
+        'member',
+        member.id,
+        'Member uploaded a profile photo'
+      );
+      res.status(201).json({ member: toMemberJson(member), upload });
+      return;
+    }
+
+    const document: MemberDocument = {
+      id: generateId('doc'),
+      title: payload.title || req.file.originalname || 'Uploaded document',
+      type: payload.type || 'other',
+      url: upload.url,
+      publicId: upload.publicId,
+      format: upload.format || '',
+      bytes: upload.bytes || req.file.size,
+      uploadedAt: nowIso(),
+    };
+
+    member.documents.push(document as (typeof member.documents)[number]);
+    member.updatedAt = nowIso();
+    await member.save();
+    await appendAuditLog(
+      member.email,
+      'member',
+      'MEMBER_DOCUMENT_UPLOADED',
+      'member',
+      member.id,
+      `Member uploaded document: ${document.title}`
+    );
+
+    res.status(201).json({ member: toMemberJson(member), document, upload });
+  })
+);
+
+router.delete(
+  '/api/member/media',
+  requireAuth('member'),
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const member = await MemberModel.findOne({ id: auth.sub });
+    if (!member) throw new HttpError(404, 'Member profile not found');
+
+    const publicId = String(req.body.publicId || '').trim();
+    if (!publicId) throw new HttpError(400, 'A document identifier is required');
+
+    const isAvatar = member.avatarPublicId === publicId;
+    const document = isAvatar
+      ? undefined
+      : member.documents.find((item: MemberDocument) => item.publicId === publicId);
+    if (!isAvatar && !document) throw new HttpError(404, 'Document not found');
+
+    await deleteCloudinaryMemberFile(publicId).catch((error: unknown) => {
+      console.error('Could not remove member file from Cloudinary:', error);
+      throw new HttpError(502, 'The file could not be removed from storage. Please try again.');
+    });
+
+    if (isAvatar) {
+      member.avatarUrl = '';
+      member.avatarPublicId = '';
+    } else {
+      member.documents = member.documents.filter(
+        (item: MemberDocument) => item.publicId !== publicId
+      ) as typeof member.documents;
+    }
+
+    member.updatedAt = nowIso();
+    await member.save();
+    await appendAuditLog(
+      member.email,
+      'member',
+      isAvatar ? 'MEMBER_AVATAR_REMOVED' : 'MEMBER_DOCUMENT_REMOVED',
+      'member',
+      member.id,
+      isAvatar ? 'Member removed their profile photo' : `Member removed document: ${document?.title || ''}`
     );
 
     res.json({ member: toMemberJson(member) });

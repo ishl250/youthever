@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/utils/cmsHelpers.test.ts"
+    "test": "node --import tsx --test src/utils/cmsHelpers.test.ts server/roles.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",

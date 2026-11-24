@@ -6,6 +6,7 @@ import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { Switch } from '@/src/components/ui/switch';
+import { Checkbox } from '@/src/components/ui/checkbox';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import {
   Select,
@@ -19,7 +20,8 @@ import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import { paginateItems } from '@/src/utils/formPagination';
-import type { MediaAsset, Partner } from '@/src/types/foundation';
+import type { AdminPermission, AdminRole, MediaAsset, Partner } from '@/src/types/foundation';
+import { ADMIN_PERMISSIONS, ALL_ADMIN_PERMISSIONS } from '@/src/lib/adminPermissions';
 
 export function AdminMembersManager() {
   const { t } = useTranslation(['dashboard', 'forms', 'common']);
@@ -462,6 +464,7 @@ export function AdminPartnersManager() {
   const [descEn, setDescEn] = useState('');
   const [descRw, setDescRw] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
+  const [logoUrl, setLogoUrl] = useState('');
   const [verifiedStatus, setVerifiedStatus] = useState<Partner['verifiedStatus']>('verified');
 
   const resetForm = () => {
@@ -472,6 +475,7 @@ export function AdminPartnersManager() {
     setDescEn('');
     setDescRw('');
     setWebsiteUrl('');
+    setLogoUrl('');
     setVerifiedStatus('verified');
   };
 
@@ -483,6 +487,7 @@ export function AdminPartnersManager() {
     setDescEn(partner.description.en);
     setDescRw(partner.description.rw);
     setWebsiteUrl(partner.websiteUrl || '');
+    setLogoUrl(partner.logoUrl || '');
     setVerifiedStatus(partner.verifiedStatus);
   };
 
@@ -493,6 +498,7 @@ export function AdminPartnersManager() {
       sector: { en: sectorEn, rw: sectorRw },
       description: { en: descEn, rw: descRw },
       websiteUrl: websiteUrl || undefined,
+      logoUrl: logoUrl || undefined,
       verifiedStatus,
     };
     try {
@@ -516,6 +522,24 @@ export function AdminPartnersManager() {
         <h2 className="font-display text-base font-bold text-[#174B3A]">
           {editing ? 'Edit Partner' : 'Add Verified Partner'}
         </h2>
+        {!editing && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setName('IshConnect');
+              setSectorEn('Website Development & Technical Support');
+              setSectorRw('Iterambere ry’Urubuga n’Ubufasha bwa Tekinike');
+              setDescEn('IshConnect provides smart, content-based digital solutions, website development, and reliable technical support.');
+              setDescRw('IshConnect itegura ibisubizo by’ikoranabuhanga bishingiye ku birimo, iterambere ry’urubuga, n’ubufasha bwa tekinike buhamye.');
+              setWebsiteUrl('https://www.ishconnect.rw');
+              setVerifiedStatus('verified');
+            }}
+          >
+            Fill IshConnect details
+          </Button>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input placeholder="Partner Name" value={name} onChange={(e) => setName(e.target.value)} />
           <Input placeholder="Sector (EN)" value={sectorEn} onChange={(e) => setSectorEn(e.target.value)} />
@@ -523,6 +547,7 @@ export function AdminPartnersManager() {
           <Input placeholder="Description (EN)" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
           <Input placeholder="Description (RW)" value={descRw} onChange={(e) => setDescRw(e.target.value)} />
           <Input placeholder="Website URL" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} />
+          <Input placeholder="Logo URL" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
           <Select
             value={verifiedStatus}
             onValueChange={(v) => setVerifiedStatus(v as Partner['verifiedStatus'])}
@@ -589,47 +614,62 @@ export function AdminPartnersManager() {
 
 export function AdminSettingsManager() {
   const { t } = useTranslation(['dashboard', 'common']);
-  const { adminToken, adminUser } = useAuth();
+  const { adminToken, adminUser, canAdmin } = useAuth();
   const { data, refetch } = useAdminOverview();
+  const settings = data?.settings;
 
-  const [annActive, setAnnActive] = useState(data?.settings.announcement.active ?? true);
-  const [annEn, setAnnEn] = useState(data?.settings.announcement.text.en || '');
-  const [annRw, setAnnRw] = useState(data?.settings.announcement.text.rw || '');
-  const [email, setEmail] = useState(data?.settings.contactEmail || '');
-  const [phone, setPhone] = useState(data?.settings.contactPhone || '');
-  const [address, setAddress] = useState(data?.settings.address || '');
-  const [membershipOpen, setMembershipOpen] = useState(data?.settings.membershipRegistrationOpen ?? true);
-  const [linkedin, setLinkedin] = useState(data?.settings.socialLinks.linkedin || '');
-  const [xLink, setXLink] = useState(data?.settings.socialLinks.x || '');
-  const [instagram, setInstagram] = useState(data?.settings.socialLinks.instagram || '');
-  const [youtube, setYoutube] = useState(data?.settings.socialLinks.youtube || '');
+  const [annActive, setAnnActive] = useState(settings?.announcement.active ?? true);
+  const [annEn, setAnnEn] = useState(settings?.announcement.text.en || '');
+  const [annRw, setAnnRw] = useState(settings?.announcement.text.rw || '');
+  const [email, setEmail] = useState(settings?.contactEmail || '');
+  const [phone, setPhone] = useState(settings?.contactPhone || '');
+  const [address, setAddress] = useState(settings?.address || '');
+  const [membershipOpen, setMembershipOpen] = useState(settings?.membershipRegistrationOpen ?? true);
+  const [linkedin, setLinkedin] = useState(settings?.socialLinks.linkedin || '');
+  const [xLink, setXLink] = useState(settings?.socialLinks.x || '');
+  const [instagram, setInstagram] = useState(settings?.socialLinks.instagram || '');
+  const [youtube, setYoutube] = useState(settings?.socialLinks.youtube || '');
 
   useEffect(() => {
-    if (!data?.settings) return;
-    setAnnActive(data.settings.announcement.active);
-    setAnnEn(data.settings.announcement.text.en);
-    setAnnRw(data.settings.announcement.text.rw);
-    setEmail(data.settings.contactEmail);
-    setPhone(data.settings.contactPhone);
-    setAddress(data.settings.address);
-    setMembershipOpen(data.settings.membershipRegistrationOpen);
-    setLinkedin(data.settings.socialLinks.linkedin || '');
-    setXLink(data.settings.socialLinks.x || '');
-    setInstagram(data.settings.socialLinks.instagram || '');
-    setYoutube(data.settings.socialLinks.youtube || '');
-  }, [data?.settings]);
+    if (!settings) return;
+    setAnnActive(settings.announcement.active);
+    setAnnEn(settings.announcement.text.en);
+    setAnnRw(settings.announcement.text.rw);
+    setEmail(settings.contactEmail);
+    setPhone(settings.contactPhone);
+    setAddress(settings.address);
+    setMembershipOpen(settings.membershipRegistrationOpen);
+    setLinkedin(settings.socialLinks.linkedin || '');
+    setXLink(settings.socialLinks.x || '');
+    setInstagram(settings.socialLinks.instagram || '');
+    setYoutube(settings.socialLinks.youtube || '');
+  }, [settings]);
 
   const [newAdmName, setNewAdmName] = useState('');
   const [newAdmEmail, setNewAdmEmail] = useState('');
-  const [newAdmRole, setNewAdmRole] = useState<'admin' | 'editor' | 'reviewer'>('editor');
+  const [newAdmRole, setNewAdmRole] = useState('reviewer');
   const [newAdmPass, setNewAdmPass] = useState('');
+  const [roleName, setRoleName] = useState('');
+  const [roleDescription, setRoleDescription] = useState('');
+  const [rolePermissions, setRolePermissions] = useState<AdminPermission[]>(['dashboard.view']);
+  const [editingRole, setEditingRole] = useState<AdminRole | null>(null);
+  const roles = data?.roles || [];
+  const canManageAdmins = canAdmin('admins.manage');
+
+  if (!settings) {
+    return (
+      <p className="text-sm text-[#4D5B56]">
+        {t('common:loading')}
+      </p>
+    );
+  }
 
   const saveSettings = async () => {
-    if (!adminToken) return;
+    if (!adminToken || !settings) return;
     try {
       await adminApi.updateSettings(adminToken, {
-        contactEmail: email || data?.settings.contactEmail,
-        contactPhone: phone || data?.settings.contactPhone,
+        contactEmail: email || settings.contactEmail,
+        contactPhone: phone || settings.contactPhone,
         address,
         membershipRegistrationOpen: membershipOpen,
         socialLinks: {
@@ -641,11 +681,11 @@ export function AdminSettingsManager() {
         announcement: {
           active: annActive,
           text: {
-            en: annEn || data?.settings.announcement.text.en || '',
-            rw: annRw || data?.settings.announcement.text.rw || '',
+            en: annEn || settings.announcement.text.en || '',
+            rw: annRw || settings.announcement.text.rw || '',
           },
-          ctaLabel: data?.settings.announcement.ctaLabel || { en: 'Apply Now', rw: 'Saba Ubu' },
-          ctaLink: data?.settings.announcement.ctaLink || '/get-involved',
+          ctaLabel: settings.announcement.ctaLabel || { en: 'Apply Now', rw: 'Saba Ubu' },
+          ctaLink: settings.announcement.ctaLink || '/get-involved',
         },
       });
       toast.success(t('common:save'));
@@ -677,6 +717,46 @@ export function AdminSettingsManager() {
     }
   };
 
+  const resetRoleForm = () => {
+    setEditingRole(null);
+    setRoleName('');
+    setRoleDescription('');
+    setRolePermissions(['dashboard.view']);
+  };
+
+  const saveRole = async () => {
+    if (!adminToken || roleName.trim().length < 2 || rolePermissions.length === 0) {
+      toast.error('Add a role name and at least one permission');
+      return;
+    }
+    try {
+      if (editingRole) {
+        await adminApi.updateAdminRole(adminToken, editingRole.id, {
+          name: roleName.trim(),
+          description: roleDescription.trim(),
+          permissions: rolePermissions,
+        });
+      } else {
+        await adminApi.createAdminRole(adminToken, {
+          name: roleName.trim(),
+          description: roleDescription.trim(),
+          permissions: rolePermissions,
+        });
+      }
+      resetRoleForm();
+      toast.success(editingRole ? 'Role updated' : 'Role created');
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const togglePermission = (permission: AdminPermission, checked: boolean) => {
+    setRolePermissions((current) =>
+      checked ? [...new Set([...current, permission])] : current.filter((item) => item !== permission)
+    );
+  };
+
   return (
     <div className="space-y-8 max-w-4xl">
       <h1 className="font-display text-2xl font-bold text-[#222C29]">
@@ -699,24 +779,24 @@ export function AdminSettingsManager() {
           <div className="space-y-1.5">
             <Label>Announcement (EN)</Label>
             <Input
-              value={annEn || data?.settings.announcement.text.en || ''}
+              value={annEn || settings.announcement.text.en || ''}
               onChange={(e) => setAnnEn(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
             <Label>Itangazo (RW)</Label>
             <Input
-              value={annRw || data?.settings.announcement.text.rw || ''}
+              value={annRw || settings.announcement.text.rw || ''}
               onChange={(e) => setAnnRw(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
             <Label>Contact Email</Label>
-            <Input value={email || data?.settings.contactEmail || ''} onChange={(e) => setEmail(e.target.value)} />
+            <Input value={email || settings.contactEmail || ''} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>Contact Phone</Label>
-            <Input value={phone || data?.settings.contactPhone || ''} onChange={(e) => setPhone(e.target.value)} />
+            <Input value={phone || settings.contactPhone || ''} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Address</Label>
@@ -742,53 +822,197 @@ export function AdminSettingsManager() {
         <Button onClick={saveSettings}>{t('common:save')}</Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
+      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-5">
         <h2 className="font-display text-lg font-bold text-[#174B3A]">Administrators & Permissions</h2>
-        <div className="divide-y divide-[#EEF2EE]">
-          {(data?.admins || []).map((a) => (
-            <div key={a.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-              <span>{a.name} ({a.email})</span>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-[#174B3A]">{a.role}</span>
-                {adminUser?.sub !== a.id && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`Remove ${a.email}`}
-                    onClick={async () => {
-                      if (!adminToken) return;
-                      try {
-                        await adminApi.deleteAdminUser(adminToken, a.id);
-                        toast.success('Administrator removed');
-                        await refetch();
-                      } catch (err) {
-                        toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+
+        {!canManageAdmins ? (
+          <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
+            Your role can update site settings but cannot manage administrator accounts or roles.
+          </p>
+        ) : (
+          <>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold uppercase tracking-wide text-[#174B3A]">Roles</h3>
+                <Button variant="outline" size="sm" onClick={resetRoleForm}>
+                  New role
+                </Button>
+              </div>
+              <div className="divide-y divide-[#EEF2EE] rounded-lg border border-[#EEF2EE]">
+                {roles.map((role) => (
+                  <div key={role.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-[#222C29]">
+                        {role.name}{' '}
+                        {role.isSystem && (
+                          <span className="ml-1 rounded bg-[#ECF3EE] px-1.5 py-0.5 text-[10px] uppercase text-[#174B3A]">
+                            built-in
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-[#4D5B56]">
+                        {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'} · {role.description || 'Custom access'}
+                      </p>
+                    </div>
+                    <div className="flex gap-1">
+                      {role.id !== 'admin' && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Edit ${role.name}`}
+                          onClick={() => {
+                            setEditingRole(role);
+                            setRoleName(role.name);
+                            setRoleDescription(role.description);
+                            setRolePermissions(role.permissions);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4 text-[#174B3A]" />
+                        </Button>
+                      )}
+                      {!role.isSystem && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Delete ${role.name}`}
+                          onClick={async () => {
+                            if (!adminToken) return;
+                            try {
+                              await adminApi.deleteAdminRole(adminToken, role.id);
+                              toast.success('Role deleted');
+                              await refetch();
+                            } catch (err) {
+                              toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-700" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg border border-[#D8E2DC] bg-[#F7F8F4] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-[#174B3A]">
+                    {editingRole ? `Edit ${editingRole.name}` : 'Create a custom role'}
+                  </p>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#174B3A]">
+                    <Checkbox
+                      checked={rolePermissions.length === ALL_ADMIN_PERMISSIONS.length}
+                      onCheckedChange={(checked) =>
+                        setRolePermissions(checked === true ? [...ALL_ADMIN_PERMISSIONS] : [])
                       }
-                    }}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-700" />
-                  </Button>
-                )}
+                    />
+                    All permissions
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input placeholder="Role name" value={roleName} onChange={(e) => setRoleName(e.target.value)} />
+                  <Input placeholder="Description" value={roleDescription} onChange={(e) => setRoleDescription(e.target.value)} />
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {ADMIN_PERMISSIONS.map((permission) => (
+                    <label
+                      key={permission.key}
+                      className="flex items-start gap-2 rounded-md border border-[#E6EDE9] bg-white p-2.5 text-xs text-[#222C29]"
+                    >
+                      <Checkbox
+                        checked={rolePermissions.includes(permission.key)}
+                        onCheckedChange={(checked) => togglePermission(permission.key, checked === true)}
+                      />
+                      <span>
+                        <span className="block font-semibold">{permission.label}</span>
+                        <span className="block text-[#4D5B56]">{permission.description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={saveRole}>{editingRole ? 'Save role' : 'Create role'}</Button>
+                  {editingRole && (
+                    <Button variant="outline" onClick={resetRoleForm}>
+                      Cancel
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t border-[#EEF2EE]">
-          <Input placeholder="Full Name" value={newAdmName} onChange={(e) => setNewAdmName(e.target.value)} />
-          <Input placeholder="Email" value={newAdmEmail} onChange={(e) => setNewAdmEmail(e.target.value)} />
-          <Select value={newAdmRole} onValueChange={(v) => setNewAdmRole(v as 'admin' | 'editor' | 'reviewer')}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="editor">Bilingual Editor</SelectItem>
-              <SelectItem value="reviewer">Membership Reviewer</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="flex gap-2">
-            <Input type="password" placeholder="Password (8+)" value={newAdmPass} onChange={(e) => setNewAdmPass(e.target.value)} />
-            <Button onClick={addAdmin}>Add</Button>
-          </div>
-        </div>
+
+            <div className="border-t border-[#EEF2EE] pt-5 space-y-3">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-[#174B3A]">Administrator accounts</h3>
+              <div className="divide-y divide-[#EEF2EE]">
+                {(data?.admins || []).map((a) => (
+                  <div key={a.id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#222C29]">{a.name} ({a.email})</p>
+                      <p className="text-xs text-[#4D5B56]">{a.status === 'suspended' ? 'Suspended' : 'Active'}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Select
+                        value={a.role}
+                        onValueChange={async (role) => {
+                          if (!adminToken) return;
+                          try {
+                            await adminApi.updateAdminUser(adminToken, a.id, { role });
+                            toast.success('Administrator role updated');
+                            await refetch();
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {roles.map((role) => (
+                            <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {adminUser?.sub !== a.id && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remove ${a.email}`}
+                          onClick={async () => {
+                            if (!adminToken) return;
+                            try {
+                              await adminApi.deleteAdminUser(adminToken, a.id);
+                              toast.success('Administrator removed');
+                              await refetch();
+                            } catch (err) {
+                              toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-700" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 gap-3 border-t border-[#EEF2EE] pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Input placeholder="Full Name" value={newAdmName} onChange={(e) => setNewAdmName(e.target.value)} />
+                <Input placeholder="Email" value={newAdmEmail} onChange={(e) => setNewAdmEmail(e.target.value)} />
+                <Select value={newAdmRole} onValueChange={setNewAdmRole}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {roles.map((role) => (
+                      <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="flex gap-2">
+                  <Input type="password" placeholder="Password (8+)" value={newAdmPass} onChange={(e) => setNewAdmPass(e.target.value)} />
+                  <Button onClick={addAdmin}>Add</Button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

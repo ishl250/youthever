@@ -1,20 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { MemberProfile } from '../types/foundation';
+import type { AdminPermission, MemberProfile } from '../types/foundation';
+import type { AdminSessionUserResponse } from '../services/api';
 import { adminApi, memberApi } from '../services/api';
 import { COOKIE_SESSION_SENTINEL } from '../lib/sessionCookies';
 
-interface AdminSessionUser {
-  sub: string;
-  email: string;
-  name: string;
-  role: string;
-}
+type AdminSessionUser = AdminSessionUserResponse;
 
 interface AuthContextValue {
   adminToken: string | null;
   adminUser: AdminSessionUser | null;
+  adminPermissions: AdminPermission[];
   adminRestoring: boolean;
   setAdminSession: (token: string | null, user: AdminSessionUser | null) => void;
+  canAdmin: (permission: AdminPermission) => boolean;
   memberToken: string | null;
   memberProfile: MemberProfile | null;
   memberRestoring: boolean;
@@ -76,13 +74,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setMemberProfile(member);
   };
 
+  const adminPermissions = adminUser?.permissions || [];
+  const canAdmin = (permission: AdminPermission) =>
+    adminUser?.role === 'admin' || adminPermissions.includes(permission);
+
   return (
     <AuthContext.Provider
       value={{
         adminToken,
         adminUser,
+        adminPermissions,
         adminRestoring,
         setAdminSession,
+        canAdmin,
         memberToken,
         memberProfile,
         memberRestoring,

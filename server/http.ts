@@ -35,6 +35,17 @@ export function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown): T {
   return parsed.data;
 }
 
+export function getMaxUploadBytes(): number {
+  const configuredMegabytes = process.env.MAX_UPLOAD_MB?.trim();
+  if (!configuredMegabytes) return 5 * 1024 * 1024;
+
+  const megabytes = Number(configuredMegabytes);
+  if (!Number.isFinite(megabytes) || megabytes <= 0) {
+    throw new Error('MAX_UPLOAD_MB must be a positive number');
+  }
+  return Math.floor(Math.max(1, megabytes) * 1024 * 1024);
+}
+
 export function generateId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 }

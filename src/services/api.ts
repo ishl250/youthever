@@ -1,10 +1,14 @@
 import type {
+  AdminPermission,
+  AdminRole,
+  AdminUser,
   AuditLogEntry,
   CmsPage,
   ContactInquiry,
   InvolvementTrack,
   MediaAsset,
   MemberCategory,
+  MemberDocument,
   MemberProfile,
   MembershipApplication,
   NewsArticle,
@@ -35,6 +39,13 @@ export class ApiError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path}`;
 }
 
 function readCookie(name: string): string | null {
@@ -82,7 +93,7 @@ async function apiRequest<T>(
     }
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: 'include',
@@ -211,13 +222,45 @@ export const memberApi = {
       { method: 'POST' },
       token
     ),
+  uploadFile: (
+    token: string | null,
+    file: File,
+    options: { kind: 'avatar' | 'document'; title?: string; type?: string }
+  ) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('kind', options.kind);
+    if (options.title) formData.append('title', options.title);
+    if (options.type) formData.append('type', options.type);
+    return apiRequest<{
+      member: MemberProfile;
+      upload: CloudinaryUploadResult;
+      document?: MemberDocument;
+    }>('/api/member/media/upload', { method: 'POST', body: formData }, token);
+  },
+  deleteFile: (token: string | null, publicId: string) =>
+    apiRequest<{ member: MemberProfile }>(
+      '/api/member/media',
+      { method: 'DELETE', body: JSON.stringify({ publicId }) },
+      token
+    ),
 };
+
+export interface AdminSessionUserResponse {
+  sub: string;
+  email: string;
+  name: string;
+  role: string;
+  permissions: AdminPermission[];
+}
 
 export interface AdminAuthStatus {
   adminConfigured: boolean;
   hasEnvPasscode: boolean;
+  registrationOpen: boolean;
   authenticated: boolean;
-  user: { sub: string; email: string; name: string; role: string } | null;
+  permissions: AdminPermission[];
+  user: AdminSessionUserResponse | null;
 }
 
 export interface AdminOverviewPayload {
@@ -234,8 +277,10 @@ export interface AdminOverviewPayload {
   meetings: Meeting[];
   attendance: AttendanceRecord[];
   auditLogs: AuditLogEntry[];
-  settings: SiteSettings;
-  admins: Array<{ id: string; name: string; email: string; role: string; createdAt: string }>;
+  settings: SiteSettings | null;
+  admins: AdminUser[];
+  roles: AdminRole[];
+  permissions: AdminPermission[];
 }
 
 export interface CloudinaryUploadResult {
@@ -254,13 +299,27 @@ export const adminApi = {
     apiRequest<{
       token: string;
       csrfToken: string;
-      user: { sub: string; email: string; name: string; role: string };
+      permissions: AdminPermission[];
+      user: AdminSessionUserResponse;
     }>('/api/auth/bootstrap-admin', { method: 'POST', body: JSON.stringify(payload) }),
+  registerAdmin: (payload: {
+    name: string;
+    email: string;
+    password: string;
+    passcode?: string;
+  }) =>
+    apiRequest<{
+      token: string;
+      csrfToken: string;
+      permissions: AdminPermission[];
+      user: AdminSessionUserResponse;
+    }>('/api/auth/register-admin', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: { email?: string; password: string }) =>
     apiRequest<{
       token: string;
       csrfToken: string;
-      user: { sub: string; email: string; name: string; role: string };
+      permissions: AdminPermission[];
+      user: AdminSessionUserResponse;
     }>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   logout: () => apiRequest<{ loggedOut: boolean }>('/api/admin/logout', { method: 'POST' }),
   getOverview: (token: string | null) =>
@@ -354,13 +413,42 @@ export const adminApi = {
     apiRequest<SiteSettings>('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) }, token),
   createAdminUser: (
     token: string | null,
-    payload: { name: string; email: string; role: 'admin' | 'editor' | 'reviewer'; password: string }
+    payload: { name: string; email: string; role: string; password: string }
   ) =>
-    apiRequest<{ id: string; name: string; email: string; role: string }>(
-      '/api/admin/users',
-      { method: 'POST', body: JSON.stringify(payload) },
+    apiRequest<AdminUser>('/api/admin/users', { method: 'POST', body: JSON.stringify(payload) }, token),
+  updateAdminUser: (
+    token: string | null,
+    id: string,
+    payload: {
+      name?: string;
+      email?: string;
+      role?: string;
+      status?: 'active' | 'suspended';
+      password?: string;
+    }
+  ) =>
+    apiRequest<AdminUser>(
+      `/api/admin/users/${id}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
       token
     ),
   deleteAdminUser: (token: string | null, id: string) =>
     apiRequest<{ deleted: boolean }>(`/api/admin/users/${id}`, { method: 'DELETE' }, token),
+  createAdminRole: (
+    token: string | null,
+    payload: { name: string; description?: string; permissions: AdminPermission[] }
+  ) =>
+    apiRequest<AdminRole>('/api/admin/roles', { method: 'POST', body: JSON.stringify(payload) }, token),
+  updateAdminRole: (
+    token: string | null,
+    id: string,
+    payload: { name?: string; description?: string; permissions?: AdminPermission[] }
+  ) =>
+    apiRequest<AdminRole>(
+      `/api/admin/roles/${id}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteAdminRole: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/roles/${id}`, { method: 'DELETE' }, token),
 };

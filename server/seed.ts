@@ -17,6 +17,7 @@ import {
 } from './models';
 import { hashPassword } from './auth';
 import { generateId } from './http';
+import { ensureDefaultAdminRoles } from './roles';
 
 async function upsertMany<T extends { id: string }>(
   Model: mongoose.Model<any>,
@@ -80,6 +81,7 @@ async function seedAdminFromEnvironment(): Promise<void> {
 }
 
 export async function seedDatabase(): Promise<void> {
+  await ensureDefaultAdminRoles();
   const force = process.env.SEED_DATABASE === 'true';
   const hasContent = (await PageModel.estimatedDocumentCount()) > 0;
 

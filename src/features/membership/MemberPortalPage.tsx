@@ -4,7 +4,19 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowRight, Award, CheckCircle2, Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  Camera,
+  CheckCircle2,
+  Download,
+  FileText,
+  Lock,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { PageHero } from '@/src/components/sections/PageHero';
 import { Button } from '@/src/components/ui/button';
 import { Checkbox } from '@/src/components/ui/checkbox';
@@ -39,6 +51,7 @@ import {
 } from '@/src/utils/formPagination';
 import type {
   Language,
+  MemberDocument,
   MemberProfile,
   MemberVisibility,
   PillarId,
@@ -631,6 +644,13 @@ function MemberWorkspace({
 
   const [appsPage, setAppsPage] = useState(1);
   const [visibility, setVisibility] = useState<MemberVisibility>(member.visibility);
+  const [avatarUrl, setAvatarUrl] = useState(member.avatarUrl || '');
+  const [documents, setDocuments] = useState<MemberDocument[]>(member.documents || []);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
+  const [docTitle, setDocTitle] = useState('');
+  const [docType, setDocType] = useState<MemberDocument['type']>('license');
+  const [docFile, setDocFile] = useState<File | null>(null);
 
   const saveChanges = async (patch: Partial<MemberProfile>) => {
     setSaving(true);
@@ -651,6 +671,77 @@ function MemberWorkspace({
     void saveChanges({ visibility: next });
   };
 
+  const uploadAvatar = async (file?: File) => {
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const res = await memberApi.uploadFile(token, file, { kind: 'avatar' });
+      setAvatarUrl(res.member.avatarUrl || '');
+      onUpdated(res.member);
+      toast.success('Profile photo updated');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const uploadDocument = async () => {
+    if (!docFile) {
+      toast.error('Choose a document to upload');
+      return;
+    }
+    setUploadingDocument(true);
+    try {
+      const res = await memberApi.uploadFile(token, docFile, {
+        kind: 'document',
+        title: docTitle.trim() || docFile.name,
+        type: docType,
+      });
+      setDocuments(res.member.documents || []);
+      setDocFile(null);
+      setDocTitle('');
+      onUpdated(res.member);
+      toast.success('Document uploaded');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
+
+  const deleteDocument = async (document: MemberDocument) => {
+    try {
+      const res = await memberApi.deleteFile(token, document.publicId);
+      setDocuments(res.member.documents || []);
+      onUpdated(res.member);
+      toast.success('Document removed');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const completionFields = [
+    fullName,
+    district,
+    phone,
+    headline,
+    bio,
+    schoolUniversity,
+    fieldOfStudy,
+    graduationYear,
+    careerGoal,
+    achievementsSummary,
+    skills.length > 0,
+    education.length > 0,
+    projects.length > 0,
+    documents.length > 0,
+    Boolean(avatarUrl),
+  ];
+  const completion = Math.round(
+    (completionFields.filter((value) => Boolean(value)).length / completionFields.length) * 100
+  );
+
   const appliedOpps = opportunities.filter((o) => member.appliedOpportunityIds.includes(o.id));
   const pagedEducation = paginateItems(education, eduPage, 3);
   const pagedProjects = paginateItems(projects, projPage, 3);
@@ -658,8 +749,93 @@ function MemberWorkspace({
   const pagedApps = paginateItems(appliedOpps, appsPage, 4);
 
   return (
-    <Tabs defaultValue="profile" className="rounded-2xl border border-[#D8E2DC] bg-white p-6 sm:p-8">
-      <TabsList className="mb-6">
+    <div className="space-y-6">
+      <section className="overflow-hidden rounded-2xl border border-[#D8E2DC] bg-white">
+        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_280px]">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#174B3A] text-white">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={member.fullName}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center font-display text-3xl font-extrabold">
+                  {member.fullName.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D97716]">
+                Member dashboard
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold text-[#174B3A]">
+                {member.fullName}
+              </h2>
+              <p className="mt-1 text-sm text-[#4D5B56]">
+                {member.headline || 'Add a headline so partners can find you.'}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#174B3A] px-3 text-xs font-semibold text-white">
+                  <Camera className="h-4 w-4" />
+                  {uploadingAvatar ? 'Uploading...' : 'Change photo'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={uploadingAvatar}
+                    onChange={(event) => {
+                      void uploadAvatar(event.target.files?.[0]);
+                      event.currentTarget.value = '';
+                    }}
+                  />
+                </label>
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F7F8F4] px-3 text-xs font-semibold text-[#174B3A]">
+                  <ShieldCheck className="h-4 w-4" />
+                  {member.status}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#F7F8F4] p-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-semibold text-[#174B3A]">Profile strength</span>
+              <span className="font-display text-lg font-extrabold text-[#D97716]">{completion}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#D8E2DC]">
+              <div
+                className="h-full rounded-full bg-[#D97716] transition-all"
+                style={{ width: `${completion}%` }}
+              />
+            </div>
+            <p className="mt-3 text-xs text-[#4D5B56]">
+              {completion >= 80
+                ? 'Strong profile. Keep documents current.'
+                : 'Add skills, projects, education, and documents to stand out.'}
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Skills</p>
+              </div>
+              <div>
+                <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Projects</p>
+              </div>
+              <div>
+                <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Docs</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Tabs defaultValue="profile" className="rounded-2xl border border-[#D8E2DC] bg-white p-6 sm:p-8">
+        <TabsList className="mb-6">
         <TabsTrigger value="profile">{t('dashboard:member.tabs.profile')}</TabsTrigger>
         <TabsTrigger value="credentials">{t('dashboard:member.tabs.credentials')}</TabsTrigger>
         <TabsTrigger value="portfolio">{t('dashboard:member.tabs.portfolio')}</TabsTrigger>
@@ -955,6 +1131,92 @@ function MemberWorkspace({
             )}
           </div>
         </div>
+
+        <div className="space-y-4 border-t border-[#D8E2DC] pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#222C29]">Documents & licences</h3>
+              <p className="text-xs text-[#4D5B56]">
+                Upload CVs, certificates, licences, or verification files for opportunities.
+              </p>
+            </div>
+            <span className="rounded-full bg-[#F7F8F4] px-3 py-1 text-xs font-semibold text-[#174B3A]">
+              {documents.length} uploaded
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {documents.map((document) => (
+              <div
+                key={document.id}
+                className="flex flex-col gap-3 rounded-lg border border-[#D8E2DC] p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#ECF3EE] text-[#174B3A]">
+                    <FileText className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#222C29]">{document.title}</p>
+                    <p className="text-xs capitalize text-[#4D5B56]">
+                      {document.type} · {new Date(document.uploadedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <a
+                    href={document.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D8E2DC] px-2.5 text-xs font-semibold text-[#174B3A]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Open
+                  </a>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Delete ${document.title}`}
+                    onClick={() => void deleteDocument(document)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-700" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+            {documents.length === 0 && (
+              <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
+                No documents yet. Add your CV or professional licence to strengthen your profile.
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 rounded-lg bg-[#F7F8F4] p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Input placeholder="Document title" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
+            <Select value={docType} onValueChange={(value) => setDocType(value as MemberDocument['type'])}>
+              <SelectTrigger aria-label="Document type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="license">Licence</SelectItem>
+                <SelectItem value="certificate">Certificate</SelectItem>
+                <SelectItem value="transcript">Transcript</SelectItem>
+                <SelectItem value="identification">Identification</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[#D8E2DC] bg-white px-3 text-xs font-semibold text-[#174B3A]">
+              <Upload className="h-4 w-4" />
+              <span className="truncate">{docFile?.name || 'Choose file'}</span>
+              <input
+                type="file"
+                className="sr-only"
+                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
+                onChange={(event) => setDocFile(event.target.files?.[0] || null)}
+              />
+            </label>
+            <Button disabled={uploadingDocument} onClick={() => void uploadDocument()}>
+              {uploadingDocument ? 'Uploading...' : 'Upload document'}
+            </Button>
+          </div>
+        </div>
       </TabsContent>
 
       <TabsContent value="portfolio" className="space-y-8">
@@ -1194,6 +1456,7 @@ function MemberWorkspace({
           </div>
         )}
       </TabsContent>
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

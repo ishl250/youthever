@@ -297,6 +297,7 @@ test('sanitizePublicMemberProfile enforces private-by-default privacy controls',
     recommendations: [],
     visibility: { ...DEFAULT_MEMBER_VISIBILITY },
     appliedOpportunityIds: [],
+    documents: [],
     createdAt: '2026-01-01',
   };
 
@@ -441,6 +442,7 @@ test('sanitizePublicMemberProfile filters Concept Note Pillar 1 fields by opt-in
     recommendations: [],
     visibility: { ...DEFAULT_MEMBER_VISIBILITY, profilePublic: true },
     appliedOpportunityIds: [],
+    documents: [],
     createdAt: '2026-11-09',
   };
 

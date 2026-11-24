@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ADMIN_PERMISSION_KEYS } from '../src/lib/adminPermissions';
 
 export const localizedTextSchema = z.object({
   en: z.string(),
@@ -166,6 +167,12 @@ export const memberUpdateSchema = z.object({
   visibility: visibilitySchema.optional(),
 });
 
+export const memberMediaUploadSchema = z.object({
+  kind: z.enum(['avatar', 'document']),
+  title: z.string().trim().min(1).max(120).optional(),
+  type: z.enum(['license', 'certificate', 'transcript', 'identification', 'other']).optional(),
+});
+
 export const pageCreateSchema = z.object({
   title: localizedTextSchema,
   subtitle: localizedTextSchema.default({ en: '', rw: '' }),
@@ -268,6 +275,7 @@ export const partnerCreateSchema = z.object({
   description: localizedTextSchema.default({ en: '', rw: '' }),
   verifiedStatus: z.enum(['verified', 'collaboration_open']).default('collaboration_open'),
   websiteUrl: z.string().trim().optional(),
+  logoUrl: z.string().trim().optional(),
 });
 
 export const partnerUpdateSchema = partnerCreateSchema.partial();
@@ -327,12 +335,35 @@ export const bootstrapAdminSchema = z.object({
   password: z.string().min(8),
 });
 
+export const adminRegisterSchema = z.object({
+  name: z.string().trim().min(2),
+  email: z.string().trim().email(),
+  password: z.string().min(8),
+  passcode: z.string().optional(),
+});
+
 export const adminUserCreateSchema = z.object({
   name: z.string().trim().min(2),
   email: z.string().trim().email(),
-  role: z.enum(['admin', 'editor', 'reviewer']),
+  role: z.string().trim().min(1).max(48),
   password: z.string().min(8),
 });
+
+export const adminUserUpdateSchema = z.object({
+  name: z.string().trim().min(2).optional(),
+  email: z.string().trim().email().optional(),
+  role: z.string().trim().min(1).max(48).optional(),
+  status: z.enum(['active', 'suspended']).optional(),
+  password: z.string().min(8).optional(),
+});
+
+export const adminRoleCreateSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(500).optional(),
+  permissions: z.array(z.enum(ADMIN_PERMISSION_KEYS)).min(1),
+});
+
+export const adminRoleUpdateSchema = adminRoleCreateSchema.partial();
 
 export const applicationReviewSchema = z.object({
   status: z.enum(['pending', 'approved', 'needs_info', 'declined']),

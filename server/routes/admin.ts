@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import {
   AdminModel,
+  AdminRoleModel,
   ApplicationModel,
   AuditLogModel,
   InquiryModel,
@@ -19,6 +20,7 @@ import {
 import {
   asyncHandler,
   generateId,
+  getMaxUploadBytes,
   HttpError,
   normalizeEmail,
   normalizePhone,
@@ -29,14 +31,26 @@ import {
 import {
   hashPassword,
   requireAuth,
+  requireRoutePermission,
   revokeAllUserSessions,
   revokeSessionFromRequest,
   type AuthedRequest,
 } from '../auth';
 import { appendAuditLog, assertUniqueTitle, getSettings, uniqueSlug } from '../store';
+import {
+  adminRoleExists,
+  ensureDefaultAdminRoles,
+  getAdminPermissions,
+  hasAdminPermission,
+  listAdminRoles,
+  toRoleId,
+} from '../roles';
 import { deleteCloudinaryImage, isCloudinaryConfigured, uploadImageBuffer } from '../cloudinary';
 import {
+  adminRoleCreateSchema,
+  adminRoleUpdateSchema,
   adminUserCreateSchema,
+  adminUserUpdateSchema,
   applicationReviewSchema,
   inquiryUpdateSchema,
   mediaCreateSchema,
@@ -71,12 +85,7 @@ router.post(
 );
 
 router.use('/api/admin', requireAuth('admin'));
-
-function requirePrimaryAdmin(req: AuthedRequest): void {
-  if (req.auth?.role !== 'admin') {
-    throw new HttpError(403, 'Only primary administrators can manage administrator accounts');
-  }
-}
+router.use('/api/admin', requireRoutePermission());
 
 function isSafeMediaUrl(value: string): boolean {
   const url = value.trim();
@@ -98,8 +107,13 @@ async function resolveSlug(
 
 router.get(
   '/api/admin/overview',
-  asyncHandler(async (_req, res) => {
-    const [pages, programs, projects, news, opportunities, partners, media, members, applications, inquiries, meetings, attendance, auditLogs, settings, admins] =
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const permissions = await getAdminPermissions(auth.role);
+    const can = (permission: Parameters<typeof hasAdminPermission>[1]) =>
+      hasAdminPermission(permissions, permission);
+
+    const [pages, programs, projects, news, opportunities, partners, media, members, applications, inquiries, meetings, attendance, auditLogs, settings, admins, roles] =
       await Promise.all([
         PageModel.find().sort({ updatedAt: -1 }),
         ProgramModel.find().sort({ updatedAt: -1 }),
@@ -116,24 +130,27 @@ router.get(
         AuditLogModel.find().sort({ timestamp: -1 }).limit(50),
         getSettings(),
         AdminModel.find().sort({ createdAt: 1 }),
+        listAdminRoles(),
       ]);
 
     res.json({
-      pages,
-      programs,
-      projects,
-      news,
-      opportunities,
-      partners,
-      media,
-      members,
-      applications,
-      inquiries,
-      meetings,
-      attendance,
-      auditLogs,
-      settings,
-      admins,
+      pages: can('content.pages') ? pages : [],
+      programs: can('content.programs') ? programs : [],
+      projects: can('content.projects') ? projects : [],
+      news: can('content.news') ? news : [],
+      opportunities: can('content.opportunities') ? opportunities : [],
+      partners: can('partners.manage') ? partners : [],
+      media: can('media.manage') ? media : [],
+      members: can('members.manage') ? members : [],
+      applications: can('applications.review') ? applications : [],
+      inquiries: can('inquiries.manage') ? inquiries : [],
+      meetings: can('meetings.manage') ? meetings : [],
+      attendance: can('meetings.manage') ? attendance : [],
+      auditLogs: can('audit.view') || can('admins.manage') ? auditLogs : [],
+      settings: can('settings.manage') ? settings : null,
+      admins: can('admins.manage') ? admins : [],
+      roles: can('admins.manage') ? roles : [],
+      permissions,
     });
   })
 );
@@ -748,7 +765,7 @@ router.delete(
 // Media
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: Math.max(1, Number(process.env.MAX_UPLOAD_MB || 5)) * 1024 * 1024 },
+  limits: { fileSize: getMaxUploadBytes() },
 });
 
 router.post(
@@ -924,15 +941,123 @@ router.put(
   })
 );
 
+// Administrator roles
+router.get(
+  '/api/admin/roles',
+  asyncHandler(async (_req, res) => {
+    res.json({ roles: await listAdminRoles() });
+  })
+);
+
+router.post(
+  '/api/admin/roles',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    await ensureDefaultAdminRoles();
+    const payload = parseOrThrow(adminRoleCreateSchema, req.body);
+    const id = toRoleId(payload.name);
+
+    if (!id) throw new HttpError(400, 'Choose a role name with letters or numbers');
+    if (await adminRoleExists(id)) {
+      throw new HttpError(409, 'A role with this name already exists');
+    }
+
+    const role = await AdminRoleModel.create({
+      id,
+      name: payload.name,
+      description: payload.description || '',
+      permissions: payload.permissions,
+      isSystem: false,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    });
+
+    await appendAuditLog(
+      auth.email,
+      'admin',
+      'ADMIN_ROLE_CREATED',
+      'admin-role',
+      role.id,
+      `Created administrator role ${role.name}`
+    );
+
+    res.status(201).json(role);
+  })
+);
+
+router.put(
+  '/api/admin/roles/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    await ensureDefaultAdminRoles();
+    const payload = parseOrThrow(adminRoleUpdateSchema, req.body);
+    const role = await AdminRoleModel.findOne({ id: req.params.id });
+    if (!role) throw new HttpError(404, 'Administrator role not found');
+
+    if (role.id === 'admin') {
+      throw new HttpError(400, 'The primary administrator role always has every permission');
+    }
+
+    if (payload.name) role.name = payload.name;
+    if (payload.description !== undefined) role.description = payload.description;
+    if (payload.permissions) role.permissions = payload.permissions;
+    role.updatedAt = nowIso();
+    await role.save();
+
+    await appendAuditLog(
+      auth.email,
+      'admin',
+      'ADMIN_ROLE_UPDATED',
+      'admin-role',
+      role.id,
+      `Updated administrator role ${role.name}`
+    );
+
+    res.json(role);
+  })
+);
+
+router.delete(
+  '/api/admin/roles/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const role = await AdminRoleModel.findOne({ id: req.params.id });
+    if (!role) throw new HttpError(404, 'Administrator role not found');
+    if (role.isSystem || role.id === 'admin') {
+      throw new HttpError(400, 'Built-in administrator roles cannot be deleted');
+    }
+
+    const inUse = await AdminModel.countDocuments({ role: role.id });
+    if (inUse > 0) {
+      throw new HttpError(409, 'Move administrators to another role before deleting this role');
+    }
+
+    await AdminRoleModel.deleteOne({ id: role.id });
+    await appendAuditLog(
+      auth.email,
+      'admin',
+      'ADMIN_ROLE_DELETED',
+      'admin-role',
+      role.id,
+      `Deleted administrator role ${role.name}`
+    );
+
+    res.json({ deleted: true });
+  })
+);
+
 // Administrator accounts
 router.post(
   '/api/admin/users',
   asyncHandler(async (req, res) => {
     const auth = (req as AuthedRequest).auth!;
-    requirePrimaryAdmin(req as AuthedRequest);
-
+    await ensureDefaultAdminRoles();
     const payload = parseOrThrow(adminUserCreateSchema, req.body);
     const email = normalizeEmail(payload.email);
+
+    if (!(await adminRoleExists(payload.role))) {
+      throw new HttpError(400, 'Choose an existing administrator role');
+    }
 
     if (await AdminModel.exists({ email })) {
       throw new HttpError(409, 'Administrator email already exists');
@@ -943,6 +1068,7 @@ router.post(
       name: payload.name,
       email,
       role: payload.role,
+      status: 'active',
       passwordHash: await hashPassword(payload.password),
       createdAt: nowIso(),
     });
@@ -960,11 +1086,67 @@ router.post(
   })
 );
 
+router.patch(
+  '/api/admin/users/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    await ensureDefaultAdminRoles();
+    const payload = parseOrThrow(adminUserUpdateSchema, req.body);
+    const admin = await AdminModel.findOne({ id: req.params.id }).select('+passwordHash');
+    if (!admin) throw new HttpError(404, 'Administrator not found');
+
+    if (payload.role && !(await adminRoleExists(payload.role))) {
+      throw new HttpError(400, 'Choose an existing administrator role');
+    }
+
+    const movingAwayFromPrimary =
+      admin.role === 'admin' &&
+      ((payload.role && payload.role !== 'admin') || payload.status === 'suspended');
+    if (movingAwayFromPrimary) {
+      const remainingAdmins = await AdminModel.countDocuments({
+        role: 'admin',
+        status: { $ne: 'suspended' },
+        id: { $ne: admin.id },
+      });
+      if (remainingAdmins === 0) {
+        throw new HttpError(400, 'At least one active primary administrator must remain');
+      }
+    }
+
+    if (payload.email) {
+      const email = normalizeEmail(payload.email);
+      const emailOwner = await AdminModel.exists({ email, id: { $ne: admin.id } });
+      if (emailOwner) throw new HttpError(409, 'Administrator email already exists');
+      admin.email = email;
+    }
+    if (payload.name) admin.name = payload.name;
+    if (payload.role) admin.role = payload.role;
+    if (payload.status) admin.status = payload.status;
+    if (payload.password) admin.passwordHash = await hashPassword(payload.password);
+
+    await admin.save();
+
+    if (payload.role || payload.status || payload.password) {
+      await revokeAllUserSessions(admin.id, 'admin');
+    }
+
+    await appendAuditLog(
+      auth.email,
+      'admin',
+      'ADMIN_USER_UPDATED',
+      'admin',
+      admin.id,
+      `Updated administrator account ${admin.email}`
+    );
+
+    res.json(admin);
+  })
+);
+
 router.delete(
   '/api/admin/users/:id',
   asyncHandler(async (req, res) => {
     const auth = (req as AuthedRequest).auth!;
-    requirePrimaryAdmin(req as AuthedRequest);
 
     if (req.params.id === auth.sub) {
       throw new HttpError(400, 'You cannot remove your own administrator account');
@@ -974,7 +1156,11 @@ router.delete(
     if (!admin) throw new HttpError(404, 'Administrator not found');
 
     if (admin.role === 'admin') {
-      const remainingAdmins = await AdminModel.countDocuments({ role: 'admin', id: { $ne: admin.id } });
+      const remainingAdmins = await AdminModel.countDocuments({
+        role: 'admin',
+        status: { $ne: 'suspended' },
+        id: { $ne: admin.id },
+      });
       if (remainingAdmins === 0) {
         throw new HttpError(400, 'At least one primary administrator must remain');
       }

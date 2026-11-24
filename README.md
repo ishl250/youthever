@@ -78,11 +78,18 @@ The application combines a bilingual public website (English/Kinyarwanda), a mem
 | `ADMIN_EMAIL` | No | Email for the initial database administrator created at startup. |
 | `ADMIN_PASSWORD` | No | Password for the initial administrator (8+ characters). |
 | `ADMIN_NAME` | No | Display name for the initial administrator. |
+| `ADMIN_REGISTRATION_OPEN` | No | Set to `false` to disable public administrator sign-up. Defaults to open. |
+| `ADMIN_REGISTRATION_PASSCODE` | Recommended when open | Shared invite passcode required at `/admin/register`. |
 | `CLOUDINARY_CLOUD_NAME` | For uploads | Cloudinary cloud name. |
 | `CLOUDINARY_API_KEY` | For uploads | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | For uploads | Cloudinary API secret. |
 | `CLOUDINARY_FOLDER` | No | Cloudinary folder. Default `youth-ever-taskforce`. |
-| `MAX_UPLOAD_MB` | No | Maximum image upload size in MB. Default `5`. |
+| `MAX_UPLOAD_MB` | No | Maximum image/member-document upload size in MB. Default `5`. |
+
+Administrator self-registration is available at `/admin/register`. The first registered account
+becomes the primary administrator; later accounts receive the reviewer role. For production,
+configure `ADMIN_REGISTRATION_PASSCODE` or set `ADMIN_REGISTRATION_OPEN=false` after onboarding.
+Primary administrators can also create accounts and manage roles from **Admin → Settings**.
 
 Generate a strong secret:
 
@@ -143,7 +150,7 @@ src/
 - Unsafe requests authenticated by cookies must include a matching CSRF header. Bearer tokens are supported for API clients.
 - Failed logins are tracked; five failures lock the account for 15 minutes.
 - Suspending a member revokes all of their sessions. Logging out revokes the current session.
-- Administrator accounts are role-based: `admin`, `editor`, and `reviewer`. Only `admin` accounts can create or delete administrator accounts, and the last primary administrator cannot be removed.
+- Administrator access is permission-based with built-in `admin`, `editor`, and `reviewer` roles plus configurable custom roles. Only accounts with `admins.manage` can manage administrator accounts or roles, and the last primary administrator cannot be removed.
 - Helmet, compression, request size limits, and rate limiting are enabled. Forms are limited to 20 submissions per hour per IP, authentication to 30 attempts per 15 minutes, and general API traffic to 900 requests per 15 minutes.
 - Duplicate protection uses unique indexes plus normalized deduplication keys:
   - Unique member email and normalized phone number.
@@ -170,6 +177,7 @@ All responses are JSON. Errors use `{ "error": "message", "code": "OPTIONAL_CODE
 | `POST` | `/api/membership/apply` | Submit a membership or mentor application. |
 | `GET` | `/api/auth/status` | Administrator configuration and current session status. |
 | `POST` | `/api/auth/bootstrap-admin` | Claim the first administrator account when none exists. |
+| `POST` | `/api/auth/register-admin` | Public administrator registration; first account is primary admin, later accounts are reviewers by default. |
 | `POST` | `/api/auth/login` | Administrator login with passcode or database credentials. |
 
 ### Member
@@ -181,6 +189,8 @@ All responses are JSON. Errors use `{ "error": "message", "code": "OPTIONAL_CODE
 | `POST` | `/api/member/logout` | Revoke the member session. |
 | `GET` | `/api/member/me` | Current member profile. |
 | `PATCH` | `/api/member/profile` | Update profile, privacy, and achievement data. |
+| `POST` | `/api/member/media/upload` | Upload a profile image or member document (`multipart/form-data`, field `file`). |
+| `DELETE` | `/api/member/media` | Delete the authenticated member's own avatar or document (`publicId`). |
 | `POST` | `/api/member/opportunities/:id/apply` | Apply to an open opportunity. |
 
 ### Administrator
@@ -205,7 +215,8 @@ All administrator routes below `/api/admin` require an administrator session, ex
 | `POST/PUT/DELETE` | `/api/admin/media[/:id]` | Manage media records; deleting also removes the Cloudinary asset. |
 | `PATCH` | `/api/admin/inquiries/:id` | Update inquiry status. |
 | `PUT` | `/api/admin/settings` | Update site settings. |
-| `POST/DELETE` | `/api/admin/users[/:id]` | Manage administrator accounts (primary administrators only). |
+| `POST/PATCH/DELETE` | `/api/admin/users[/:id]` | Manage administrator accounts (requires `admins.manage`; the last primary administrator is protected). |
+| `GET/POST/PUT/DELETE` | `/api/admin/roles[/:id]` | List, create, update, and delete roles (requires `admins.manage`). |
 
 ## Data Model
 
@@ -249,6 +260,8 @@ npm run build
 - Set `TRUST_PROXY=true` behind a reverse proxy or load balancer.
 - Serve over HTTPS so `Secure` session cookies are accepted.
 - Use a MongoDB user restricted to the application database.
+- **MongoDB Atlas IP access list:** in Atlas, open **Security → Network Access → IP Access List** and add the outbound IP addresses shown for the Render web service. Include every address Render lists for the service's region/instance type, and update the Atlas list if Render's outbound addresses change. For local development, add only your current public IP. Do not use `0.0.0.0/0` for a production database.
+- Configure `ADMIN_REGISTRATION_PASSCODE` in Render before enabling public administrator registration; set `ADMIN_REGISTRATION_OPEN=false` to close registration when onboarding is complete.
 - Keep `.env` out of version control and rotate `JWT_SECRET` if it is exposed; rotating it invalidates all sessions.
 - Back up MongoDB and Cloudinary assets together so media references remain valid.
 - The production server serves `dist/`, so run `npm run build` before `npm start`.

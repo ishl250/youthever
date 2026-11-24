@@ -40,12 +40,26 @@ const adminSchema = new Schema(
     id: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
-    role: { type: String, enum: ['admin', 'editor', 'reviewer'], required: true, default: 'admin' },
+    role: { type: String, required: true, default: 'admin' },
+    status: { type: String, enum: ['active', 'suspended'], default: 'active' },
     passwordHash: { type: String, required: true, select: false },
     failedLoginAttempts: { type: Number, default: 0, select: false },
     lockedUntil: { type: Date, select: false },
     createdAt: { type: String, required: true },
     lastLoginAt: { type: String },
+  },
+  jsonOptions
+);
+
+const adminRoleSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true, trim: true },
+    description: { type: String, default: '', trim: true },
+    permissions: { type: [String], default: [] },
+    isSystem: { type: Boolean, default: false },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String },
   },
   jsonOptions
 );
@@ -117,10 +131,30 @@ const recommendationSchema = new Schema(
   { _id: false }
 );
 
+const memberDocumentSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    title: { type: String, required: true, trim: true },
+    type: {
+      type: String,
+      enum: ['license', 'certificate', 'transcript', 'identification', 'other'],
+      default: 'other',
+    },
+    url: { type: String, required: true },
+    publicId: { type: String, required: true },
+    format: { type: String, default: '' },
+    bytes: { type: Number, default: 0 },
+    uploadedAt: { type: String, required: true },
+  },
+  { _id: false }
+);
+
 const memberSchema = new Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
     fullName: { type: String, required: true, trim: true },
+    avatarUrl: { type: String, default: '' },
+    avatarPublicId: { type: String, default: '' },
     email: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
     phone: { type: String, required: true, trim: true },
     phoneNormalized: { type: String, unique: true, sparse: true, index: true, select: false },
@@ -151,6 +185,7 @@ const memberSchema = new Schema(
     projects: { type: [memberProjectSchema], default: [] },
     certificates: { type: [certificateSchema], default: [] },
     recommendations: { type: [recommendationSchema], default: [] },
+    documents: { type: [memberDocumentSchema], default: [] },
     visibility: { type: visibilitySchema, default: () => ({}) },
     appliedOpportunityIds: { type: [String], default: [] },
     passwordHash: { type: String, default: null, select: false },
@@ -305,6 +340,7 @@ const partnerSchema = new Schema(
       default: 'collaboration_open',
     },
     websiteUrl: { type: String },
+    logoUrl: { type: String },
     createdAt: { type: String, required: true },
     updatedAt: { type: String },
   },
@@ -445,7 +481,7 @@ const sessionSchema = new Schema(
     realm: { type: String, enum: ['admin', 'member'], required: true, index: true },
     email: { type: String, required: true },
     name: { type: String, required: true },
-    role: { type: String, enum: ['admin', 'editor', 'reviewer', 'member'], required: true },
+    role: { type: String, required: true },
     tokenHash: { type: String, required: true },
     csrfHash: { type: String, required: true },
     ip: { type: String, default: '' },
@@ -509,6 +545,8 @@ const attendanceSchema = new Schema(
 attendanceSchema.index({ meetingId: 1, phoneNormalized: 1 }, { unique: true, sparse: true });
 
 export const AdminModel = mongoose.models.Admin || mongoose.model('Admin', adminSchema);
+export const AdminRoleModel =
+  mongoose.models.AdminRole || mongoose.model('AdminRole', adminRoleSchema);
 export const MemberModel = mongoose.models.Member || mongoose.model('Member', memberSchema);
 export const PageModel = mongoose.models.Page || mongoose.model('Page', pageSchema);
 export const ProgramModel = mongoose.models.Program || mongoose.model('Program', programSchema);
@@ -535,6 +573,7 @@ export const AttendanceModel =
 
 export const allModels = [
   AdminModel,
+  AdminRoleModel,
   MemberModel,
   PageModel,
   ProgramModel,

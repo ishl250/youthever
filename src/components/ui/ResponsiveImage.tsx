@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 
@@ -15,9 +15,16 @@ export function ResponsiveImage({
   fallbackTitle,
   className,
   aspectClassName,
+  loading = 'lazy',
+  decoding = 'async',
+  draggable = false,
   ...props
 }: ResponsiveImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
@@ -43,6 +50,9 @@ export function ResponsiveImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      loading={loading}
+      decoding={decoding}
+      draggable={draggable}
       onError={() => setFailed(true)}
       className={cn('object-cover', className)}
       {...props}

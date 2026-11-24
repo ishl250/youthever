@@ -1,4 +1,28 @@
+import type { AdminPermission } from '../lib/adminPermissions';
+
+export type { AdminPermission } from '../lib/adminPermissions';
+
 export type Language = 'en' | 'rw';
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: AdminPermission[];
+  isSystem: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: 'active' | 'suspended';
+  createdAt: string;
+  lastLoginAt?: string;
+}
 
 export interface LocalizedText {
   en: string;
@@ -132,6 +156,7 @@ export interface Partner {
   description: LocalizedText;
   verifiedStatus: 'verified' | 'collaboration_open';
   websiteUrl?: string;
+  logoUrl?: string;
 }
 
 export interface MediaAsset {
@@ -195,6 +220,17 @@ export interface MemberRecommendation {
   issuedAt: string;
 }
 
+export interface MemberDocument {
+  id: string;
+  title: string;
+  type: 'license' | 'certificate' | 'transcript' | 'identification' | 'other';
+  url: string;
+  publicId: string;
+  format?: string;
+  bytes?: number;
+  uploadedAt: string;
+}
+
 export type MemberCategory =
   | 'active_member'
   | 'honorary_founder'
@@ -212,6 +248,8 @@ export type SupportNeedCode =
 export interface MemberProfile {
   id: string;
   fullName: string;
+  avatarUrl?: string;
+  avatarPublicId?: string;
   email: string;
   district: string;
   phone: string;
@@ -233,6 +271,7 @@ export interface MemberProfile {
   projects: MemberProject[];
   certificates: MemberCertificate[];
   recommendations: MemberRecommendation[];
+  documents: MemberDocument[];
   visibility: MemberVisibility;
   appliedOpportunityIds: string[];
   createdAt: string;
@@ -351,6 +390,7 @@ export interface PublicBootstrapPayload {
   publicMembers: Array<{
     id: string;
     fullName: string;
+    avatarUrl?: string;
     district: string;
     headline: string;
     role: 'member' | 'mentor';

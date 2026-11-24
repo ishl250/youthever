@@ -52,7 +52,9 @@ export function AdminLoginPage() {
         setStatus({
           adminConfigured: false,
           hasEnvPasscode: false,
+          registrationOpen: true,
           authenticated: false,
+          permissions: [],
           user: null,
         });
       })
@@ -247,6 +249,15 @@ export function AdminLoginPage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </form>
+            )}
+
+            {status?.registrationOpen && (
+              <p className="border-t border-[#E6EDE9] pt-5 text-center text-sm text-[#4D5B56]">
+                Need administrator access?{' '}
+                <Link to="/admin/register" className="font-bold text-[#174B3A] hover:underline">
+                  Create an account
+                </Link>
+              </p>
             )}
           </div>
         </div>

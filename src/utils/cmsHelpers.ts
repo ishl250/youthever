@@ -209,6 +209,7 @@ export function sanitizePublicMemberProfile(member: MemberProfile) {
   return {
     id: member.id,
     fullName: member.fullName,
+    avatarUrl: member.avatarUrl || undefined,
     district: member.district,
     headline: member.headline,
     role: member.role,
