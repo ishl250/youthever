@@ -16,7 +16,48 @@ import type {
   PublicBootstrapPayload,
   SiteSettings,
   SupportNeedCode,
+  Meeting,
+  AttendanceRecord,
 } from '../types/foundation';
+import {
+  ADMIN_CSRF_COOKIE,
+  COOKIE_SESSION_SENTINEL,
+  MEMBER_CSRF_COOKIE,
+} from '../lib/sessionCookies';
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const prefix = `${name}=`;
+  for (const part of document.cookie.split(';')) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
+function csrfCookieForPath(path: string): string | null {
+  if (path.startsWith('/api/admin') || path.startsWith('/api/auth')) {
+    return ADMIN_CSRF_COOKIE;
+  }
+  if (path.startsWith('/api/member')) {
+    return MEMBER_CSRF_COOKIE;
+  }
+  return null;
+}
 
 async function apiRequest<T>(
   path: string,
@@ -24,14 +65,28 @@ async function apiRequest<T>(
   token?: string | null
 ): Promise<T> {
   const headers = new Headers(options.headers);
-  if (!headers.has('Content-Type') && options.body) {
+  const method = (options.method || 'GET').toUpperCase();
+
+  if (!headers.has('Content-Type') && options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
-  if (token) {
+  if (token && token !== COOKIE_SESSION_SENTINEL) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(path, { ...options, headers });
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrfCookie = csrfCookieForPath(path);
+    const csrfToken = csrfCookie ? readCookie(csrfCookie) : null;
+    if (csrfToken) {
+      headers.set('x-csrf-token', csrfToken);
+    }
+  }
+
+  const res = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
   const text = await res.text();
   let json: unknown = {};
   if (text) {
@@ -42,14 +97,35 @@ async function apiRequest<T>(
     }
   }
   if (!res.ok) {
-    const errObj = json as { error?: string };
-    throw new Error(errObj.error || `Request failed (${res.status})`);
+    const errObj = json as { error?: string; code?: string };
+    throw new ApiError(
+      errObj.error || `Request failed (${res.status})`,
+      res.status,
+      errObj.code
+    );
   }
   return json as T;
 }
 
 export const publicApi = {
   getBootstrap: () => apiRequest<PublicBootstrapPayload>('/api/public/bootstrap'),
+  getMeetings: () => apiRequest<{ meetings: Meeting[] }>('/api/public/meetings'),
+  submitAttendance: (payload: {
+    meetingId: string;
+    fullName: string;
+    age: number;
+    village: string;
+    phone: string;
+    education: string;
+    ec?: string;
+    heg?: string;
+    acc?: string;
+    employmentStatus: 'employed' | 'not-employed' | 'self-employed' | 'student';
+  }) =>
+    apiRequest<AttendanceRecord>('/api/attendance', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   submitContact: (payload: {
     fullName: string;
     email: string;
@@ -104,24 +180,32 @@ export const memberApi = {
     headline: string;
     consentAccepted: boolean;
   }) =>
-    apiRequest<{ token: string; member: MemberProfile }>('/api/member/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    apiRequest<{ token: string; csrfToken: string; member: MemberProfile }>(
+      '/api/member/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
   login: (payload: { email: string; password: string }) =>
-    apiRequest<{ token: string; member: MemberProfile }>('/api/member/login', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  getMe: (token: string) =>
+    apiRequest<{ token: string; csrfToken: string; member: MemberProfile }>(
+      '/api/member/login',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+  logout: () =>
+    apiRequest<{ loggedOut: boolean }>('/api/member/logout', { method: 'POST' }),
+  getMe: (token?: string | null) =>
     apiRequest<{ member: MemberProfile }>('/api/member/me', {}, token),
-  updateProfile: (token: string, payload: Partial<MemberProfile>) =>
+  updateProfile: (token: string | null, payload: Partial<MemberProfile>) =>
     apiRequest<{ member: MemberProfile }>(
       '/api/member/profile',
       { method: 'PATCH', body: JSON.stringify(payload) },
       token
     ),
-  applyOpportunity: (token: string, opportunityId: string) =>
+  applyOpportunity: (token: string | null, opportunityId: string) =>
     apiRequest<{ member: MemberProfile }>(
       `/api/member/opportunities/${opportunityId}/apply`,
       { method: 'POST' },
@@ -147,54 +231,81 @@ export interface AdminOverviewPayload {
   members: MemberProfile[];
   applications: MembershipApplication[];
   inquiries: ContactInquiry[];
+  meetings: Meeting[];
+  attendance: AttendanceRecord[];
   auditLogs: AuditLogEntry[];
   settings: SiteSettings;
   admins: Array<{ id: string; name: string; email: string; role: string; createdAt: string }>;
+}
+
+export interface CloudinaryUploadResult {
+  url: string;
+  publicId: string;
+  width?: number;
+  height?: number;
+  format?: string;
+  bytes?: number;
 }
 
 export const adminApi = {
   getAuthStatus: (token?: string | null) =>
     apiRequest<AdminAuthStatus>('/api/auth/status', {}, token),
   bootstrapAdmin: (payload: { name: string; email: string; password: string }) =>
-    apiRequest<{ token: string; user: { sub: string; email: string; name: string; role: string } }>(
-      '/api/auth/bootstrap-admin',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
+    apiRequest<{
+      token: string;
+      csrfToken: string;
+      user: { sub: string; email: string; name: string; role: string };
+    }>('/api/auth/bootstrap-admin', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: { email?: string; password: string }) =>
-    apiRequest<{ token: string; user: { sub: string; email: string; name: string; role: string } }>(
-      '/api/auth/login',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
-  getOverview: (token: string) =>
+    apiRequest<{
+      token: string;
+      csrfToken: string;
+      user: { sub: string; email: string; name: string; role: string };
+    }>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  logout: () => apiRequest<{ loggedOut: boolean }>('/api/admin/logout', { method: 'POST' }),
+  getOverview: (token: string | null) =>
     apiRequest<AdminOverviewPayload>('/api/admin/overview', {}, token),
-  createPage: (token: string, payload: Partial<CmsPage>) =>
+  uploadImage: (token: string | null, file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return apiRequest<CloudinaryUploadResult>(
+      '/api/admin/media/upload',
+      { method: 'POST', body: formData },
+      token
+    );
+  },
+  createPage: (token: string | null, payload: Partial<CmsPage>) =>
     apiRequest<CmsPage>('/api/admin/pages', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updatePage: (token: string, id: string, payload: Partial<CmsPage>) =>
+  updatePage: (token: string | null, id: string, payload: Partial<CmsPage>) =>
     apiRequest<CmsPage>(`/api/admin/pages/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
-  deletePage: (token: string, id: string) =>
+  deletePage: (token: string | null, id: string) =>
     apiRequest<{ deleted: boolean }>(`/api/admin/pages/${id}`, { method: 'DELETE' }, token),
-  createProgram: (token: string, payload: Partial<Program>) =>
+  createProgram: (token: string | null, payload: Partial<Program>) =>
     apiRequest<Program>('/api/admin/programs', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updateProgram: (token: string, id: string, payload: Partial<Program>) =>
+  updateProgram: (token: string | null, id: string, payload: Partial<Program>) =>
     apiRequest<Program>(`/api/admin/programs/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
-  deleteProgram: (token: string, id: string) =>
+  deleteProgram: (token: string | null, id: string) =>
     apiRequest<{ deleted: boolean }>(`/api/admin/programs/${id}`, { method: 'DELETE' }, token),
-  createProject: (token: string, payload: Partial<Project>) =>
+  createProject: (token: string | null, payload: Partial<Project>) =>
     apiRequest<Project>('/api/admin/projects', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updateProject: (token: string, id: string, payload: Partial<Project>) =>
+  updateProject: (token: string | null, id: string, payload: Partial<Project>) =>
     apiRequest<Project>(`/api/admin/projects/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
-  createNews: (token: string, payload: Partial<NewsArticle>) =>
+  deleteProject: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/projects/${id}`, { method: 'DELETE' }, token),
+  createNews: (token: string | null, payload: Partial<NewsArticle>) =>
     apiRequest<NewsArticle>('/api/admin/news', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updateNews: (token: string, id: string, payload: Partial<NewsArticle>) =>
+  updateNews: (token: string | null, id: string, payload: Partial<NewsArticle>) =>
     apiRequest<NewsArticle>(`/api/admin/news/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
-  deleteNews: (token: string, id: string) =>
+  deleteNews: (token: string | null, id: string) =>
     apiRequest<{ deleted: boolean }>(`/api/admin/news/${id}`, { method: 'DELETE' }, token),
-  createOpportunity: (token: string, payload: Partial<Opportunity>) =>
+  createOpportunity: (token: string | null, payload: Partial<Opportunity>) =>
     apiRequest<Opportunity>('/api/admin/opportunities', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updateOpportunity: (token: string, id: string, payload: Partial<Opportunity>) =>
+  updateOpportunity: (token: string | null, id: string, payload: Partial<Opportunity>) =>
     apiRequest<Opportunity>(`/api/admin/opportunities/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
+  deleteOpportunity: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/opportunities/${id}`, { method: 'DELETE' }, token),
   reviewApplication: (
-    token: string,
+    token: string | null,
     id: string,
     payload: { status: 'pending' | 'approved' | 'needs_info' | 'declined'; reviewNotes?: string }
   ) =>
@@ -204,7 +315,7 @@ export const adminApi = {
       token
     ),
   updateMemberAdmin: (
-    token: string,
+    token: string | null,
     id: string,
     payload: { status?: 'pending' | 'approved' | 'suspended'; role?: 'member' | 'mentor'; verifyAchievementId?: string }
   ) =>
@@ -213,20 +324,36 @@ export const adminApi = {
       { method: 'PATCH', body: JSON.stringify(payload) },
       token
     ),
-  createPartner: (token: string, payload: Partial<Partner>) =>
+  createPartner: (token: string | null, payload: Partial<Partner>) =>
     apiRequest<Partner>('/api/admin/partners', { method: 'POST', body: JSON.stringify(payload) }, token),
-  createMedia: (token: string, payload: Partial<MediaAsset>) =>
+  updatePartner: (token: string | null, id: string, payload: Partial<Partner>) =>
+    apiRequest<Partner>(`/api/admin/partners/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
+  deletePartner: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/partners/${id}`, { method: 'DELETE' }, token),
+  createMedia: (token: string | null, payload: Partial<MediaAsset>) =>
     apiRequest<MediaAsset>('/api/admin/media', { method: 'POST', body: JSON.stringify(payload) }, token),
-  updateInquiry: (token: string, id: string, status: 'new' | 'reviewed' | 'responded') =>
+  updateMedia: (token: string | null, id: string, payload: Partial<MediaAsset>) =>
+    apiRequest<MediaAsset>(`/api/admin/media/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
+  deleteMedia: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/media/${id}`, { method: 'DELETE' }, token),
+  createMeeting: (token: string | null, payload: Partial<Meeting>) =>
+    apiRequest<Meeting>('/api/admin/meetings', { method: 'POST', body: JSON.stringify(payload) }, token),
+  updateMeeting: (token: string | null, id: string, payload: Partial<Meeting>) =>
+    apiRequest<Meeting>(`/api/admin/meetings/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
+  deleteMeeting: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/meetings/${id}`, { method: 'DELETE' }, token),
+  deleteAttendance: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/attendance/${id}`, { method: 'DELETE' }, token),
+  updateInquiry: (token: string | null, id: string, status: 'new' | 'reviewed' | 'responded') =>
     apiRequest<ContactInquiry>(
       `/api/admin/inquiries/${id}`,
       { method: 'PATCH', body: JSON.stringify({ status }) },
       token
     ),
-  updateSettings: (token: string, payload: Partial<SiteSettings>) =>
+  updateSettings: (token: string | null, payload: Partial<SiteSettings>) =>
     apiRequest<SiteSettings>('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) }, token),
   createAdminUser: (
-    token: string,
+    token: string | null,
     payload: { name: string; email: string; role: 'admin' | 'editor' | 'reviewer'; password: string }
   ) =>
     apiRequest<{ id: string; name: string; email: string; role: string }>(
@@ -234,4 +361,6 @@ export const adminApi = {
       { method: 'POST', body: JSON.stringify(payload) },
       token
     ),
+  deleteAdminUser: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/users/${id}`, { method: 'DELETE' }, token),
 };

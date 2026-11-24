@@ -138,6 +138,7 @@ export interface MediaAsset {
   id: string;
   title: string;
   url: string;
+  publicId?: string;
   altText: LocalizedText;
   caption: LocalizedText;
   category: 'library' | 'leadership' | 'entrepreneurship' | 'technology' | 'community';
@@ -265,6 +266,33 @@ export interface MembershipApplication {
   reviewNotes?: string;
   submittedAt: string;
   reviewedAt?: string;
+}
+
+export interface Meeting {
+  id: string;
+  title: string;
+  meetingDate: string;
+  location: string;
+  description: string;
+  status: 'scheduled' | 'completed' | 'cancelled';
+  createdAt: string;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  meetingId: string;
+  meetingTitle: string;
+  meetingDate: string;
+  fullName: string;
+  age: number;
+  village: string;
+  phone: string;
+  education: string;
+  ec?: string;
+  heg?: string;
+  acc?: string;
+  employmentStatus: 'employed' | 'not-employed' | 'self-employed' | 'student';
+  submittedAt: string;
 }
 
 export interface ContactInquiry {

@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/src/components/ui/select';
 import { useAuth } from '@/src/app/authContext';
+import { CloudinaryImageInput } from '@/src/components/admin/CloudinaryImageInput';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import { computeTranslationCompleteness } from '@/src/utils/cmsHelpers';
@@ -139,8 +140,13 @@ export function AdminPagesManager() {
                   aria-label={`Delete ${p.title.en}`}
                   onClick={async () => {
                     if (!adminToken) return;
-                    await adminApi.deletePage(adminToken, p.id);
-                    await refetch();
+                    try {
+                      await adminApi.deletePage(adminToken, p.id);
+                      toast.success('Page deleted');
+                      await refetch();
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                    }
                   }}
                 >
                   <Trash2 className="h-4 w-4 text-red-700" />
@@ -215,6 +221,7 @@ export function AdminProgramsManager() {
   const [approvalStatus, setApprovalStatus] = useState<ProgramApprovalStatus>('pending_approval');
   const [approvedByBoard, setApprovedByBoard] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
 
   const openEditor = (p?: Program) => {
     setEditing(p || null);
@@ -229,6 +236,7 @@ export function AdminProgramsManager() {
     setApprovalStatus(p?.approvalStatus || 'pending_approval');
     setApprovedByBoard(Boolean(p?.approvedByBoard));
     setRegistrationOpen(Boolean(p?.registrationOpen));
+    setImageUrl(p?.imageUrl || '');
     setOpen(true);
   };
 
@@ -238,6 +246,8 @@ export function AdminProgramsManager() {
       title: { en: titleEn, rw: titleRw },
       summary: { en: summaryEn, rw: summaryRw },
       description: { en: descEn, rw: descRw },
+      imageUrl,
+      imageCaption: { en: titleEn, rw: titleRw || titleEn },
       category,
       pillarId,
       approvalStatus,
@@ -290,6 +300,23 @@ export function AdminProgramsManager() {
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t('dashboard:admin.edit')}</span>
                 </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Delete ${p.title.en}`}
+                  onClick={async () => {
+                    if (!adminToken) return;
+                    try {
+                      await adminApi.deleteProgram(adminToken, p.id);
+                      toast.success('Program deleted');
+                      await refetch();
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                    }
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-red-700" />
+                </Button>
               </div>
             </div>
           );
@@ -323,6 +350,13 @@ export function AdminProgramsManager() {
               <Textarea rows={4} value={descRw} onChange={(e) => setDescRw(e.target.value)} />
             </TabsContent>
           </Tabs>
+
+          <CloudinaryImageInput
+            token={adminToken}
+            value={imageUrl}
+            onChange={setImageUrl}
+            label="Program Image"
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div>
@@ -396,6 +430,7 @@ export function AdminProjectsManager() {
   const [summaryRw, setSummaryRw] = useState('');
   const [status, setStatus] = useState<ProjectStatus>('in_progress');
   const [verified, setVerified] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
 
   const openEditor = (proj?: Project) => {
     setEditing(proj || null);
@@ -405,6 +440,7 @@ export function AdminProjectsManager() {
     setSummaryRw(proj?.summary.rw || '');
     setStatus(proj?.status || 'in_progress');
     setVerified(Boolean(proj?.verified));
+    setImageUrl(proj?.imageUrl || '');
     setOpen(true);
   };
 
@@ -413,6 +449,8 @@ export function AdminProjectsManager() {
     const payload = {
       title: { en: titleEn, rw: titleRw },
       summary: { en: summaryEn, rw: summaryRw },
+      imageUrl,
+      imageCaption: { en: titleEn, rw: titleRw || titleEn },
       status,
       verified,
     };
@@ -443,9 +481,28 @@ export function AdminProjectsManager() {
                 {proj.status} · {proj.verified ? 'Verified Public Record' : 'Unverified Draft'}
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={() => openEditor(proj)}>
-              {t('dashboard:admin.edit')}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => openEditor(proj)}>
+                {t('dashboard:admin.edit')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Delete ${proj.title.en}`}
+                onClick={async () => {
+                  if (!adminToken) return;
+                  try {
+                    await adminApi.deleteProject(adminToken, proj.id);
+                    toast.success('Project deleted');
+                    await refetch();
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-red-700" />
+              </Button>
+            </div>
           </div>
         ))}
       </div>
@@ -472,6 +529,12 @@ export function AdminProjectsManager() {
               <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
             </TabsContent>
           </Tabs>
+          <CloudinaryImageInput
+            token={adminToken}
+            value={imageUrl}
+            onChange={setImageUrl}
+            label="Project Image"
+          />
           <div className="flex items-center justify-between pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as ProjectStatus)}>
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
@@ -507,6 +570,7 @@ export function AdminNewsManager() {
   const [bodyRw, setBodyRw] = useState('');
   const [category, setCategory] = useState<NewsCategory>('announcement');
   const [status, setStatus] = useState<ArticleStatus>('published');
+  const [imageUrl, setImageUrl] = useState('');
 
   const openEditor = (item?: NewsArticle) => {
     setEditing(item || null);
@@ -518,6 +582,7 @@ export function AdminNewsManager() {
     setBodyRw(item?.body.rw || '');
     setCategory(item?.category || 'announcement');
     setStatus(item?.status || 'published');
+    setImageUrl(item?.imageUrl || '');
     setOpen(true);
   };
 
@@ -527,6 +592,8 @@ export function AdminNewsManager() {
       title: { en: titleEn, rw: titleRw },
       excerpt: { en: excerptEn, rw: excerptRw },
       body: { en: bodyEn, rw: bodyRw },
+      imageUrl,
+      imageCaption: { en: titleEn, rw: titleRw || titleEn },
       category,
       status,
     };
@@ -577,8 +644,13 @@ export function AdminNewsManager() {
                   aria-label={`Delete ${n.title.en}`}
                   onClick={async () => {
                     if (!adminToken) return;
-                    await adminApi.deleteNews(adminToken, n.id);
-                    await refetch();
+                    try {
+                      await adminApi.deleteNews(adminToken, n.id);
+                      toast.success('Article deleted');
+                      await refetch();
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                    }
                   }}
                 >
                   <Trash2 className="h-4 w-4 text-red-700" />
@@ -616,6 +688,12 @@ export function AdminNewsManager() {
               <Textarea rows={4} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
             </TabsContent>
           </Tabs>
+          <CloudinaryImageInput
+            token={adminToken}
+            value={imageUrl}
+            onChange={setImageUrl}
+            label="Article Image"
+          />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
             <Select value={category} onValueChange={(v) => setCategory(v as NewsCategory)}>
               <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
@@ -656,6 +734,7 @@ export function AdminOpportunitiesManager() {
   const [organization, setOrganization] = useState('Youth Ever Taskforce Foundation');
   const [deadline, setDeadline] = useState('2027-01-31');
   const [category, setCategory] = useState<OpportunityCategory>('training');
+  const [status, setStatus] = useState<Opportunity['status']>('open');
 
   const openEditor = (opp?: Opportunity) => {
     setEditing(opp || null);
@@ -666,6 +745,7 @@ export function AdminOpportunitiesManager() {
     setOrganization(opp?.organization || 'Youth Ever Taskforce Foundation');
     setDeadline(opp?.deadline || '2027-01-31');
     setCategory(opp?.category || 'training');
+    setStatus(opp?.status || 'open');
     setOpen(true);
   };
 
@@ -678,7 +758,7 @@ export function AdminOpportunitiesManager() {
       organization,
       deadline,
       category,
-      status: 'open' as const,
+      status,
     };
     if (editing) await adminApi.updateOpportunity(adminToken, editing.id, payload);
     else await adminApi.createOpportunity(adminToken, payload);
@@ -707,9 +787,28 @@ export function AdminOpportunitiesManager() {
                 {o.category} · {o.organization} · {o.deadline}
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={() => openEditor(o)}>
-              {t('dashboard:admin.edit')}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => openEditor(o)}>
+                {t('dashboard:admin.edit')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Delete ${o.title.en}`}
+                onClick={async () => {
+                  if (!adminToken) return;
+                  try {
+                    await adminApi.deleteOpportunity(adminToken, o.id);
+                    toast.success('Opportunity deleted');
+                    await refetch();
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-red-700" />
+              </Button>
+            </div>
           </div>
         ))}
       </div>
@@ -751,7 +850,15 @@ export function AdminOpportunitiesManager() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex justify-end pt-3">
+          <div className="flex items-center justify-between gap-3 pt-3">
+            <Select value={status} onValueChange={(v) => setStatus(v as Opportunity['status'])}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+              </SelectContent>
+            </Select>
             <Button onClick={handleSave}>{t('common:save')}</Button>
           </div>
         </DialogContent>

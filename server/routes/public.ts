@@ -1,0 +1,487 @@
+import { Router } from 'express';
+import {
+  AdminModel,
+  ApplicationModel,
+  InquiryModel,
+  MediaModel,
+  MemberModel,
+  MeetingModel,
+  AttendanceModel,
+  NewsModel,
+  OpportunityModel,
+  PageModel,
+  PartnerModel,
+  ProgramModel,
+  ProjectModel,
+  SettingModel,
+} from '../models';
+import {
+  asyncHandler,
+  generateId,
+  generateAttendanceId,
+  HttpError,
+  normalizeEmail,
+  normalizeKey,
+  normalizePhone,
+  nowIso,
+  parseOrThrow,
+  sha256,
+} from '../http';
+import { createSession, hashPassword, resolveSession, verifyConstantTime, verifyPassword } from '../auth';
+import {
+  applicationSchema,
+  attendanceCreateSchema,
+  bootstrapAdminSchema,
+  contactSchema,
+  adminLoginSchema,
+} from '../validation';
+import { appendAuditLog } from '../store';
+import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
+import type { MemberProfile } from '../../src/types/foundation';
+
+const router = Router();
+
+router.get('/robots.txt', (_req, res) => {
+  const baseUrl = process.env.APP_URL || '';
+  const lines = [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin/',
+    'Disallow: /api/',
+    baseUrl ? `Sitemap: ${baseUrl.replace(/\/$/, '')}/sitemap.xml` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  res.type('text/plain').send(lines);
+});
+
+router.get(
+  '/sitemap.xml',
+  asyncHandler(async (req, res) => {
+    const origin =
+      process.env.APP_URL?.replace(/\/$/, '') ||
+      `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+
+    const [programs, news, opportunities] = await Promise.all([
+      ProgramModel.find({
+        approvedByBoard: true,
+        approvalStatus: { $in: ['approved_active', 'approved_upcoming'] },
+      })
+        .select('slug')
+        .lean(),
+      NewsModel.find({ status: 'published' }).select('slug').lean(),
+      OpportunityModel.find({ status: { $ne: 'draft' } }).select('slug').lean(),
+    ]);
+
+    const staticPaths = [
+      '/',
+      '/about',
+      '/what-we-do',
+      '/what-we-do/youth-database',
+      '/what-we-do/youth-development',
+      '/what-we-do/leadership',
+      '/what-we-do/investment',
+      '/what-we-do/achievements',
+      '/programs',
+      '/impact',
+      '/gallery',
+      '/opportunities',
+      '/news',
+      '/get-involved',
+      '/contact',
+      '/privacy-policy',
+      '/terms-of-use',
+      '/data-protection',
+    ];
+
+    const dynamicPaths = [
+      ...programs.map((p) => `/programs/${p.slug}`),
+      ...news.map((n) => `/news/${n.slug}`),
+      ...opportunities.map((o) => `/opportunities/${o.slug}`),
+    ];
+
+    const urls = [...staticPaths, ...dynamicPaths]
+      .map((path) => `<url><loc>${origin}${path}</loc></url>`)
+      .join('');
+
+    res
+      .type('application/xml')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
+      );
+  })
+);
+
+router.get('/api/health', asyncHandler(async (_req, res) => {
+  res.json({ status: 'ok', timestamp: nowIso() });
+}));
+
+router.get(
+  '/api/public/meetings',
+  asyncHandler(async (_req, res) => {
+    const meetings = await MeetingModel.find({
+      status: { $ne: 'cancelled' },
+    }).sort({ meetingDate: -1, createdAt: -1 });
+    res.json({ meetings });
+  })
+);
+
+router.post(
+  '/api/attendance',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(attendanceCreateSchema, req.body);
+    const meeting = await MeetingModel.findOne({
+      id: payload.meetingId,
+      status: { $ne: 'cancelled' },
+    });
+    if (!meeting) throw new HttpError(404, 'Meeting not found');
+
+    const phoneNormalized = normalizePhone(payload.phone);
+    if (phoneNormalized.length < 8) {
+      throw new HttpError(400, 'Enter a valid phone number');
+    }
+
+    const existing = await AttendanceModel.findOne({
+      meetingId: meeting.id,
+      phoneNormalized,
+    });
+    if (existing) {
+      throw new HttpError(409, 'This phone number has already been registered for this meeting');
+    }
+
+    try {
+      const attendance = await AttendanceModel.create({
+        ...payload,
+        id: generateAttendanceId(),
+        meetingId: meeting.id,
+        meetingTitle: meeting.title,
+        meetingDate: meeting.meetingDate,
+        phoneNormalized,
+        submittedAt: nowIso(),
+      });
+      res.status(201).json(attendance);
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000) {
+        throw new HttpError(409, 'This phone number has already been registered for this meeting');
+      }
+      throw error;
+    }
+  })
+);
+
+router.get(
+  '/api/public/bootstrap',
+  asyncHandler(async (_req, res) => {
+    const [
+      pages,
+      programs,
+      projects,
+      news,
+      opportunities,
+      partners,
+      media,
+      settings,
+      publicMemberDocs,
+    ] = await Promise.all([
+      PageModel.find({ status: 'published' }).sort({ updatedAt: -1 }),
+      ProgramModel.find({
+        approvedByBoard: true,
+        approvalStatus: { $in: ['approved_active', 'approved_upcoming'] },
+      }).sort({ updatedAt: -1 }),
+      ProjectModel.find({ verified: true }).sort({ createdAt: -1 }),
+      NewsModel.find({ status: 'published' }).sort({ publishedAt: -1 }),
+      OpportunityModel.find({ status: { $ne: 'draft' } }).sort({ deadline: 1 }),
+      PartnerModel.find().sort({ createdAt: -1 }),
+      MediaModel.find().sort({ createdAt: -1 }),
+      SettingModel.findOne({ key: 'global' }),
+      MemberModel.find({ status: 'approved', 'visibility.profilePublic': true }).sort({
+        createdAt: -1,
+      }),
+    ]);
+
+    const publicMembers = publicMemberDocs
+      .map((member) => sanitizePublicMemberProfile(member.toJSON() as unknown as MemberProfile))
+      .filter((member): member is NonNullable<typeof member> => member !== null);
+
+    res.json({
+      pages,
+      programs,
+      projects,
+      news,
+      opportunities,
+      partners,
+      media,
+      settings,
+      publicMembers,
+      stats: {
+        approvedActiveProgramsCount: programs.filter(
+          (program) => program.approvalStatus === 'approved_active'
+        ).length,
+        approvedUpcomingProgramsCount: programs.filter(
+          (program) => program.approvalStatus === 'approved_upcoming'
+        ).length,
+        publishedNewsCount: news.length,
+        openOpportunitiesCount: opportunities.filter((opportunity) => opportunity.status === 'open')
+          .length,
+        verifiedProjectsCount: projects.length,
+        verifiedPartnersCount: partners.filter((partner) => partner.verifiedStatus === 'verified')
+          .length,
+      },
+    });
+  })
+);
+
+router.post(
+  '/api/contact',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(contactSchema, req.body);
+    const email = normalizeEmail(payload.email);
+    const dedupeKey = sha256(
+      [
+        email,
+        payload.inquiryType,
+        normalizeKey(payload.subject),
+        normalizeKey(payload.message),
+      ].join('|')
+    );
+
+    if (await InquiryModel.exists({ dedupeKey })) {
+      throw new HttpError(409, 'You have already submitted this inquiry', {
+        code: 'DUPLICATE_SUBMISSION',
+      });
+    }
+
+    const inquiry = await InquiryModel.create({
+      id: generateId('inq'),
+      ...payload,
+      email,
+      phone: payload.phone || undefined,
+      status: 'new',
+      createdAt: nowIso(),
+      dedupeKey,
+    });
+
+    await appendAuditLog(
+      email,
+      'system',
+      'INQUIRY_SUBMITTED',
+      'inquiry',
+      inquiry.id,
+      `Contact inquiry (${payload.inquiryType}) received from ${payload.fullName}`
+    );
+
+    res.status(201).json({ id: inquiry.id, status: inquiry.status });
+  })
+);
+
+router.post(
+  '/api/membership/apply',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(applicationSchema, req.body);
+    const email = normalizeEmail(payload.email);
+    const phoneNormalized = normalizePhone(payload.phone);
+
+    if (phoneNormalized.length < 8) {
+      throw new HttpError(400, 'Enter a valid phone number');
+    }
+
+    const existingActiveApplication = await ApplicationModel.exists({
+      email,
+      track: payload.track,
+      status: { $in: ['pending', 'needs_info'] },
+    });
+
+    if (existingActiveApplication) {
+      throw new HttpError(
+        409,
+        'An application for this email and track is already under review',
+        { code: 'DUPLICATE_APPLICATION' }
+      );
+    }
+
+    const dedupeKey = sha256(
+      [
+        email,
+        payload.track,
+        payload.memberCategory,
+        payload.primaryPillar,
+        normalizeKey(payload.motivation),
+      ].join('|')
+    );
+
+    if (await ApplicationModel.exists({ dedupeKey })) {
+      throw new HttpError(409, 'This application has already been submitted', {
+        code: 'DUPLICATE_SUBMISSION',
+      });
+    }
+
+    const application = await ApplicationModel.create({
+      id: generateId('app'),
+      ...payload,
+      email,
+      phoneNormalized: phoneNormalized || undefined,
+      status: 'pending',
+      submittedAt: nowIso(),
+      dedupeKey,
+    });
+
+    await appendAuditLog(
+      email,
+      'system',
+      'MEMBERSHIP_APPLIED',
+      'application',
+      application.id,
+      `New ${payload.memberCategory} (${payload.track}) application from ${payload.fullName}`
+    );
+
+    res.status(201).json({ id: application.id, status: application.status });
+  })
+);
+
+router.get(
+  '/api/auth/status',
+  asyncHandler(async (req, res) => {
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+    const adminCount = await AdminModel.estimatedDocumentCount();
+    const resolved = await resolveSession(req, 'admin').catch(() => null);
+
+    res.json({
+      adminConfigured: Boolean(envPasscode) || adminCount > 0,
+      hasEnvPasscode: Boolean(envPasscode),
+      authenticated: Boolean(resolved),
+      user: resolved
+        ? {
+            sub: resolved.payload.sub,
+            email: resolved.payload.email,
+            name: resolved.payload.name,
+            role: resolved.payload.role,
+          }
+        : null,
+    });
+  })
+);
+
+router.post(
+  '/api/auth/bootstrap-admin',
+  asyncHandler(async (req, res) => {
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+    const adminCount = await AdminModel.estimatedDocumentCount();
+
+    if (envPasscode || adminCount > 0) {
+      throw new HttpError(409, 'Administrator credentials are already configured');
+    }
+
+    const payload = parseOrThrow(bootstrapAdminSchema, req.body);
+    const email = normalizeEmail(payload.email);
+    const passwordHash = await hashPassword(payload.password);
+
+    const admin = await AdminModel.create({
+      id: generateId('adm'),
+      name: payload.name,
+      email,
+      role: 'admin',
+      passwordHash,
+      createdAt: nowIso(),
+    });
+
+    await appendAuditLog(
+      admin.email,
+      'admin',
+      'ADMIN_CLAIMED',
+      'admin',
+      admin.id,
+      'Primary institutional administrator account claimed'
+    );
+
+    const session = await createSession(
+      { id: admin.id, email: admin.email, name: admin.name, role: 'admin' },
+      'admin',
+      req,
+      res
+    );
+
+    res.status(201).json({
+      token: session.token,
+      csrfToken: session.csrfToken,
+      expiresAt: session.expiresAt,
+      user: { sub: admin.id, email: admin.email, name: admin.name, role: 'admin' },
+    });
+  })
+);
+
+router.post(
+  '/api/auth/login',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(adminLoginSchema, req.body);
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+
+    if (envPasscode) {
+      if (!verifyConstantTime(payload.password, envPasscode)) {
+        throw new HttpError(401, 'Invalid administrator credentials');
+      }
+
+      const email = payload.email ? normalizeEmail(payload.email) : 'admin@youthevertaskforce.org';
+      const session = await createSession(
+        { id: 'env-admin', email, name: 'Foundation Administrator', role: 'admin' },
+        'admin',
+        req,
+        res
+      );
+
+      res.json({
+        token: session.token,
+        csrfToken: session.csrfToken,
+        expiresAt: session.expiresAt,
+        user: { sub: 'env-admin', email, name: 'Foundation Administrator', role: 'admin' },
+      });
+      return;
+    }
+
+    if (!payload.email) {
+      throw new HttpError(400, 'Administrator email is required');
+    }
+
+    const email = normalizeEmail(payload.email);
+    const admin = await AdminModel.findOne({ email }).select(
+      '+passwordHash +failedLoginAttempts +lockedUntil'
+    );
+
+    if (!admin) {
+      throw new HttpError(401, 'Invalid administrator email or password');
+    }
+
+    if (admin.lockedUntil && admin.lockedUntil.getTime() > Date.now()) {
+      throw new HttpError(423, 'Account temporarily locked. Try again later.');
+    }
+
+    if (!(await verifyPassword(payload.password, admin.passwordHash))) {
+      admin.failedLoginAttempts = (admin.failedLoginAttempts || 0) + 1;
+      if (admin.failedLoginAttempts >= 5) {
+        admin.lockedUntil = new Date(Date.now() + 15 * 60 * 1000);
+      }
+      await admin.save();
+      throw new HttpError(401, 'Invalid administrator email or password');
+    }
+
+    admin.failedLoginAttempts = 0;
+    admin.lockedUntil = null;
+    admin.lastLoginAt = nowIso();
+    await admin.save();
+
+    const session = await createSession(
+      { id: admin.id, email: admin.email, name: admin.name, role: admin.role },
+      'admin',
+      req,
+      res
+    );
+
+    res.json({
+      token: session.token,
+      csrfToken: session.csrfToken,
+      expiresAt: session.expiresAt,
+      user: { sub: admin.id, email: admin.email, name: admin.name, role: admin.role },
+    });
+  })
+);
+
+export default router;

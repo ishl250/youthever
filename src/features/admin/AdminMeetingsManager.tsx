@@ -1,0 +1,392 @@
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { Download, FileSpreadsheet, Trash2 } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import { Input } from '@/src/components/ui/input';
+import { Label } from '@/src/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/src/components/ui/select';
+import { useAuth } from '@/src/app/authContext';
+import { useAdminOverview } from '@/src/hooks/useFoundationData';
+import { adminApi } from '@/src/services/api';
+import type { AttendanceRecord, Meeting } from '@/src/types/foundation';
+
+function employmentLabel(status: AttendanceRecord['employmentStatus']): string {
+  if (status === 'not-employed') return 'Not employed';
+  if (status === 'self-employed') return 'Self-employed';
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+async function loadLogoDataUrl(): Promise<string | null> {
+  try {
+    const svgResponse = await fetch('/yetf-logo.svg');
+    const svg = await svgResponse.blob();
+    const url = URL.createObjectURL(svg);
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const item = new Image();
+      item.onload = () => resolve(item);
+      item.onerror = reject;
+      item.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 240;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(image, 0, 0, 240, 240);
+    URL.revokeObjectURL(url);
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
+export function AdminMeetingsManager() {
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [title, setTitle] = useState('');
+  const [meetingDate, setMeetingDate] = useState('');
+  const [location, setLocation] = useState('');
+  const [description, setDescription] = useState('');
+  const [selectedMeeting, setSelectedMeeting] = useState('all');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (data?.meetings.length && !meetingDate) {
+      setMeetingDate(new Date().toISOString().slice(0, 10));
+    }
+  }, [data?.meetings.length, meetingDate]);
+
+  const filteredAttendance = useMemo(() => {
+    return (data?.attendance || []).filter((record) => {
+      if (selectedMeeting !== 'all' && record.meetingId !== selectedMeeting) return false;
+      if (fromDate && record.meetingDate < fromDate) return false;
+      if (toDate && record.meetingDate > toDate) return false;
+      return true;
+    });
+  }, [data?.attendance, selectedMeeting, fromDate, toDate]);
+
+  const exportRows = () => filteredAttendance.map((record) => ({
+    'Attendance ID': record.id,
+    Meeting: record.meetingTitle,
+    Date: record.meetingDate,
+    Name: record.fullName,
+    Age: record.age,
+    Village: record.village,
+    Phone: record.phone,
+    Education: record.education,
+    EC: record.ec || '',
+    HEG: record.heg || '',
+    ACC: record.acc || '',
+    Employment: employmentLabel(record.employmentStatus),
+    Submitted: record.submittedAt,
+  }));
+
+  const createMeeting = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!adminToken || !title.trim() || !meetingDate || !location.trim()) {
+      toast.error('Provide a title, date, and location');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await adminApi.createMeeting(adminToken, {
+        title: title.trim(),
+        meetingDate,
+        location: location.trim(),
+        description: description.trim(),
+        status: 'scheduled',
+      });
+      setTitle('');
+      setLocation('');
+      setDescription('');
+      toast.success('Meeting created');
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not create meeting');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const deleteMeeting = async (id: string) => {
+    if (!adminToken) return;
+    try {
+      await adminApi.deleteMeeting(adminToken, id);
+      if (selectedMeeting === id) setSelectedMeeting('all');
+      toast.success('Meeting and its attendance records deleted');
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete meeting');
+    }
+  };
+
+  const updateMeetingStatus = async (id: string, status: Meeting['status']) => {
+    if (!adminToken) return;
+    try {
+      await adminApi.updateMeeting(adminToken, id, { status });
+      toast.success('Meeting status updated');
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update meeting');
+    }
+  };
+
+  const deleteAttendance = async (id: string) => {
+    if (!adminToken) return;
+    try {
+      await adminApi.deleteAttendance(adminToken, id);
+      toast.success('Attendance record deleted');
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete record');
+    }
+  };
+
+  const exportExcel = async () => {
+    if (!filteredAttendance.length) {
+      toast.error('No attendance records match the selected dates');
+      return;
+    }
+    const XLSX = await import('xlsx');
+    const sheet = XLSX.utils.json_to_sheet(exportRows());
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Attendance');
+    const dateRange = `${fromDate || 'all'}-${toDate || 'all'}`;
+    XLSX.writeFile(workbook, `YETF-attendance-${dateRange}.xlsx`);
+    toast.success('Excel report downloaded');
+  };
+
+  const exportPdf = async () => {
+    if (!filteredAttendance.length) {
+      toast.error('No attendance records match the selected dates');
+      return;
+    }
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ]);
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const logo = await loadLogoDataUrl();
+    if (logo) pdf.addImage(logo, 'PNG', 14, 8, 16, 16);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor('#174B3A');
+    pdf.setFontSize(16);
+    pdf.text('Youth Ever Taskforce Foundation', 34, 15);
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Meeting Attendance Report', 34, 21);
+    pdf.text(`Date filter: ${fromDate || 'Any'} to ${toDate || 'Any'}`, 34, 26);
+    pdf.text(`Total attendees: ${filteredAttendance.length}`, 34, 31);
+
+    autoTable(pdf, {
+      startY: 36,
+      head: [[
+        'YETF ID', 'Meeting', 'Date', 'Name', 'Age', 'Village', 'Phone',
+        'Education', 'EC', 'HEG', 'ACC', 'Employment',
+      ]],
+      body: filteredAttendance.map((record) => [
+        record.id,
+        record.meetingTitle,
+        record.meetingDate,
+        record.fullName,
+        String(record.age),
+        record.village,
+        record.phone,
+        record.education,
+        record.ec || '',
+        record.heg || '',
+        record.acc || '',
+        employmentLabel(record.employmentStatus),
+      ]),
+      styles: { fontSize: 7, cellPadding: 1.5 },
+      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255] },
+      alternateRowStyles: { fillColor: [236, 243, 238] },
+      margin: { left: 10, right: 10 },
+      didDrawPage: (data) => {
+        pdf.setFontSize(8);
+        pdf.setTextColor(77, 91, 86);
+        pdf.text(
+          `Youth Ever Taskforce Foundation - Page ${data.pageNumber}`,
+          10,
+          pdf.internal.pageSize.getHeight() - 8
+        );
+      },
+    });
+    pdf.save(`YETF-attendance-${fromDate || 'all'}-${toDate || 'all'}.pdf`);
+    toast.success('PDF report downloaded');
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[#222C29]">Meetings & Attendance</h1>
+          <p className="mt-1 text-sm text-[#4D5B56]">Create meetings, view attendance, filter by date, and export reports.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => void exportPdf()}>
+            <Download className="h-4 w-4" /> Export PDF
+          </Button>
+          <Button type="button" variant="outline" onClick={() => void exportExcel()}>
+            <FileSpreadsheet className="h-4 w-4" /> Export Excel
+          </Button>
+        </div>
+      </div>
+
+      <form onSubmit={createMeeting} className="rounded-lg border border-[#D8E2DC] bg-white p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="md:col-span-4 space-y-1.5">
+          <Label htmlFor="meeting-title">Meeting title *</Label>
+          <Input id="meeting-title" value={title} onChange={(event) => setTitle(event.target.value)} />
+        </div>
+        <div className="md:col-span-2 space-y-1.5">
+          <Label htmlFor="meeting-date">Date *</Label>
+          <Input id="meeting-date" type="date" value={meetingDate} onChange={(event) => setMeetingDate(event.target.value)} />
+        </div>
+        <div className="md:col-span-3 space-y-1.5">
+          <Label htmlFor="meeting-location">Location *</Label>
+          <Input id="meeting-location" value={location} onChange={(event) => setLocation(event.target.value)} />
+        </div>
+        <div className="md:col-span-3 space-y-1.5">
+          <Label htmlFor="meeting-description">Description</Label>
+          <Input id="meeting-description" value={description} onChange={(event) => setDescription(event.target.value)} />
+        </div>
+        <div className="md:col-span-12">
+          <Button type="submit" variant="accent" disabled={submitting}>
+            {submitting ? 'Creating...' : 'Create meeting'}
+          </Button>
+        </div>
+      </form>
+
+      <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="space-y-1.5">
+            <Label>Meeting</Label>
+            <Select value={selectedMeeting} onValueChange={setSelectedMeeting}>
+              <SelectTrigger><SelectValue placeholder="All meetings" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All meetings</SelectItem>
+                {(data?.meetings || []).map((meeting) => (
+                  <SelectItem key={meeting.id} value={meeting.id}>
+                    {meeting.title} — {meeting.meetingDate}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="from-date">From date</Label>
+            <Input id="from-date" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="to-date">To date</Label>
+            <Input id="to-date" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+          </div>
+          <div className="flex items-end">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                setSelectedMeeting('all');
+                setFromDate('');
+                setToDate('');
+              }}
+            >
+              Clear filters
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {(data?.meetings || []).map((meeting) => (
+            <div key={meeting.id} className="rounded-lg border border-[#D8E2DC] px-3 py-2 text-xs">
+              <div className="font-bold text-[#222C29]">{meeting.title}</div>
+              <div className="mt-0.5 text-[#4D5B56]">{meeting.meetingDate} · {meeting.location}</div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Select
+                  value={meeting.status}
+                  onValueChange={(value) => void updateMeetingStatus(meeting.id, value as Meeting['status'])}
+                >
+                  <SelectTrigger className="h-7 w-[120px] text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="scheduled">Scheduled</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 text-red-700 hover:underline"
+                  onClick={() => void deleteMeeting(meeting.id)}
+                >
+                  <Trash2 className="h-3 w-3" /> Delete meeting
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#222C29]">
+            Attendance ({filteredAttendance.length})
+          </h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[980px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
+                  {['YETF ID', 'Date', 'Name', 'Age', 'Village', 'Phone', 'Education', 'EC', 'HEG', 'ACC', 'Employment', ''].map((header) => (
+                    <th key={header} className="py-2 pr-3 font-semibold">{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAttendance.map((record) => (
+                  <tr key={record.id} className="border-b border-[#EEF2EE] align-top">
+                    <td className="py-3 pr-3 font-mono font-bold text-[#174B3A]">{record.id}</td>
+                    <td className="py-3 pr-3">{record.meetingDate}</td>
+                    <td className="py-3 pr-3 font-semibold">{record.fullName}</td>
+                    <td className="py-3 pr-3">{record.age}</td>
+                    <td className="py-3 pr-3">{record.village}</td>
+                    <td className="py-3 pr-3">{record.phone}</td>
+                    <td className="py-3 pr-3">{record.education}</td>
+                    <td className="py-3 pr-3">{record.ec || '-'}</td>
+                    <td className="py-3 pr-3">{record.heg || '-'}</td>
+                    <td className="py-3 pr-3">{record.acc || '-'}</td>
+                    <td className="py-3 pr-3">{employmentLabel(record.employmentStatus)}</td>
+                    <td className="py-3 pr-3">
+                      <button
+                        type="button"
+                        aria-label={`Delete ${record.fullName}`}
+                        className="text-red-700 hover:text-red-900"
+                        onClick={() => void deleteAttendance(record.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!filteredAttendance.length && (
+                  <tr>
+                    <td colSpan={12} className="py-8 text-center text-[#4D5B56]">
+                      No attendance records match the selected filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

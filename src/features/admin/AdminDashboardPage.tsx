@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ClipboardCheck, GraduationCap, Languages, Newspaper } from 'lucide-react';
+import { ClipboardCheck, GraduationCap, Languages, Newspaper, CalendarCheck } from 'lucide-react';
 import { ImpactStat } from '@/src/components/cards/ImpactStat';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
@@ -118,6 +118,11 @@ export function AdminDashboardPage() {
           label={t('dashboard:admin.metrics.bilingualScore')}
           value={`${avgBilingual}%`}
           icon={Languages}
+        />
+        <ImpactStat
+          label="Meeting attendance"
+          value={data.attendance?.length || 0}
+          icon={CalendarCheck}
         />
       </div>
 

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -18,6 +19,7 @@ import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import { paginateItems } from '@/src/utils/formPagination';
+import type { MediaAsset, Partner } from '@/src/types/foundation';
 
 export function AdminMembersManager() {
   const { t } = useTranslation(['dashboard', 'forms', 'common']);
@@ -28,16 +30,24 @@ export function AdminMembersManager() {
 
   const reviewApp = async (id: string, status: 'approved' | 'needs_info' | 'declined') => {
     if (!adminToken) return;
-    await adminApi.reviewApplication(adminToken, id, { status });
-    toast.success(`Application marked ${status}`);
-    await refetch();
+    try {
+      await adminApi.reviewApplication(adminToken, id, { status });
+      toast.success(`Application marked ${status}`);
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
   };
 
   const approveMember = async (id: string, status: 'approved' | 'suspended') => {
     if (!adminToken) return;
-    await adminApi.updateMemberAdmin(adminToken, id, { status });
-    toast.success(`Member status updated to ${status}`);
-    await refetch();
+    try {
+      await adminApi.updateMemberAdmin(adminToken, id, { status });
+      toast.success(`Member status updated to ${status}`);
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
   };
 
   const pagedApps = paginateItems(data?.applications || [], appsPage, 5);
@@ -65,17 +75,17 @@ export function AdminMembersManager() {
                 >
                   <div className="space-y-1.5">
                     <div className="font-display font-bold text-[#222C29]">
-                      {app.fullName} ·{' '}
+                      {app.fullName} Â·{' '}
                       <span className="text-[#174B3A]">
                         {app.memberCategory ? t(`forms:options.memberCategories.${app.memberCategory}`) : app.track}
                       </span>
                     </div>
                     <div className="text-xs text-[#4D5B56]">
-                      {app.email} · {app.phone} · {app.district} · Status: <strong>{app.status}</strong>
+                      {app.email} Â· {app.phone} Â· {app.district} Â· Status: <strong>{app.status}</strong>
                     </div>
                     {(app.schoolUniversity || app.fieldOfStudy || app.graduationYear) && (
                       <div className="text-xs text-[#174B3A] font-medium">
-                        {app.schoolUniversity} · {app.fieldOfStudy} ({app.graduationYear})
+                        {app.schoolUniversity} Â· {app.fieldOfStudy} ({app.graduationYear})
                       </div>
                     )}
                     {app.careerGoal && (
@@ -131,12 +141,12 @@ export function AdminMembersManager() {
                   <div>
                     <div className="font-display font-bold text-[#222C29]">{m.fullName}</div>
                     <div className="text-xs text-[#4D5B56]">
-                      {m.email} · {m.district} · Status: <strong>{m.status}</strong> · Public:{' '}
+                      {m.email} Â· {m.district} Â· Status: <strong>{m.status}</strong> Â· Public:{' '}
                       {m.visibility.profilePublic ? 'Opted In' : 'Private'}
                     </div>
                     {m.schoolUniversity && (
                       <div className="text-xs text-[#174B3A] mt-0.5">
-                        {m.schoolUniversity} · {m.fieldOfStudy} ({m.graduationYear})
+                        {m.schoolUniversity} Â· {m.fieldOfStudy} ({m.graduationYear})
                       </div>
                     )}
                   </div>
@@ -190,7 +200,7 @@ export function AdminMentorshipInquiriesManager() {
                 <div key={m.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="font-bold text-[#222C29]">{m.fullName}</div>
                   <div className="text-xs text-[#4D5B56]">
-                    {m.email} · {m.skills} · {m.status}
+                    {m.email} Â· {m.skills} Â· {m.status}
                   </div>
                 </div>
               ))}
@@ -219,9 +229,9 @@ export function AdminMentorshipInquiriesManager() {
                       {inq.subject} ({inq.inquiryType})
                     </div>
                     <div className="text-xs text-[#4D5B56]">
-                      {inq.fullName} · {inq.email}
-                      {inq.phone ? ` · ${inq.phone}` : ''}
-                      {inq.organization ? ` · ${inq.organization}` : ''} · Status:{' '}
+                      {inq.fullName} Â· {inq.email}
+                      {inq.phone ? ` Â· ${inq.phone}` : ''}
+                      {inq.organization ? ` Â· ${inq.organization}` : ''} Â· Status:{' '}
                       <strong>{inq.status}</strong>
                     </div>
                     <p className="text-xs text-[#222C29] mt-1">{inq.message}</p>
@@ -231,8 +241,13 @@ export function AdminMentorshipInquiriesManager() {
                     variant="outline"
                     onClick={async () => {
                       if (!adminToken) return;
-                      await adminApi.updateInquiry(adminToken, inq.id, 'responded');
-                      await refetch();
+                      try {
+                        await adminApi.updateInquiry(adminToken, inq.id, 'responded');
+                        toast.success('Inquiry marked responded');
+                        await refetch();
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                      }
                     }}
                   >
                     Mark Responded
@@ -252,40 +267,79 @@ export function AdminMediaManager() {
   const { t } = useTranslation(['dashboard', 'common']);
   const { adminToken } = useAuth();
   const { data, refetch } = useAdminOverview();
+  const [editing, setEditing] = useState<MediaAsset | null>(null);
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
+  const [publicId, setPublicId] = useState('');
   const [captionEn, setCaptionEn] = useState('');
   const [captionRw, setCaptionRw] = useState('');
+  const [category, setCategory] = useState<MediaAsset['category']>('community');
+  const [isRepresentative, setIsRepresentative] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const resetForm = () => {
+    setEditing(null);
+    setTitle('');
+    setUrl('');
+    setPublicId('');
+    setCaptionEn('');
+    setCaptionRw('');
+    setCategory('community');
+    setIsRepresentative(false);
+  };
+
+  const openEditor = (asset: MediaAsset) => {
+    setEditing(asset);
+    setTitle(asset.title);
+    setUrl(asset.url);
+    setPublicId(asset.publicId || '');
+    setCaptionEn(asset.caption.en);
+    setCaptionRw(asset.caption.rw);
+    setCategory(asset.category);
+    setIsRepresentative(asset.isRepresentative);
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.size > 1_200_000) {
-      toast.error('Image must be under 1.2 MB');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error('Only JPEG, PNG and WebP images are supported');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setUrl(reader.result);
-    };
-    reader.readAsDataURL(file);
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be 5 MB or smaller');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const result = await adminApi.uploadImage(adminToken, file);
+      setUrl(result.url);
+      setPublicId(result.publicId);
+      toast.success('Image uploaded to Cloudinary');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSave = async () => {
     if (!adminToken || !title.trim() || !url.trim()) return;
+    const payload: Partial<MediaAsset> = {
+      title,
+      url,
+      publicId: publicId || undefined,
+      altText: { en: title, rw: title },
+      caption: { en: captionEn, rw: captionRw },
+      category,
+      isRepresentative,
+    };
     try {
-      await adminApi.createMedia(adminToken, {
-        title,
-        url,
-        altText: { en: title, rw: title },
-        caption: { en: captionEn, rw: captionRw },
-        category: 'community',
-        isRepresentative: false,
-      });
-      setTitle('');
-      setUrl('');
-      setCaptionEn('');
-      setCaptionRw('');
+      if (editing) await adminApi.updateMedia(adminToken, editing.id, payload);
+      else await adminApi.createMedia(adminToken, payload);
+      resetForm();
       toast.success(t('common:save'));
       await refetch();
     } catch (err) {
@@ -300,16 +354,54 @@ export function AdminMediaManager() {
       </h1>
 
       <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
-        <h2 className="font-display text-base font-bold text-[#174B3A]">Add Documentary Media Asset</h2>
+        <h2 className="font-display text-base font-bold text-[#174B3A]">
+          {editing ? 'Edit Documentary Media Asset' : 'Add Documentary Media Asset'}
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input placeholder="Asset Title" value={title} onChange={(e) => setTitle(e.target.value)} />
           <Input placeholder="Image URL or upload file below" value={url} onChange={(e) => setUrl(e.target.value)} />
           <Input placeholder="Caption (EN)" value={captionEn} onChange={(e) => setCaptionEn(e.target.value)} />
           <Input placeholder="Caption (RW)" value={captionRw} onChange={(e) => setCaptionRw(e.target.value)} />
+          <Select value={category} onValueChange={(v) => setCategory(v as MediaAsset['category'])}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="library">Library</SelectItem>
+              <SelectItem value="leadership">Leadership</SelectItem>
+              <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
+              <SelectItem value="technology">Technology</SelectItem>
+              <SelectItem value="community">Community</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex items-center gap-3">
+            <Switch
+              checked={isRepresentative}
+              onCheckedChange={setIsRepresentative}
+              id="media-representative"
+            />
+            <Label htmlFor="media-representative">Representative Image</Label>
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleUpload} className="max-w-xs" />
-          <Button onClick={handleSave}>{t('common:save')}</Button>
+          <div className="space-y-1">
+            <Input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleUpload}
+              disabled={uploading}
+              className="max-w-xs"
+            />
+            <p className="text-xs text-[#4D5B56]">
+              {uploading ? 'Uploading to Cloudinary...' : 'Uploads are stored on Cloudinary (5 MB max).'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {editing && (
+              <Button variant="outline" onClick={resetForm} disabled={uploading}>
+                Cancel
+              </Button>
+            )}
+            <Button onClick={handleSave} disabled={uploading}>{t('common:save')}</Button>
+          </div>
         </div>
       </div>
 
@@ -319,9 +411,38 @@ export function AdminMediaManager() {
             <div className="aspect-[4/3] bg-[#DCE9E1]">
               <ResponsiveImage src={m.url} alt={m.title} className="w-full h-full object-cover" />
             </div>
-            <div className="p-4">
-              <div className="font-display text-sm font-bold text-[#222C29]">{m.title}</div>
-              <p className="text-xs text-[#4D5B56] mt-1">{m.caption.en}</p>
+            <div className="p-4 flex items-start justify-between gap-3">
+              <div>
+                <div className="font-display text-sm font-bold text-[#222C29]">{m.title}</div>
+                <p className="text-xs text-[#4D5B56] mt-1">{m.caption.en}</p>
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Edit ${m.title}`}
+                  onClick={() => openEditor(m)}
+                >
+                  <Pencil className="h-4 w-4 text-[#174B3A]" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Delete ${m.title}`}
+                  onClick={async () => {
+                    if (!adminToken) return;
+                    try {
+                      await adminApi.deleteMedia(adminToken, m.id);
+                      toast.success('Media asset deleted');
+                      await refetch();
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                    }
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-red-700" />
+                </Button>
+              </div>
             </div>
           </div>
         ))}
@@ -334,27 +455,55 @@ export function AdminPartnersManager() {
   const { t } = useTranslation(['dashboard', 'common']);
   const { adminToken } = useAuth();
   const { data, refetch } = useAdminOverview();
+  const [editing, setEditing] = useState<Partner | null>(null);
   const [name, setName] = useState('');
   const [sectorEn, setSectorEn] = useState('');
   const [sectorRw, setSectorRw] = useState('');
   const [descEn, setDescEn] = useState('');
   const [descRw, setDescRw] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [verifiedStatus, setVerifiedStatus] = useState<Partner['verifiedStatus']>('verified');
 
-  const handleAdd = async () => {
-    if (!adminToken || !name.trim()) return;
-    await adminApi.createPartner(adminToken, {
-      name,
-      sector: { en: sectorEn, rw: sectorRw },
-      description: { en: descEn, rw: descRw },
-      verifiedStatus: 'verified',
-    });
+  const resetForm = () => {
+    setEditing(null);
     setName('');
     setSectorEn('');
     setSectorRw('');
     setDescEn('');
     setDescRw('');
-    toast.success(t('common:save'));
-    await refetch();
+    setWebsiteUrl('');
+    setVerifiedStatus('verified');
+  };
+
+  const openEditor = (partner: Partner) => {
+    setEditing(partner);
+    setName(partner.name);
+    setSectorEn(partner.sector.en);
+    setSectorRw(partner.sector.rw);
+    setDescEn(partner.description.en);
+    setDescRw(partner.description.rw);
+    setWebsiteUrl(partner.websiteUrl || '');
+    setVerifiedStatus(partner.verifiedStatus);
+  };
+
+  const handleAdd = async () => {
+    if (!adminToken || !name.trim()) return;
+    const payload: Partial<Partner> = {
+      name,
+      sector: { en: sectorEn, rw: sectorRw },
+      description: { en: descEn, rw: descRw },
+      websiteUrl: websiteUrl || undefined,
+      verifiedStatus,
+    };
+    try {
+      if (editing) await adminApi.updatePartner(adminToken, editing.id, payload);
+      else await adminApi.createPartner(adminToken, payload);
+      resetForm();
+      toast.success(t('common:save'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
   };
 
   return (
@@ -364,23 +513,72 @@ export function AdminPartnersManager() {
       </h1>
 
       <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-3">
-        <h2 className="font-display text-base font-bold text-[#174B3A]">Add Verified Partner</h2>
+        <h2 className="font-display text-base font-bold text-[#174B3A]">
+          {editing ? 'Edit Partner' : 'Add Verified Partner'}
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input placeholder="Partner Name" value={name} onChange={(e) => setName(e.target.value)} />
           <Input placeholder="Sector (EN)" value={sectorEn} onChange={(e) => setSectorEn(e.target.value)} />
           <Input placeholder="Sector (RW)" value={sectorRw} onChange={(e) => setSectorRw(e.target.value)} />
           <Input placeholder="Description (EN)" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
           <Input placeholder="Description (RW)" value={descRw} onChange={(e) => setDescRw(e.target.value)} />
-          <Button onClick={handleAdd}>{t('common:save')}</Button>
+          <Input placeholder="Website URL" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} />
+          <Select
+            value={verifiedStatus}
+            onValueChange={(v) => setVerifiedStatus(v as Partner['verifiedStatus'])}
+          >
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="verified">Verified</SelectItem>
+              <SelectItem value="collaboration_open">Collaboration Open</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex items-center gap-2">
+            {editing && (
+              <Button variant="outline" onClick={resetForm}>
+                Cancel
+              </Button>
+            )}
+            <Button onClick={handleAdd}>{t('common:save')}</Button>
+          </div>
         </div>
       </div>
 
       <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
         {(data?.partners || []).map((p) => (
-          <div key={p.id} className="p-5">
-            <div className="font-display font-bold text-[#222C29]">{p.name}</div>
-            <div className="text-xs text-[#4D5B56] mt-0.5">
-              {p.sector.en} · {p.verifiedStatus}
+          <div key={p.id} className="p-5 flex items-center justify-between gap-4">
+            <div>
+              <div className="font-display font-bold text-[#222C29]">{p.name}</div>
+              <div className="text-xs text-[#4D5B56] mt-0.5">
+                {p.sector.en} Â· {p.verifiedStatus}
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Edit ${p.name}`}
+                onClick={() => openEditor(p)}
+              >
+                <Pencil className="h-4 w-4 text-[#174B3A]" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Delete ${p.name}`}
+                onClick={async () => {
+                  if (!adminToken) return;
+                  try {
+                    await adminApi.deletePartner(adminToken, p.id);
+                    toast.success('Partner deleted');
+                    await refetch();
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4 text-red-700" />
+              </Button>
             </div>
           </div>
         ))}
@@ -391,7 +589,7 @@ export function AdminPartnersManager() {
 
 export function AdminSettingsManager() {
   const { t } = useTranslation(['dashboard', 'common']);
-  const { adminToken } = useAuth();
+  const { adminToken, adminUser } = useAuth();
   const { data, refetch } = useAdminOverview();
 
   const [annActive, setAnnActive] = useState(data?.settings.announcement.active ?? true);
@@ -399,6 +597,25 @@ export function AdminSettingsManager() {
   const [annRw, setAnnRw] = useState(data?.settings.announcement.text.rw || '');
   const [email, setEmail] = useState(data?.settings.contactEmail || '');
   const [phone, setPhone] = useState(data?.settings.contactPhone || '');
+  const [address, setAddress] = useState(data?.settings.address || '');
+  const [membershipOpen, setMembershipOpen] = useState(data?.settings.membershipRegistrationOpen ?? true);
+  const [linkedin, setLinkedin] = useState(data?.settings.socialLinks.linkedin || '');
+  const [xLink, setXLink] = useState(data?.settings.socialLinks.x || '');
+  const [instagram, setInstagram] = useState(data?.settings.socialLinks.instagram || '');
+
+  useEffect(() => {
+    if (!data?.settings) return;
+    setAnnActive(data.settings.announcement.active);
+    setAnnEn(data.settings.announcement.text.en);
+    setAnnRw(data.settings.announcement.text.rw);
+    setEmail(data.settings.contactEmail);
+    setPhone(data.settings.contactPhone);
+    setAddress(data.settings.address);
+    setMembershipOpen(data.settings.membershipRegistrationOpen);
+    setLinkedin(data.settings.socialLinks.linkedin || '');
+    setXLink(data.settings.socialLinks.x || '');
+    setInstagram(data.settings.socialLinks.instagram || '');
+  }, [data?.settings]);
 
   const [newAdmName, setNewAdmName] = useState('');
   const [newAdmEmail, setNewAdmEmail] = useState('');
@@ -407,21 +624,32 @@ export function AdminSettingsManager() {
 
   const saveSettings = async () => {
     if (!adminToken) return;
-    await adminApi.updateSettings(adminToken, {
-      contactEmail: email || data?.settings.contactEmail,
-      contactPhone: phone || data?.settings.contactPhone,
-      announcement: {
-        active: annActive,
-        text: {
-          en: annEn || data?.settings.announcement.text.en || '',
-          rw: annRw || data?.settings.announcement.text.rw || '',
+    try {
+      await adminApi.updateSettings(adminToken, {
+        contactEmail: email || data?.settings.contactEmail,
+        contactPhone: phone || data?.settings.contactPhone,
+        address,
+        membershipRegistrationOpen: membershipOpen,
+        socialLinks: {
+          linkedin: linkedin || undefined,
+          x: xLink || undefined,
+          instagram: instagram || undefined,
         },
-        ctaLabel: data?.settings.announcement.ctaLabel || { en: 'Apply Now', rw: 'Saba Ubu' },
-        ctaLink: data?.settings.announcement.ctaLink || '/get-involved',
-      },
-    });
-    toast.success(t('common:save'));
-    await refetch();
+        announcement: {
+          active: annActive,
+          text: {
+            en: annEn || data?.settings.announcement.text.en || '',
+            rw: annRw || data?.settings.announcement.text.rw || '',
+          },
+          ctaLabel: data?.settings.announcement.ctaLabel || { en: 'Apply Now', rw: 'Saba Ubu' },
+          ctaLink: data?.settings.announcement.ctaLink || '/get-involved',
+        },
+      });
+      toast.success(t('common:save'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
   };
 
   const addAdmin = async () => {
@@ -454,9 +682,15 @@ export function AdminSettingsManager() {
 
       <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
         <h2 className="font-display text-lg font-bold text-[#174B3A]">Announcement Bar & Contact</h2>
-        <div className="flex items-center gap-3">
-          <Switch checked={annActive} onCheckedChange={setAnnActive} id="ann-active" />
-          <Label htmlFor="ann-active">Show Announcement Bar</Label>
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex items-center gap-3">
+            <Switch checked={annActive} onCheckedChange={setAnnActive} id="ann-active" />
+            <Label htmlFor="ann-active">Show Announcement Bar</Label>
+          </div>
+          <div className="flex items-center gap-3">
+            <Switch checked={membershipOpen} onCheckedChange={setMembershipOpen} id="membership-open" />
+            <Label htmlFor="membership-open">Membership Registration Open</Label>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -481,6 +715,22 @@ export function AdminSettingsManager() {
             <Label>Contact Phone</Label>
             <Input value={phone || data?.settings.contactPhone || ''} onChange={(e) => setPhone(e.target.value)} />
           </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label>Address</Label>
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>LinkedIn URL</Label>
+            <Input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>X URL</Label>
+            <Input value={xLink} onChange={(e) => setXLink(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Instagram URL</Label>
+            <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} />
+          </div>
         </div>
         <Button onClick={saveSettings}>{t('common:save')}</Button>
       </div>
@@ -489,9 +739,30 @@ export function AdminSettingsManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">Administrators & Permissions</h2>
         <div className="divide-y divide-[#EEF2EE]">
           {(data?.admins || []).map((a) => (
-            <div key={a.id} className="py-2.5 flex items-center justify-between text-sm">
+            <div key={a.id} className="py-2.5 flex items-center justify-between gap-3 text-sm">
               <span>{a.name} ({a.email})</span>
-              <span className="font-semibold text-[#174B3A]">{a.role}</span>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-[#174B3A]">{a.role}</span>
+                {adminUser?.sub !== a.id && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Remove ${a.email}`}
+                    onClick={async () => {
+                      if (!adminToken) return;
+                      try {
+                        await adminApi.deleteAdminUser(adminToken, a.id);
+                        toast.success('Administrator removed');
+                        await refetch();
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-700" />
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </div>

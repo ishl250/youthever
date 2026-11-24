@@ -40,6 +40,9 @@ const GetInvolvedPage = lazy(() =>
 const ContactPage = lazy(() =>
   import('@/src/pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
+const AttendancePage = lazy(() =>
+  import('@/src/pages/AttendancePage').then((m) => ({ default: m.AttendancePage }))
+);
 const LegalPage = lazy(() =>
   import('@/src/pages/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
@@ -77,6 +80,11 @@ const AdminMembersManager = lazy(() =>
 const AdminMentorshipInquiriesManager = lazy(() =>
   import('@/src/features/admin/AdminOperationsManagers').then((m) => ({
     default: m.AdminMentorshipInquiriesManager,
+  }))
+);
+const AdminMeetingsManager = lazy(() =>
+  import('@/src/features/admin/AdminMeetingsManager').then((m) => ({
+    default: m.AdminMeetingsManager,
   }))
 );
 const AdminMediaManager = lazy(() =>
@@ -161,6 +169,7 @@ export function AppRouter() {
           <Route path="/get-involved" element={<PublicRoute><GetInvolvedPage /></PublicRoute>} />
           <Route path="/member" element={<PublicRoute><MemberPortalPage /></PublicRoute>} />
           <Route path="/contact" element={<PublicRoute><ContactPage /></PublicRoute>} />
+          <Route path="/attendance" element={<PublicRoute><AttendancePage /></PublicRoute>} />
           <Route path="/privacy-policy" element={<PublicRoute><LegalPage type="privacy" /></PublicRoute>} />
           <Route path="/terms-of-use" element={<PublicRoute><LegalPage type="terms" /></PublicRoute>} />
           <Route
@@ -185,6 +194,7 @@ export function AppRouter() {
             path="/admin/mentorship"
             element={<AdminRoute><AdminMentorshipInquiriesManager /></AdminRoute>}
           />
+          <Route path="/admin/meetings" element={<AdminRoute><AdminMeetingsManager /></AdminRoute>} />
           <Route path="/admin/media" element={<AdminRoute><AdminMediaManager /></AdminRoute>} />
           <Route path="/admin/partners" element={<AdminRoute><AdminPartnersManager /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute><AdminSettingsManager /></AdminRoute>} />

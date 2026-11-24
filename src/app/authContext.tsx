@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { MemberProfile } from '../types/foundation';
+import { adminApi, memberApi } from '../services/api';
+import { COOKIE_SESSION_SENTINEL } from '../lib/sessionCookies';
 
 interface AdminSessionUser {
   sub: string;
@@ -11,9 +13,11 @@ interface AdminSessionUser {
 interface AuthContextValue {
   adminToken: string | null;
   adminUser: AdminSessionUser | null;
+  adminRestoring: boolean;
   setAdminSession: (token: string | null, user: AdminSessionUser | null) => void;
   memberToken: string | null;
   memberProfile: MemberProfile | null;
+  memberRestoring: boolean;
   setMemberSession: (token: string | null, member: MemberProfile | null) => void;
 }
 
@@ -23,8 +27,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Held strictly in JS/React memory per security guidelines (never localStorage/sessionStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<AdminSessionUser | null>(null);
+  const [adminRestoring, setAdminRestoring] = useState(true);
   const [memberToken, setMemberToken] = useState<string | null>(null);
   const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
+  const [memberRestoring, setMemberRestoring] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    adminApi
+      .getAuthStatus()
+      .then((status) => {
+        if (!cancelled && status.authenticated && status.user) {
+          setAdminToken(COOKIE_SESSION_SENTINEL);
+          setAdminUser(status.user);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setAdminRestoring(false);
+      });
+
+    memberApi
+      .getMe()
+      .then((result) => {
+        if (!cancelled) {
+          setMemberToken(COOKIE_SESSION_SENTINEL);
+          setMemberProfile(result.member);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setMemberRestoring(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const setAdminSession = (token: string | null, user: AdminSessionUser | null) => {
     setAdminToken(token);
@@ -41,9 +81,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         adminToken,
         adminUser,
+        adminRestoring,
         setAdminSession,
         memberToken,
         memberProfile,
+        memberRestoring,
         setMemberSession,
       }}
     >

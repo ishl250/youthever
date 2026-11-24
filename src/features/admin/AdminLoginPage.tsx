@@ -11,13 +11,14 @@ import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { useAuth } from '@/src/app/authContext';
 import { adminApi, type AdminAuthStatus } from '@/src/services/api';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
+import { COOKIE_SESSION_SENTINEL } from '@/src/lib/sessionCookies';
 
 const HERO_LIBRARY_IMG = '/src/assets/images/hero_rwandan_youth_library_1795455207752.jpg';
 
 export function AdminLoginPage() {
   const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
   const navigate = useNavigate();
-  const { adminToken, setAdminSession } = useAuth();
+  const { adminToken, adminRestoring, setAdminSession } = useAuth();
   const [status, setStatus] = useState<AdminAuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -29,13 +30,20 @@ export function AdminLoginPage() {
   useDocumentMeta({ title: t('dashboard:admin.loginTitle') });
 
   useEffect(() => {
+    if (adminRestoring) return;
     if (adminToken) {
       navigate('/admin/dashboard', { replace: true });
       return;
     }
     adminApi
       .getAuthStatus(adminToken)
-      .then((res) => setStatus(res))
+      .then((res) => {
+        setStatus(res);
+        if (res.authenticated && res.user) {
+          setAdminSession(adminToken || COOKIE_SESSION_SENTINEL, res.user);
+          navigate('/admin/dashboard', { replace: true });
+        }
+      })
       .catch(() =>
         setStatus({
           adminConfigured: true,

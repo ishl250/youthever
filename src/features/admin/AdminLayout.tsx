@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   BriefcaseBusiness,
+  CalendarCheck,
   FileText,
   FolderKanban,
   GraduationCap,
@@ -18,15 +19,34 @@ import {
 import { Button } from '@/src/components/ui/button';
 import { LanguageSwitcher } from '@/src/components/navigation/LanguageSwitcher';
 import { useAuth } from '@/src/app/authContext';
+import { adminApi } from '@/src/services/api';
 import { cn } from '@/src/lib/utils';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation(['dashboard', 'navigation']);
-  const { adminToken, adminUser, setAdminSession } = useAuth();
+  const { adminToken, adminUser, adminRestoring, setAdminSession } = useAuth();
+
+  if (adminRestoring) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#F7F8F4]">
+        <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+      </div>
+    );
+  }
 
   if (!adminToken) {
     return <Navigate to="/admin/login" replace />;
   }
+
+  const handleSignOut = async () => {
+    try {
+      await adminApi.logout();
+    } catch {
+      // Local session is cleared even if the server session already expired.
+    } finally {
+      setAdminSession(null, null);
+    }
+  };
 
   const navItems = [
     { to: '/admin/dashboard', label: t('dashboard:admin.nav.dashboard'), icon: LayoutDashboard },
@@ -37,6 +57,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { to: '/admin/opportunities', label: t('dashboard:admin.nav.opportunities'), icon: BriefcaseBusiness },
     { to: '/admin/members', label: t('dashboard:admin.nav.members'), icon: Users },
     { to: '/admin/mentorship', label: t('dashboard:admin.nav.mentorship'), icon: MessageSquare },
+    { to: '/admin/meetings', label: t('dashboard:admin.nav.meetings'), icon: CalendarCheck },
     { to: '/admin/media', label: t('dashboard:admin.nav.media'), icon: ImageIcon },
     { to: '/admin/partners', label: t('dashboard:admin.nav.partners'), icon: Handshake },
     { to: '/admin/settings', label: t('dashboard:admin.nav.settings'), icon: Settings },
@@ -85,7 +106,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setAdminSession(null, null)}
+            onClick={() => void handleSignOut()}
             className="justify-start"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +126,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
               variant="outline"
               size="sm"
               className="lg:hidden"
-              onClick={() => setAdminSession(null, null)}
+              onClick={() => void handleSignOut()}
             >
               {t('dashboard:admin.signOut')}
             </Button>

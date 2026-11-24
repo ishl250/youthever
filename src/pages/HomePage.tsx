@@ -123,6 +123,14 @@ export function HomePage() {
     <div>
       {/* 1. Full-Bleed Animated 4-Scene Documentary Hero */}
       <HeroShowcase />
+      <section className="bg-[#174B3A] py-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-white">Attending a YETF meeting or event?</p>
+          <Button asChild variant="accent" size="lg" className="rounded-xl">
+            <Link to="/attendance">Register attendance <ArrowRight className="h-4 w-4" /></Link>
+          </Button>
+        </div>
+      </section>
 
       {/* 2. About Editorial Mosaic + Vision & Mission */}
       <section className="relative overflow-hidden bg-white py-20 lg:py-24">

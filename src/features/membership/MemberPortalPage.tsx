@@ -71,13 +71,32 @@ interface MemberRegisterValues {
 export function MemberPortalPage() {
   const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
   const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
-  const { memberToken, memberProfile, setMemberSession } = useAuth();
+  const { memberToken, memberProfile, memberRestoring, setMemberSession } = useAuth();
   const { data: bootstrapData, refetch: refetchBootstrap } = usePublicBootstrap();
+  const restoringSession = memberRestoring;
 
   useDocumentMeta({
     title: t('dashboard:member.title'),
     description: t('dashboard:member.subtitle'),
   });
+
+  const handleMemberSignOut = async () => {
+    try {
+      await memberApi.logout();
+    } catch {
+      // Clear the local session even if the server session already expired.
+    } finally {
+      setMemberSession(null, null);
+    }
+  };
+
+  if (restoringSession && !memberToken) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#F7F8F4]">
+        <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+      </div>
+    );
+  }
 
   if (!memberToken || !memberProfile) {
     return (
@@ -123,7 +142,7 @@ export function MemberPortalPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setMemberSession(null, null)}
+                onClick={() => void handleMemberSignOut()}
               >
                 {t('dashboard:member.signOut')}
               </Button>
