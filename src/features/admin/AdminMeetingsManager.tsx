@@ -81,6 +81,7 @@ export function AdminMeetingsManager() {
 
   const exportRows = () => filteredAttendance.map((record) => ({
     [t('dashboard:admin.attendanceReport.id')]: record.id,
+    [t('dashboard:admin.attendanceReport.meetingId')]: record.meetingId,
     [t('forms:attendance.meeting')]: record.meetingTitle,
     [t('dashboard:admin.attendanceReport.date')]: record.meetingDate,
     [t('forms:attendance.fullName')]: record.fullName,
@@ -88,6 +89,9 @@ export function AdminMeetingsManager() {
     [t('forms:attendance.village')]: record.village,
     [t('forms:attendance.phone')]: record.phone,
     [t('forms:attendance.education')]: record.education,
+    EC: record.ec || '',
+    HEG: record.heg || '',
+    ACC: record.acc || '',
     [t('forms:attendance.employmentStatus')]: employmentLabel(record.employmentStatus),
     [t('dashboard:admin.attendanceReport.submitted')]: record.submittedAt,
   }));
@@ -162,6 +166,7 @@ export function AdminMeetingsManager() {
     const sheet = XLSX.utils.json_to_sheet(exportRows());
     sheet['!cols'] = [
       { wch: 20 },
+      { wch: 24 },
       { wch: 32 },
       { wch: 14 },
       { wch: 28 },
@@ -169,6 +174,9 @@ export function AdminMeetingsManager() {
       { wch: 22 },
       { wch: 18 },
       { wch: 24 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 10 },
       { wch: 20 },
       { wch: 24 },
     ];
@@ -218,6 +226,7 @@ export function AdminMeetingsManager() {
       startY: 42,
       head: [[
         t('dashboard:admin.attendanceReport.id'),
+        t('dashboard:admin.attendanceReport.meetingId'),
         t('forms:attendance.meeting'),
         t('dashboard:admin.attendanceReport.date'),
         t('forms:attendance.fullName'),
@@ -225,11 +234,15 @@ export function AdminMeetingsManager() {
         t('forms:attendance.village'),
         t('forms:attendance.phone'),
         t('forms:attendance.education'),
+        'EC',
+        'HEG',
+        'ACC',
         t('forms:attendance.employmentStatus'),
         t('dashboard:admin.attendanceReport.submitted'),
       ]],
       body: filteredAttendance.map((record) => [
         record.id,
+        record.meetingId,
         record.meetingTitle,
         record.meetingDate,
         record.fullName,
@@ -237,6 +250,9 @@ export function AdminMeetingsManager() {
         record.village,
         record.phone,
         record.education,
+        record.ec || '-',
+        record.heg || '-',
+        record.acc || '-',
         employmentLabel(record.employmentStatus),
         record.submittedAt,
       ]),
@@ -244,16 +260,20 @@ export function AdminMeetingsManager() {
       headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 11 },
       alternateRowStyles: { fillColor: [236, 243, 238] },
       columnStyles: {
-        0: { cellWidth: 34 },
-        1: { cellWidth: 55 },
-        2: { cellWidth: 25 },
-        3: { cellWidth: 42 },
-        4: { cellWidth: 14 },
-        5: { cellWidth: 40 },
-        6: { cellWidth: 35 },
-        7: { cellWidth: 40 },
-        8: { cellWidth: 35 },
-        9: { cellWidth: 50 },
+        0: { cellWidth: 25 },
+        1: { cellWidth: 28 },
+        2: { cellWidth: 42 },
+        3: { cellWidth: 22 },
+        4: { cellWidth: 38 },
+        5: { cellWidth: 12 },
+        6: { cellWidth: 30 },
+        7: { cellWidth: 28 },
+        8: { cellWidth: 28 },
+        9: { cellWidth: 10 },
+        10: { cellWidth: 10 },
+        11: { cellWidth: 10 },
+        12: { cellWidth: 28 },
+        13: { cellWidth: 45 },
       },
       margin: { left: 12, right: 12 },
       didDrawPage: (data) => {
@@ -425,6 +445,14 @@ export function AdminMeetingsManager() {
                   </div>
                   <div>
                     <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('dashboard:admin.attendanceReport.meetingId')}
+                    </dt>
+                    <dd className="mt-1 break-words font-mono text-base leading-relaxed text-[#222C29]">
+                      {record.meetingId}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
                       {t('dashboard:admin.attendanceReport.date')}
                     </dt>
                     <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
@@ -478,6 +506,24 @@ export function AdminMeetingsManager() {
                     </dd>
                   </div>
                   <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">EC</dt>
+                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
+                      {record.ec || '-'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">HEG</dt>
+                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
+                      {record.heg || '-'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">ACC</dt>
+                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
+                      {record.acc || '-'}
+                    </dd>
+                  </div>
+                  <div>
                     <dt className="text-sm font-semibold text-[#4D5B56]">
                       {t('dashboard:admin.attendanceReport.submitted')}
                     </dt>
@@ -495,11 +541,12 @@ export function AdminMeetingsManager() {
             )}
           </div>
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[1400px] text-left text-base">
+            <table className="w-full min-w-[1800px] text-left text-base">
               <thead>
                 <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
                   {[
                     t('dashboard:admin.attendanceReport.id'),
+                    t('dashboard:admin.attendanceReport.meetingId'),
                     t('forms:attendance.meeting'),
                     t('dashboard:admin.attendanceReport.date'),
                     t('forms:attendance.fullName'),
@@ -507,6 +554,9 @@ export function AdminMeetingsManager() {
                     t('forms:attendance.village'),
                     t('forms:attendance.phone'),
                     t('forms:attendance.education'),
+                    'EC',
+                    'HEG',
+                    'ACC',
                     t('forms:attendance.employmentStatus'),
                     t('dashboard:admin.attendanceReport.submitted'),
                     t('dashboard:admin.attendanceReport.actions'),
@@ -519,6 +569,7 @@ export function AdminMeetingsManager() {
                 {filteredAttendance.map((record) => (
                   <tr key={record.id} className="border-b border-[#EEF2EE] align-top">
                     <td className="break-all px-3 py-4 font-mono font-bold text-[#174B3A]">{record.id}</td>
+                    <td className="break-all px-3 py-4 font-mono">{record.meetingId}</td>
                     <td className="px-3 py-4">{record.meetingTitle}</td>
                     <td className="px-3 py-4">{record.meetingDate}</td>
                     <td className="px-3 py-4 font-semibold">{record.fullName}</td>
@@ -526,6 +577,9 @@ export function AdminMeetingsManager() {
                     <td className="px-3 py-4">{record.village}</td>
                     <td className="px-3 py-4">{record.phone}</td>
                     <td className="px-3 py-4">{record.education}</td>
+                    <td className="px-3 py-4">{record.ec || '-'}</td>
+                    <td className="px-3 py-4">{record.heg || '-'}</td>
+                    <td className="px-3 py-4">{record.acc || '-'}</td>
                     <td className="px-3 py-4">{employmentLabel(record.employmentStatus)}</td>
                     <td className="px-3 py-4">{record.submittedAt}</td>
                     <td className="px-3 py-4">
@@ -542,7 +596,7 @@ export function AdminMeetingsManager() {
                 ))}
                 {!filteredAttendance.length && (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-base text-[#4D5B56]">
+                    <td colSpan={15} className="py-8 text-center text-base text-[#4D5B56]">
                       No attendance records match the selected filters.
                     </td>
                   </tr>

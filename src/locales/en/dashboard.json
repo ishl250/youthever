@@ -107,6 +107,7 @@
       "title": "Meeting Attendance Report",
       "attendanceCount": "Attendance ({{count}})",
       "id": "YETF ID",
+      "meetingId": "Meeting ID",
       "date": "Date",
       "submitted": "Submitted",
       "actions": "Actions",
