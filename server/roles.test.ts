@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getMaxUploadBytes } from './http';
+import { isAdminRegistrationOpen } from './registration';
 import { adminPermissionForRoute } from './roles';
-import { memberMediaUploadSchema, memberUpdateSchema } from './validation';
+import { memberMediaUploadSchema, memberUpdateSchema, settingsUpdateSchema } from './validation';
 
 test('maps full administrator URLs to their required permission', () => {
   assert.equal(adminPermissionForRoute('POST', '/api/admin/pages'), 'content.pages');
@@ -40,4 +41,14 @@ test('rejects invalid upload-size configuration rather than disabling the limit'
     if (previous === undefined) delete process.env.MAX_UPLOAD_MB;
     else process.env.MAX_UPLOAD_MB = previous;
   }
+});
+
+test('admin registration respects the stored setting and environment kill switch', () => {
+  assert.equal(isAdminRegistrationOpen(true, 'true'), true);
+  assert.equal(isAdminRegistrationOpen(undefined, ''), true);
+  assert.equal(isAdminRegistrationOpen(false, 'true'), false);
+  assert.equal(isAdminRegistrationOpen(true, 'false'), false);
+  assert.equal(isAdminRegistrationOpen(undefined, 'false'), false);
+  assert.equal(settingsUpdateSchema.safeParse({ adminRegistrationOpen: false }).success, true);
+  assert.equal(settingsUpdateSchema.safeParse({ adminRegistrationOpen: 'false' }).success, false);
 });

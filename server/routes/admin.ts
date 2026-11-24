@@ -37,6 +37,7 @@ import {
   type AuthedRequest,
 } from '../auth';
 import { appendAuditLog, assertUniqueTitle, getSettings, uniqueSlug } from '../store';
+import { isAdminRegistrationOpen } from '../registration';
 import {
   adminRoleExists,
   ensureDefaultAdminRoles,
@@ -132,6 +133,13 @@ router.get(
         AdminModel.find().sort({ createdAt: 1 }),
         listAdminRoles(),
       ]);
+    const adminSettings = settings
+      ? {
+          ...settings.toObject(),
+          adminRegistrationOpen: isAdminRegistrationOpen(settings.adminRegistrationOpen),
+          adminRegistrationLockedByEnv: process.env.ADMIN_REGISTRATION_OPEN === 'false',
+        }
+      : null;
 
     res.json({
       pages: can('content.pages') ? pages : [],
@@ -147,7 +155,7 @@ router.get(
       meetings: can('meetings.manage') ? meetings : [],
       attendance: can('meetings.manage') ? attendance : [],
       auditLogs: can('audit.view') || can('admins.manage') ? auditLogs : [],
-      settings: can('settings.manage') ? settings : null,
+      settings: can('settings.manage') ? adminSettings : null,
       admins: can('admins.manage') ? admins : [],
       roles: can('admins.manage') ? roles : [],
       permissions,
@@ -912,6 +920,16 @@ router.put(
     const payload = parseOrThrow(settingsUpdateSchema, req.body);
     const settings = await getSettings();
     if (!settings) throw new HttpError(500, 'Settings could not be loaded');
+    if (
+      payload.adminRegistrationOpen === true &&
+      process.env.ADMIN_REGISTRATION_OPEN === 'false'
+    ) {
+      throw new HttpError(409, 'Administrator registration is disabled by environment configuration');
+    }
+
+    const registrationStateChanged =
+      payload.adminRegistrationOpen !== undefined &&
+      payload.adminRegistrationOpen !== settings.adminRegistrationOpen;
 
     if (payload.announcement) {
       settings.announcement = {
@@ -929,6 +947,9 @@ router.put(
     if (payload.membershipRegistrationOpen !== undefined) {
       settings.membershipRegistrationOpen = payload.membershipRegistrationOpen;
     }
+    if (payload.adminRegistrationOpen !== undefined) {
+      settings.adminRegistrationOpen = payload.adminRegistrationOpen;
+    }
     if (payload.contactEmail !== undefined) settings.contactEmail = payload.contactEmail;
     if (payload.contactPhone !== undefined) settings.contactPhone = payload.contactPhone;
     if (payload.address !== undefined) settings.address = payload.address;
@@ -936,7 +957,16 @@ router.put(
     settings.updatedAt = todayIso();
     await settings.save();
 
-    await appendAuditLog(auth.email, 'admin', 'SETTINGS_UPDATED', 'settings', 'global', 'Updated site settings');
+    await appendAuditLog(
+      auth.email,
+      'admin',
+      'SETTINGS_UPDATED',
+      'settings',
+      'global',
+      registrationStateChanged
+        ? `Public administrator registration ${payload.adminRegistrationOpen ? 'enabled' : 'disabled'}`
+        : 'Updated site settings'
+    );
     res.json(settings);
   })
 );

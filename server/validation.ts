@@ -304,6 +304,7 @@ export const settingsUpdateSchema = z.object({
     })
     .partial()
     .optional(),
+  adminRegistrationOpen: z.boolean().optional(),
   membershipRegistrationOpen: z.boolean().optional(),
   contactEmail: z.string().trim().email().optional(),
   contactPhone: z.string().trim().optional(),

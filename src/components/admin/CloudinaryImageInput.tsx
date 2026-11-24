@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { UploadCloud, X } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
@@ -14,15 +15,20 @@ export function CloudinaryImageInput({
   value,
   onChange,
   onUploaded,
+  onUploadingChange,
   token,
   label = 'Image',
+  fit = 'cover',
 }: {
   value: string;
   onChange: (url: string) => void;
   onUploaded?: (result: CloudinaryUploadResult) => void;
+  onUploadingChange?: (uploading: boolean) => void;
   token: string | null;
   label?: string;
+  fit?: 'cover' | 'contain';
 }) {
+  const { t } = useTranslation(['dashboard', 'common']);
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
 
@@ -32,24 +38,26 @@ export function CloudinaryImageInput({
     if (!file) return;
 
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      toast.error('Only JPEG, PNG and WebP images are supported');
+      toast.error(t('dashboard:admin.imageUpload.unsupportedType'));
       return;
     }
     if (file.size > MAX_BYTES) {
-      toast.error('Image must be 5 MB or smaller');
+      toast.error(t('dashboard:admin.imageUpload.tooLarge'));
       return;
     }
 
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const result = await adminApi.uploadImage(token, file);
       onChange(result.url);
       onUploaded?.(result);
-      toast.success('Image uploaded to Cloudinary');
+      toast.success(t('dashboard:admin.imageUpload.success'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Image upload failed');
+      toast.error(error instanceof Error ? error.message : t('dashboard:admin.imageUpload.failure'));
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 
@@ -62,7 +70,11 @@ export function CloudinaryImageInput({
           className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#D8E2DC] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:bg-[#ECF3EE]"
         >
           <UploadCloud className="h-4 w-4" aria-hidden="true" />
-          <span>{uploading ? 'Uploading...' : 'Upload to Cloudinary'}</span>
+          <span>
+            {uploading
+              ? t('dashboard:admin.imageUpload.uploading')
+              : t('dashboard:admin.imageUpload.upload')}
+          </span>
         </label>
         <Input
           id={inputId}
@@ -81,7 +93,7 @@ export function CloudinaryImageInput({
             disabled={uploading}
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Remove</span>
+            <span>{t('dashboard:admin.imageUpload.remove')}</span>
           </Button>
         )}
       </div>
@@ -91,13 +103,15 @@ export function CloudinaryImageInput({
             src={value}
             alt={label}
             fallbackTitle={label}
-            className="h-full w-full object-cover"
+            className={
+              fit === 'contain'
+                ? 'h-full w-full object-contain'
+                : 'h-full w-full object-cover'
+            }
           />
         </div>
       ) : (
-        <p className="text-xs text-[#4D5B56]">
-          JPEG, PNG or WebP up to 5 MB. Images are stored on Cloudinary.
-        </p>
+        <p className="text-xs text-[#4D5B56]">{t('dashboard:admin.imageUpload.instructions')}</p>
       )}
     </div>
   );

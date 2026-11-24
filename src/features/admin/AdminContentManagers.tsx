@@ -222,6 +222,7 @@ export function AdminProgramsManager() {
   const [approvedByBoard, setApprovedByBoard] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
 
   const openEditor = (p?: Program) => {
     setEditing(p || null);
@@ -355,7 +356,8 @@ export function AdminProgramsManager() {
             token={adminToken}
             value={imageUrl}
             onChange={setImageUrl}
-            label="Program Image"
+            onUploadingChange={setImageUploading}
+            label={t('dashboard:admin.imageUpload.program')}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -410,7 +412,7 @@ export function AdminProgramsManager() {
               <Switch checked={registrationOpen} onCheckedChange={setRegistrationOpen} id="reg-open" />
               <Label htmlFor="reg-open">Registration Open</Label>
             </div>
-            <Button onClick={handleSave}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={imageUploading}>{t('common:save')}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -431,6 +433,7 @@ export function AdminProjectsManager() {
   const [status, setStatus] = useState<ProjectStatus>('in_progress');
   const [verified, setVerified] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
 
   const openEditor = (proj?: Project) => {
     setEditing(proj || null);
@@ -533,7 +536,8 @@ export function AdminProjectsManager() {
             token={adminToken}
             value={imageUrl}
             onChange={setImageUrl}
-            label="Project Image"
+            onUploadingChange={setImageUploading}
+            label={t('dashboard:admin.imageUpload.project')}
           />
           <div className="flex items-center justify-between pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as ProjectStatus)}>
@@ -548,7 +552,7 @@ export function AdminProjectsManager() {
               <Switch checked={verified} onCheckedChange={setVerified} id="proj-ver" />
               <Label htmlFor="proj-ver">Verified</Label>
             </div>
-            <Button onClick={handleSave}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={imageUploading}>{t('common:save')}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -571,6 +575,7 @@ export function AdminNewsManager() {
   const [category, setCategory] = useState<NewsCategory>('announcement');
   const [status, setStatus] = useState<ArticleStatus>('published');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
 
   const openEditor = (item?: NewsArticle) => {
     setEditing(item || null);
@@ -692,7 +697,8 @@ export function AdminNewsManager() {
             token={adminToken}
             value={imageUrl}
             onChange={setImageUrl}
-            label="Article Image"
+            onUploadingChange={setImageUploading}
+            label={t('dashboard:admin.imageUpload.article')}
           />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
             <Select value={category} onValueChange={(v) => setCategory(v as NewsCategory)}>
@@ -713,7 +719,7 @@ export function AdminNewsManager() {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSave}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={imageUploading}>{t('common:save')}</Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -36,7 +36,8 @@ import {
   adminLoginSchema,
   adminRegisterSchema,
 } from '../validation';
-import { appendAuditLog } from '../store';
+import { appendAuditLog, getSettings } from '../store';
+import { isAdminRegistrationOpen } from '../registration';
 import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
 import type { MemberProfile } from '../../src/types/foundation';
@@ -349,13 +350,14 @@ router.get(
   asyncHandler(async (req, res) => {
     const envPasscode = process.env.ADMIN_PASSCODE?.trim();
     const adminCount = await AdminModel.estimatedDocumentCount();
+    const settings = await getSettings();
     const resolved = await resolveSession(req, 'admin').catch(() => null);
     const permissions = resolved ? await getAdminPermissions(resolved.payload.role) : [];
 
     res.json({
       adminConfigured: Boolean(envPasscode) || adminCount > 0,
       hasEnvPasscode: Boolean(envPasscode),
-      registrationOpen: process.env.ADMIN_REGISTRATION_OPEN !== 'false',
+      registrationOpen: isAdminRegistrationOpen(settings?.adminRegistrationOpen),
       authenticated: Boolean(resolved),
       permissions,
       user: resolved
@@ -426,7 +428,8 @@ router.post(
 router.post(
   '/api/auth/register-admin',
   asyncHandler(async (req, res) => {
-    if (process.env.ADMIN_REGISTRATION_OPEN === 'false') {
+    const settings = await getSettings();
+    if (!isAdminRegistrationOpen(settings?.adminRegistrationOpen)) {
       throw new HttpError(403, 'Administrator registration is currently closed');
     }
 

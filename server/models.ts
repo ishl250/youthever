@@ -459,6 +459,7 @@ const settingSchema = new Schema(
       ctaLabel: { type: localizedSchema, default: () => ({}) },
       ctaLink: { type: String, default: '/get-involved' },
     },
+    adminRegistrationOpen: { type: Boolean, default: true },
     membershipRegistrationOpen: { type: Boolean, default: true },
     contactEmail: { type: String, default: 'contact@youthevertaskforce.org' },
     contactPhone: { type: String, default: '0787377750' },

@@ -717,6 +717,7 @@ export function createInitialStore(): FoundationStore {
         },
         ctaLink: '/get-involved',
       },
+      adminRegistrationOpen: true,
       membershipRegistrationOpen: true,
       contactEmail: 'contact@youthevertaskforce.org',
       contactPhone: '0787377750',

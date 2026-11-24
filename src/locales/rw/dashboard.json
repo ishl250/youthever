@@ -92,6 +92,45 @@
       "action": "Igikorwa",
       "summary": "Incamake"
     },
+    "registration": {
+      "title": "Kwiyandikisha kw'abayobozi ku mugaragaro",
+      "enabled": "Birafunguye",
+      "disabled": "Byafunzwe",
+      "openHelp": "Iyo bifunguye, abantu bashobora kwiyandikisha kuri /admin/register. Gufunga ntibihindura konti z'abayobozi zisanzweho.",
+      "closedHelp": "Kwiyandikisha kw'abayobozi ku mugaragaro byafunzwe. Abayobozi basanzwe bafite uburenganzira bashobora kongeramo izindi konti hano.",
+      "environmentLocked": "Seriveri yashyizweho ku buryo kwiyandikisha bifunze; ntibishobora kongera gufungurwa hano.",
+      "save": "Bika igenamiterere ryo kwiyandikisha",
+      "saving": "Birimo kubikwa...",
+      "saved": "Igenamiterere ryo kwiyandikisha kw'abayobozi ryabitswe"
+    },
+    "attendanceReport": {
+      "title": "Raporo y'Abitabiriye Inama",
+      "attendanceCount": "Abitabiriye inama ({{count}})",
+      "id": "Nimero ya YETF",
+      "date": "Itariki",
+      "submitted": "Igihe byoherejwe",
+      "actions": "Ibikorwa",
+      "any": "Igihe icyo ari cyo cyose",
+      "dateFilter": "Akayunguruzo k'itariki: {{from}} kugeza {{to}}",
+      "totalAttendees": "Abitabiriye bose: {{count}}",
+      "pageFooter": "Youth Ever Taskforce Foundation - Urupapuro {{page}}"
+    },
+    "imageUpload": {
+      "program": "Ifoto ya gahunda",
+      "project": "Ifoto y'umushinga",
+      "article": "Ifoto y'inkuru",
+      "partnerLogo": "Ikirangantego cy'umufatanyabikorwa",
+      "media": "Ifoto y'ububiko",
+      "upload": "Shyiraho ifoto uhereye muri mudasobwa",
+      "uploading": "Birimo koherezwa...",
+      "remove": "Kuraho ifoto",
+      "instructions": "Hitamo ifoto ya JPEG, PNG cyangwa WebP itarengeje 5 MB. Amadosiye abikwa kuri Cloudinary.",
+      "required": "Banza wohereze ifoto mbere yo kubika iyi dosiye",
+      "unsupportedType": "Byemewe gusa amafoto ya JPEG, PNG na WebP",
+      "tooLarge": "Ifoto ntigomba kurenza 5 MB",
+      "success": "Ifoto yoherejwe neza",
+      "failure": "Ntibyashobotse kohereza ifoto"
+    },
     "metrics": {
       "pendingApplications": "Ubusabe Bwategereje Isuzuma",
       "approvedPrograms": "Gahunda Zemejwe n'Inama",

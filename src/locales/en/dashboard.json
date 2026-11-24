@@ -92,6 +92,45 @@
       "action": "Action",
       "summary": "Summary"
     },
+    "registration": {
+      "title": "Public administrator registration",
+      "enabled": "Open",
+      "disabled": "Closed",
+      "openHelp": "When open, people can register at /admin/register. Existing administrator accounts are not affected when registration is closed.",
+      "closedHelp": "Public administrator sign-up is closed. Existing administrators can still add accounts from this settings page.",
+      "environmentLocked": "Registration is forced closed by the server environment and cannot be reopened here.",
+      "save": "Save registration setting",
+      "saving": "Saving...",
+      "saved": "Administrator registration setting saved"
+    },
+    "attendanceReport": {
+      "title": "Meeting Attendance Report",
+      "attendanceCount": "Attendance ({{count}})",
+      "id": "YETF ID",
+      "date": "Date",
+      "submitted": "Submitted",
+      "actions": "Actions",
+      "any": "Any",
+      "dateFilter": "Date filter: {{from}} to {{to}}",
+      "totalAttendees": "Total attendees: {{count}}",
+      "pageFooter": "Youth Ever Taskforce Foundation - Page {{page}}"
+    },
+    "imageUpload": {
+      "program": "Program image",
+      "project": "Project image",
+      "article": "Article image",
+      "partnerLogo": "Partner logo",
+      "media": "Media image",
+      "upload": "Upload from computer",
+      "uploading": "Uploading...",
+      "remove": "Remove image",
+      "instructions": "Choose a JPEG, PNG, or WebP image up to 5 MB. Files are stored on Cloudinary.",
+      "required": "Upload an image before saving this media asset",
+      "unsupportedType": "Only JPEG, PNG, and WebP images are supported",
+      "tooLarge": "Image must be 5 MB or smaller",
+      "success": "Image uploaded successfully",
+      "failure": "Image upload failed"
+    },
     "metrics": {
       "pendingApplications": "Pending Membership Reviews",
       "approvedPrograms": "Board-Approved Programs",

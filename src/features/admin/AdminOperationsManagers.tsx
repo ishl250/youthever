@@ -8,6 +8,7 @@ import { Label } from '@/src/components/ui/label';
 import { Switch } from '@/src/components/ui/switch';
 import { Checkbox } from '@/src/components/ui/checkbox';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
+import { CloudinaryImageInput } from '@/src/components/admin/CloudinaryImageInput';
 import {
   Select,
   SelectContent,
@@ -301,34 +302,12 @@ export function AdminMediaManager() {
     setIsRepresentative(asset.isRepresentative);
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Only JPEG, PNG and WebP images are supported');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be 5 MB or smaller');
-      return;
-    }
-
-    setUploading(true);
-    try {
-      const result = await adminApi.uploadImage(adminToken, file);
-      setUrl(result.url);
-      setPublicId(result.publicId);
-      toast.success('Image uploaded to Cloudinary');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const handleSave = async () => {
-    if (!adminToken || !title.trim() || !url.trim()) return;
+    if (!adminToken || !title.trim()) return;
+    if (!url.trim()) {
+      toast.error(t('dashboard:admin.imageUpload.required'));
+      return;
+    }
     const payload: Partial<MediaAsset> = {
       title,
       url,
@@ -361,7 +340,6 @@ export function AdminMediaManager() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input placeholder="Asset Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <Input placeholder="Image URL or upload file below" value={url} onChange={(e) => setUrl(e.target.value)} />
           <Input placeholder="Caption (EN)" value={captionEn} onChange={(e) => setCaptionEn(e.target.value)} />
           <Input placeholder="Caption (RW)" value={captionRw} onChange={(e) => setCaptionRw(e.target.value)} />
           <Select value={category} onValueChange={(v) => setCategory(v as MediaAsset['category'])}>
@@ -383,19 +361,18 @@ export function AdminMediaManager() {
             <Label htmlFor="media-representative">Representative Image</Label>
           </div>
         </div>
+        <CloudinaryImageInput
+          token={adminToken}
+          value={url}
+          onChange={(nextUrl) => {
+            setUrl(nextUrl);
+            if (!nextUrl) setPublicId('');
+          }}
+          onUploaded={(result) => setPublicId(result.publicId)}
+          onUploadingChange={setUploading}
+          label={t('dashboard:admin.imageUpload.media')}
+        />
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <Input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleUpload}
-              disabled={uploading}
-              className="max-w-xs"
-            />
-            <p className="text-xs text-[#4D5B56]">
-              {uploading ? 'Uploading to Cloudinary...' : 'Uploads are stored on Cloudinary (5 MB max).'}
-            </p>
-          </div>
           <div className="flex items-center gap-2">
             {editing && (
               <Button variant="outline" onClick={resetForm} disabled={uploading}>
@@ -465,6 +442,7 @@ export function AdminPartnersManager() {
   const [descRw, setDescRw] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [logoUploading, setLogoUploading] = useState(false);
   const [verifiedStatus, setVerifiedStatus] = useState<Partner['verifiedStatus']>('verified');
 
   const resetForm = () => {
@@ -547,7 +525,16 @@ export function AdminPartnersManager() {
           <Input placeholder="Description (EN)" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
           <Input placeholder="Description (RW)" value={descRw} onChange={(e) => setDescRw(e.target.value)} />
           <Input placeholder="Website URL" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} />
-          <Input placeholder="Logo URL" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
+          <div className="sm:col-span-3">
+            <CloudinaryImageInput
+              token={adminToken}
+              value={logoUrl}
+              onChange={setLogoUrl}
+              onUploadingChange={setLogoUploading}
+              label={t('dashboard:admin.imageUpload.partnerLogo')}
+              fit="contain"
+            />
+          </div>
           <Select
             value={verifiedStatus}
             onValueChange={(v) => setVerifiedStatus(v as Partner['verifiedStatus'])}
@@ -564,7 +551,7 @@ export function AdminPartnersManager() {
                 Cancel
               </Button>
             )}
-            <Button onClick={handleAdd}>{t('common:save')}</Button>
+            <Button onClick={handleAdd} disabled={logoUploading}>{t('common:save')}</Button>
           </div>
         </div>
       </div>
@@ -625,6 +612,10 @@ export function AdminSettingsManager() {
   const [phone, setPhone] = useState(settings?.contactPhone || '');
   const [address, setAddress] = useState(settings?.address || '');
   const [membershipOpen, setMembershipOpen] = useState(settings?.membershipRegistrationOpen ?? true);
+  const [adminRegistrationOpen, setAdminRegistrationOpen] = useState(
+    settings?.adminRegistrationOpen ?? true
+  );
+  const [savingAdminRegistration, setSavingAdminRegistration] = useState(false);
   const [linkedin, setLinkedin] = useState(settings?.socialLinks.linkedin || '');
   const [xLink, setXLink] = useState(settings?.socialLinks.x || '');
   const [instagram, setInstagram] = useState(settings?.socialLinks.instagram || '');
@@ -639,6 +630,7 @@ export function AdminSettingsManager() {
     setPhone(settings.contactPhone);
     setAddress(settings.address);
     setMembershipOpen(settings.membershipRegistrationOpen);
+    setAdminRegistrationOpen(settings.adminRegistrationOpen);
     setLinkedin(settings.socialLinks.linkedin || '');
     setXLink(settings.socialLinks.x || '');
     setInstagram(settings.socialLinks.instagram || '');
@@ -692,6 +684,20 @@ export function AdminSettingsManager() {
       await refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const saveAdminRegistration = async () => {
+    if (!adminToken || !settings) return;
+    setSavingAdminRegistration(true);
+    try {
+      await adminApi.updateSettings(adminToken, { adminRegistrationOpen });
+      toast.success(t('dashboard:admin.registration.saved'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSavingAdminRegistration(false);
     }
   };
 
@@ -820,6 +826,48 @@ export function AdminSettingsManager() {
           </div>
         </div>
         <Button onClick={saveSettings}>{t('common:save')}</Button>
+      </div>
+
+      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#174B3A]">
+              {t('dashboard:admin.registration.title')}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#4D5B56]">
+              {settings.adminRegistrationLockedByEnv
+                ? t('dashboard:admin.registration.environmentLocked')
+                : adminRegistrationOpen
+                  ? t('dashboard:admin.registration.openHelp')
+                  : t('dashboard:admin.registration.closedHelp')}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Switch
+              checked={adminRegistrationOpen}
+              onCheckedChange={setAdminRegistrationOpen}
+              disabled={settings.adminRegistrationLockedByEnv || savingAdminRegistration}
+              id="admin-registration-open"
+            />
+            <Label htmlFor="admin-registration-open">
+              {adminRegistrationOpen
+                ? t('dashboard:admin.registration.enabled')
+                : t('dashboard:admin.registration.disabled')}
+            </Label>
+          </div>
+        </div>
+        <Button
+          onClick={saveAdminRegistration}
+          disabled={
+            savingAdminRegistration ||
+            settings.adminRegistrationLockedByEnv ||
+            adminRegistrationOpen === settings.adminRegistrationOpen
+          }
+        >
+          {savingAdminRegistration
+            ? t('dashboard:admin.registration.saving')
+            : t('dashboard:admin.registration.save')}
+        </Button>
       </div>
 
       <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-5">

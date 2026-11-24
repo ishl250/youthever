@@ -365,6 +365,8 @@ export interface SiteSettings {
     ctaLabel: LocalizedText;
     ctaLink: string;
   };
+  adminRegistrationOpen: boolean;
+  adminRegistrationLockedByEnv?: boolean;
   membershipRegistrationOpen: boolean;
   contactEmail: string;
   contactPhone: string;

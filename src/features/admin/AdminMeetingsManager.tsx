@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Download, FileSpreadsheet, Trash2 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
@@ -15,12 +16,6 @@ import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import type { AttendanceRecord, Meeting } from '@/src/types/foundation';
-
-function employmentLabel(status: AttendanceRecord['employmentStatus']): string {
-  if (status === 'not-employed') return 'Not employed';
-  if (status === 'self-employed') return 'Self-employed';
-  return status.charAt(0).toUpperCase() + status.slice(1);
-}
 
 async function loadLogoDataUrl(): Promise<string | null> {
   try {
@@ -47,6 +42,7 @@ async function loadLogoDataUrl(): Promise<string | null> {
 }
 
 export function AdminMeetingsManager() {
+  const { t } = useTranslation(['dashboard', 'forms']);
   const { adminToken } = useAuth();
   const { data, refetch } = useAdminOverview();
   const [title, setTitle] = useState('');
@@ -73,17 +69,27 @@ export function AdminMeetingsManager() {
     });
   }, [data?.attendance, selectedMeeting, fromDate, toDate]);
 
+  const employmentLabel = (status: AttendanceRecord['employmentStatus']) => {
+    const key =
+      status === 'not-employed'
+        ? 'notEmployed'
+        : status === 'self-employed'
+          ? 'selfEmployed'
+          : status;
+    return t(`forms:attendance.employmentOptions.${key}`);
+  };
+
   const exportRows = () => filteredAttendance.map((record) => ({
-    'Attendance ID': record.id,
-    Meeting: record.meetingTitle,
-    Date: record.meetingDate,
-    Name: record.fullName,
-    Age: record.age,
-    Village: record.village,
-    Phone: record.phone,
-    Education: record.education,
-    Employment: employmentLabel(record.employmentStatus),
-    Submitted: record.submittedAt,
+    [t('dashboard:admin.attendanceReport.id')]: record.id,
+    [t('forms:attendance.meeting')]: record.meetingTitle,
+    [t('dashboard:admin.attendanceReport.date')]: record.meetingDate,
+    [t('forms:attendance.fullName')]: record.fullName,
+    [t('forms:attendance.age')]: record.age,
+    [t('forms:attendance.village')]: record.village,
+    [t('forms:attendance.phone')]: record.phone,
+    [t('forms:attendance.education')]: record.education,
+    [t('forms:attendance.employmentStatus')]: employmentLabel(record.employmentStatus),
+    [t('dashboard:admin.attendanceReport.submitted')]: record.submittedAt,
   }));
 
   const createMeeting = async (event: React.FormEvent) => {
@@ -154,6 +160,18 @@ export function AdminMeetingsManager() {
     }
     const XLSX = await import('xlsx');
     const sheet = XLSX.utils.json_to_sheet(exportRows());
+    sheet['!cols'] = [
+      { wch: 20 },
+      { wch: 32 },
+      { wch: 14 },
+      { wch: 28 },
+      { wch: 8 },
+      { wch: 22 },
+      { wch: 18 },
+      { wch: 24 },
+      { wch: 20 },
+      { wch: 24 },
+    ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, 'Attendance');
     const dateRange = `${fromDate || 'all'}-${toDate || 'all'}`;
@@ -170,24 +188,45 @@ export function AdminMeetingsManager() {
       import('jspdf'),
       import('jspdf-autotable'),
     ]);
-    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
     const logo = await loadLogoDataUrl();
     if (logo) pdf.addImage(logo, 'PNG', 14, 8, 16, 16);
     pdf.setFont('helvetica', 'bold');
     pdf.setTextColor('#174B3A');
-    pdf.setFontSize(16);
+    pdf.setFontSize(18);
     pdf.text('Youth Ever Taskforce Foundation', 34, 15);
-    pdf.setFontSize(10);
+    pdf.setFontSize(12);
     pdf.setFont('helvetica', 'normal');
-    pdf.text('Meeting Attendance Report', 34, 21);
-    pdf.text(`Date filter: ${fromDate || 'Any'} to ${toDate || 'Any'}`, 34, 26);
-    pdf.text(`Total attendees: ${filteredAttendance.length}`, 34, 31);
+    pdf.text(t('dashboard:admin.attendanceReport.title'), 34, 22);
+    pdf.text(
+      t('dashboard:admin.attendanceReport.dateFilter', {
+        from: fromDate || t('dashboard:admin.attendanceReport.any'),
+        to: toDate || t('dashboard:admin.attendanceReport.any'),
+      }),
+      34,
+      29
+    );
+    pdf.text(
+      t('dashboard:admin.attendanceReport.totalAttendees', {
+        count: filteredAttendance.length,
+      }),
+      34,
+      36
+    );
 
     autoTable(pdf, {
-      startY: 36,
+      startY: 42,
       head: [[
-        'YETF ID', 'Meeting', 'Date', 'Name', 'Age', 'Village', 'Phone',
-        'Education', 'Employment',
+        t('dashboard:admin.attendanceReport.id'),
+        t('forms:attendance.meeting'),
+        t('dashboard:admin.attendanceReport.date'),
+        t('forms:attendance.fullName'),
+        t('forms:attendance.age'),
+        t('forms:attendance.village'),
+        t('forms:attendance.phone'),
+        t('forms:attendance.education'),
+        t('forms:attendance.employmentStatus'),
+        t('dashboard:admin.attendanceReport.submitted'),
       ]],
       body: filteredAttendance.map((record) => [
         record.id,
@@ -199,17 +238,30 @@ export function AdminMeetingsManager() {
         record.phone,
         record.education,
         employmentLabel(record.employmentStatus),
+        record.submittedAt,
       ]),
-      styles: { fontSize: 7, cellPadding: 1.5 },
-      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255] },
+      styles: { fontSize: 11, cellPadding: 3, overflow: 'linebreak', minCellHeight: 11 },
+      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 11 },
       alternateRowStyles: { fillColor: [236, 243, 238] },
-      margin: { left: 10, right: 10 },
+      columnStyles: {
+        0: { cellWidth: 34 },
+        1: { cellWidth: 55 },
+        2: { cellWidth: 25 },
+        3: { cellWidth: 42 },
+        4: { cellWidth: 14 },
+        5: { cellWidth: 40 },
+        6: { cellWidth: 35 },
+        7: { cellWidth: 40 },
+        8: { cellWidth: 35 },
+        9: { cellWidth: 50 },
+      },
+      margin: { left: 12, right: 12 },
       didDrawPage: (data) => {
-        pdf.setFontSize(8);
+        pdf.setFontSize(10);
         pdf.setTextColor(77, 91, 86);
         pdf.text(
-          `Youth Ever Taskforce Foundation - Page ${data.pageNumber}`,
-          10,
+          t('dashboard:admin.attendanceReport.pageFooter', { page: data.pageNumber }),
+          12,
           pdf.internal.pageSize.getHeight() - 8
         );
       },
@@ -222,7 +274,9 @@ export function AdminMeetingsManager() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#222C29]">Meetings & Attendance</h1>
+          <h1 className="font-display text-2xl font-bold text-[#222C29]">
+            {t('dashboard:admin.nav.meetings')}
+          </h1>
           <p className="mt-1 text-sm text-[#4D5B56]">Create meetings, view attendance, filter by date, and export reports.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -301,7 +355,7 @@ export function AdminMeetingsManager() {
 
         <div className="flex flex-wrap gap-2">
           {(data?.meetings || []).map((meeting) => (
-            <div key={meeting.id} className="rounded-lg border border-[#D8E2DC] px-3 py-2 text-xs">
+            <div key={meeting.id} className="rounded-lg border border-[#D8E2DC] px-3 py-3 text-base">
               <div className="font-bold text-[#222C29]">{meeting.title}</div>
               <div className="mt-0.5 text-[#4D5B56]">{meeting.meetingDate} · {meeting.location}</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -332,29 +386,149 @@ export function AdminMeetingsManager() {
 
         <div>
           <h2 className="font-display text-lg font-bold text-[#222C29]">
-            Attendance ({filteredAttendance.length})
+            {t('dashboard:admin.attendanceReport.attendanceCount', {
+              count: filteredAttendance.length,
+            })}
           </h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-xs">
+          <div className="mt-3 grid gap-3 md:hidden">
+            {filteredAttendance.map((record) => (
+              <article
+                key={record.id}
+                className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#4D5B56]">
+                      {t('dashboard:admin.attendanceReport.id')}
+                    </p>
+                    <p className="mt-1 break-all font-mono text-base font-bold text-[#174B3A]">
+                      {record.id}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${record.fullName}`}
+                    className="shrink-0 rounded-md p-2 text-red-700 hover:bg-red-50 hover:text-red-900"
+                    onClick={() => void deleteAttendance(record.id)}
+                  >
+                    <Trash2 className="h-5 w-5" />
+                  </button>
+                </div>
+                <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.meeting')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.meetingTitle}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('dashboard:admin.attendanceReport.date')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.meetingDate}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.fullName')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.fullName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.age')}
+                    </dt>
+                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">{record.age}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.village')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.village}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.phone')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.phone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.education')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.education}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('forms:attendance.employmentStatus')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {employmentLabel(record.employmentStatus)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                      {t('dashboard:admin.attendanceReport.submitted')}
+                    </dt>
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                      {record.submittedAt}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+            {!filteredAttendance.length && (
+              <p className="py-8 text-center text-base text-[#4D5B56]">
+                No attendance records match the selected filters.
+              </p>
+            )}
+          </div>
+          <div className="mt-3 hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[1400px] text-left text-base">
               <thead>
                 <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
-                  {['YETF ID', 'Date', 'Name', 'Age', 'Village', 'Phone', 'Education', 'Employment', ''].map((header) => (
-                    <th key={header} className="py-2 pr-3 font-semibold">{header}</th>
+                  {[
+                    t('dashboard:admin.attendanceReport.id'),
+                    t('forms:attendance.meeting'),
+                    t('dashboard:admin.attendanceReport.date'),
+                    t('forms:attendance.fullName'),
+                    t('forms:attendance.age'),
+                    t('forms:attendance.village'),
+                    t('forms:attendance.phone'),
+                    t('forms:attendance.education'),
+                    t('forms:attendance.employmentStatus'),
+                    t('dashboard:admin.attendanceReport.submitted'),
+                    t('dashboard:admin.attendanceReport.actions'),
+                  ].map((header) => (
+                    <th key={header} className="px-3 py-3 font-semibold">{header}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredAttendance.map((record) => (
                   <tr key={record.id} className="border-b border-[#EEF2EE] align-top">
-                    <td className="py-3 pr-3 font-mono font-bold text-[#174B3A]">{record.id}</td>
-                    <td className="py-3 pr-3">{record.meetingDate}</td>
-                    <td className="py-3 pr-3 font-semibold">{record.fullName}</td>
-                    <td className="py-3 pr-3">{record.age}</td>
-                    <td className="py-3 pr-3">{record.village}</td>
-                    <td className="py-3 pr-3">{record.phone}</td>
-                    <td className="py-3 pr-3">{record.education}</td>
-                    <td className="py-3 pr-3">{employmentLabel(record.employmentStatus)}</td>
-                    <td className="py-3 pr-3">
+                    <td className="break-all px-3 py-4 font-mono font-bold text-[#174B3A]">{record.id}</td>
+                    <td className="px-3 py-4">{record.meetingTitle}</td>
+                    <td className="px-3 py-4">{record.meetingDate}</td>
+                    <td className="px-3 py-4 font-semibold">{record.fullName}</td>
+                    <td className="px-3 py-4">{record.age}</td>
+                    <td className="px-3 py-4">{record.village}</td>
+                    <td className="px-3 py-4">{record.phone}</td>
+                    <td className="px-3 py-4">{record.education}</td>
+                    <td className="px-3 py-4">{employmentLabel(record.employmentStatus)}</td>
+                    <td className="px-3 py-4">{record.submittedAt}</td>
+                    <td className="px-3 py-4">
                       <button
                         type="button"
                         aria-label={`Delete ${record.fullName}`}
@@ -368,7 +542,7 @@ export function AdminMeetingsManager() {
                 ))}
                 {!filteredAttendance.length && (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-[#4D5B56]">
+                    <td colSpan={11} className="py-8 text-center text-base text-[#4D5B56]">
                       No attendance records match the selected filters.
                     </td>
                   </tr>
