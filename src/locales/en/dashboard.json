@@ -51,6 +51,7 @@
     "loginSubtitle": "Sign in to manage bilingual pages, board-approved programs, news, opportunities, media, and membership reviews.",
     "setupTitle": "First-Run Administrator Setup",
     "setupSubtitle": "No administrator credential has been claimed yet. Configure the primary institutional administrator account below.",
+    "setupStatusError": "Could not verify administrator setup. You can try the one-time first-admin setup below; the server will reject it if an administrator is already configured.",
     "claimAdminBtn": "Create Primary Administrator",
     "signInBtn": "Sign In to CMS",
     "signOut": "Sign Out",

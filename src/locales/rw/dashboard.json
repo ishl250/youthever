@@ -51,6 +51,7 @@
     "loginSubtitle": "Injira kugira ngo ucunge impapuro mu ndimi zombi, gahunda zemejwe, amakuru, amahirwe, amafoto n'ubusabe bw'abanyamuryango.",
     "setupTitle": "Gutangiza Konti y'Umuyobozi wa Mbere",
     "setupSubtitle": "Nta konti y'umuyobozi irashyirwaho. Shyiraho umuyobozi mukuru w'ikigo hasi aha.",
+    "setupStatusError": "Ntibyashobotse kugenzura niba hari umuyobozi usanzwe. Gerageza gushyiraho umuyobozi wa mbere hano hasi; seriveri izabyanga niba hari konti y'umuyobozi isanzwe.",
     "claimAdminBtn": "Shyiraho Umuyobozi Mukuru",
     "signInBtn": "Injira muri CMS",
     "signOut": "Sohoka",

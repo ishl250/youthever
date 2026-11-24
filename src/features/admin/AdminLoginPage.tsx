@@ -21,6 +21,7 @@ export function AdminLoginPage() {
   const { adminToken, adminRestoring, setAdminSession } = useAuth();
   const [status, setStatus] = useState<AdminAuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusError, setStatusError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [name, setName] = useState('');
@@ -39,19 +40,22 @@ export function AdminLoginPage() {
       .getAuthStatus(adminToken)
       .then((res) => {
         setStatus(res);
+        setStatusError(false);
         if (res.authenticated && res.user) {
           setAdminSession(adminToken || COOKIE_SESSION_SENTINEL, res.user);
           navigate('/admin/dashboard', { replace: true });
         }
       })
-      .catch(() =>
+      .catch((error: unknown) => {
+        console.error('Unable to verify administrator setup.', error);
+        setStatusError(true);
         setStatus({
-          adminConfigured: true,
+          adminConfigured: false,
           hasEnvPasscode: false,
           authenticated: false,
           user: null,
-        })
-      )
+        });
+      })
       .finally(() => setLoading(false));
   }, [adminToken, navigate]);
 
@@ -153,6 +157,12 @@ export function AdminLoginPage() {
                   : t('dashboard:admin.loginSubtitle')}
               </p>
             </div>
+
+            {statusError && (
+              <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                {t('dashboard:admin.setupStatusError')}
+              </p>
+            )}
 
             {loading ? (
               <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
