@@ -20,12 +20,21 @@
     "motivation": "Motivation & Collective Impact Plan",
     "intellectualPropertyNote": "Innovation, Project or IP Protection Note (Optional)",
     "consent": "I consent to 'YOUTH EVER' TASKFORCE FOUNDATION recording my profile under its Data Privacy Policy (all database profiles stay private unless explicitly shared by you).",
-    "organization": "Organization / Institution (Optional)",
+    "organization": "Organization / Institution",
+    "representativeRole": "Your Role in the Organization",
+    "partnershipInterest": "How would you like to partner with us?",
+    "mentorExpertise": "Area of Expertise",
+    "mentorExperience": "Relevant Mentoring or Professional Experience",
+    "mentorAvailability": "Availability for Mentoring",
+    "volunteerInterest": "How would you like to contribute?",
+    "volunteerAvailability": "Availability for Volunteering",
+    "mentorOrganization": "Professional or Community Organization",
     "inquiryType": "Foundation Governance / Program Desk",
     "subject": "Subject",
     "message": "Message Details",
     "password": "Password",
-    "headline": "Short Profile Headline"
+    "headline": "Short Profile Headline",
+    "bio": "About You"
   },
   "placeholders": {
     "fullName": "e.g., Jean Paul Habimana",
@@ -41,6 +50,15 @@
     "motivation": "Share your background and how 'Impinduka itangirira kuri twe' guides the work you want to lead with the Taskforce...",
     "intellectualPropertyNote": "Describe any book, app, research, music, or business prototype you want documented or legally protected under Pillar 5...",
     "organization": "e.g., Inzozi Community Partner / Hospital / Cooperative",
+    "representativeRole": "e.g., Program Director, HR Lead, Community Coordinator",
+    "partnershipInterest": "Tell us about the shared goals, support, or opportunity you have in mind.",
+    "mentorExpertise": "e.g., Finance, public health, technology, leadership",
+    "mentorExperience": "Describe your experience supporting young people or working in your field.",
+    "mentorAvailability": "e.g., Two hours monthly, quarterly workshops, remote sessions",
+    "volunteerInterest": "e.g., Event support, youth outreach, communications, training",
+    "volunteerAvailability": "e.g., Weekends, monthly events, school holidays",
+    "bio": "A short introduction about your background and interests",
+    "mentorOrganization": "e.g., Employer, professional association, or community group",
     "subject": "Brief topic of your inquiry",
     "message": "Provide details for our Monday Founders Assembly or Secretariat coordinator...",
     "headline": "e.g., Final-Year Nursing Student & Youth Health Advocate"
@@ -114,6 +132,8 @@
     "messageMin": "Message must be at least 15 characters.",
     "passwordMin": "Password must be at least 8 characters.",
     "loginPasswordRequired": "Please enter your password.",
+    "trackDetailsRequired": "Please complete this field for your selected application.",
+    "bioMin": "Please provide at least 20 characters about yourself.",
     "headlineMin": "Please enter a short headline (at least 4 characters)."
   },
   "pagination": {
@@ -131,10 +151,15 @@
   },
   "steps": {
     "membership": [
-      { "code": "01", "title": "Identity & Category" },
+      { "code": "01", "title": "Identity & Location" },
       { "code": "02", "title": "School, Field & Skills" },
       { "code": "03", "title": "Achievements & Goals" },
       { "code": "04", "title": "Review & Data Privacy" }
+    ],
+    "directApplication": [
+      { "code": "01", "title": "Contact Details" },
+      { "code": "02", "title": "Role Details" },
+      { "code": "03", "title": "Motivation & Consent" }
     ],
     "contact": [
       { "code": "01", "title": "Governance Desk" },
@@ -143,17 +168,41 @@
     ],
     "memberRegister": [
       { "code": "01", "title": "Account & Contact" },
-      { "code": "02", "title": "Database & Privacy" }
+      { "code": "02", "title": "Privacy & Consent" }
     ]
   },
   "sections": {
-    "identity": "01 · Identity, Location & Category",
+    "identity": "01 · Identity & Location",
     "background": "02 · School, Field of Study & Specialized Skills",
     "motivation": "03 · Achievements, Career Goals & Foundation Pillars",
     "review": "04 · IP Note, Summary Review & Privacy Pledge",
     "contactDetails": "02 · Sender & Organization Identity",
     "inquiryTopic": "01 · Select Foundation Desk",
-    "yourMessage": "03 · Message Brief & Review"
+    "yourMessage": "03 · Message Brief & Review",
+    "applicationContact": "01 · Your Contact Details",
+    "applicationRoleDetails": "02 · Your {{role}} Application",
+    "applicationMotivation": "03 · Your Motivation & Consent",
+    "onboardingBackground": "01 · Education & Location",
+    "onboardingInterests": "02 · Skills, Goals & Support",
+    "onboardingMentor": "03 · Mentor Details",
+    "accountPrivacy": "02 · Privacy & Consent"
+  },
+  "directApplication": {
+    "description": "Complete this short {{role}} application. You do not need an account; our team will follow up using your contact details.",
+    "submit": "Send {{role}} Application",
+    "submitting": "Sending application...",
+    "successTitle": "Application received",
+    "successDescription": "Thank you for applying as a {{role}}. The foundation team will review your details and contact you by phone or email.",
+    "applicationId": "Application reference: {{id}}",
+    "nextSteps": "You can close this page. No registration or login is required."
+  },
+  "onboarding": {
+    "title": "Complete your profile",
+    "description": "Finish the required profile details before opening your member dashboard. Your profile remains private unless you choose to share it.",
+    "submit": "Save profile and continue",
+    "submitting": "Saving profile...",
+    "consent": "I confirm these details are accurate and agree to the foundation's data privacy policy.",
+    "mentorSection": "Mentor expertise and availability"
   },
   "reviewSummaryTitle": "Confirm Your Concept Note Youth Database Entry",
   "privacyPledge": "Protected under Pillar 1 & 5 Data Privacy Governance — zero unauthorized external disclosure.",
@@ -185,9 +234,17 @@
     "phone": "Phone number",
     "education": "Education",
     "educationPlaceholder": "Choose an education level",
-    "educationHint": "Choose EC, HEG, MEG, or ACC, or select Other to enter another level.",
+    "educationHint": "Choose the education level that best describes you, or select Other to enter it.",
     "otherEducation": "Other",
     "otherEducationPlaceholder": "Enter your education level",
+    "educationOptions": {
+      "primary": "Primary education",
+      "lower_secondary": "Lower secondary education",
+      "upper_secondary": "Upper secondary education",
+      "technical_vocational": "Technical and vocational education",
+      "university": "University / college",
+      "other": "Other"
+    },
     "employmentStatus": "Employment status",
     "employmentOptions": {
       "employed": "Employed",

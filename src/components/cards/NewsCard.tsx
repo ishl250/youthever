@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { getLocalizedText } from '@/src/utils/cmsHelpers';
 import { formatLocalizedDate } from '@/src/utils/format';
@@ -15,37 +15,37 @@ export function NewsCard({ article }: { article: NewsArticle }) {
   const categoryLabel = t(`news:categories.${article.category}`);
 
   return (
-    <article className="flex flex-col rounded-lg border border-[#D8E2DC] bg-white overflow-hidden transition-colors hover:border-[#174B3A]">
-      <div className="aspect-[4/3] w-full overflow-hidden bg-[#DCE9E1]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E6EDE8] bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+      <div className="aspect-[16/10] w-full overflow-hidden bg-[#E3EFE7]">
         <ResponsiveImage
           src={article.imageUrl}
           alt={getLocalizedText(article.imageCaption, lang) || title}
           fallbackTitle={title}
           loading="lazy"
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
-      <div className="flex-1 p-6 flex flex-col justify-between">
+      <div className="flex flex-1 flex-col justify-between p-6">
         <div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4D5B56] mb-2">
-            <span className="font-semibold text-[#174B3A]">{categoryLabel}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={article.publishedAt} className="tabular-nums">
+          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] uppercase tracking-[0.08em]">
+            <span className="font-semibold text-[#15803D]">{categoryLabel}</span>
+            <span aria-hidden="true" className="text-[#9AA8A0]">·</span>
+            <time dateTime={article.publishedAt} className="tabular-nums text-[#5C6B63]">
               {formatLocalizedDate(article.publishedAt, lang)}
             </time>
           </div>
-          <h3 className="font-display text-lg font-bold text-[#222C29] leading-snug mb-2">
+          <h3 className="mb-2 font-display text-lg font-semibold leading-snug text-[#0B100D] transition-colors group-hover:text-[#174B3A]">
             {title}
           </h3>
-          <p className="text-sm text-[#4D5B56] leading-relaxed mb-4">{excerpt}</p>
+          <p className="mb-4 text-sm leading-relaxed text-[#4B5A52]">{excerpt}</p>
         </div>
-        <div className="pt-4 border-t border-[#EEF2EE]">
+        <div className="border-t border-[#EFF4F0] pt-4">
           <Link
             to={`/news/${article.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174B3A] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174B3A] hover:text-[#15803D]"
           >
             <span>{t('common:readMore')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

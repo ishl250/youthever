@@ -32,7 +32,7 @@ export function ResponsiveImage({
         role="img"
         aria-label={alt}
         className={cn(
-          'flex flex-col items-center justify-center bg-[#DCE9E1] text-[#174B3A] p-6 text-center',
+          'flex flex-col items-center justify-center bg-[#E3EFE7] text-[#174B3A] p-6 text-center',
           aspectClassName,
           className
         )}

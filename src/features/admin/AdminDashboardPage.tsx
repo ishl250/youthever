@@ -25,7 +25,7 @@ export function AdminDashboardPage() {
   useDocumentMeta({ title: t('dashboard:admin.nav.dashboard') });
 
   if (isLoading || !data) {
-    return <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>;
+    return <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>;
   }
 
   const pendingApps = data.applications.filter((a) => a.status === 'pending').length;
@@ -92,10 +92,10 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.dashboard')}
         </h1>
-        <p className="text-xs text-[#4D5B56]">{t('dashboard:admin.humanReviewNote')}</p>
+        <p className="text-xs text-[#4B5A52]">{t('dashboard:admin.humanReviewNote')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
@@ -127,16 +127,16 @@ export function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <div className="xl:col-span-6 rounded-lg border border-[#D8E2DC] bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-[#222C29] mb-4">
+        <div className="xl:col-span-6 rounded-lg border border-[#DDE7E0] bg-white p-6">
+          <h2 className="font-display text-lg font-bold text-[#0B100D] mb-4">
             {t('dashboard:admin.contentInventory')}
           </h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE7" />
-                <XAxis dataKey="label" tick={{ fill: '#4D5B56', fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fill: '#4D5B56', fontSize: 11 }} />
+                <XAxis dataKey="label" tick={{ fill: '#4B5A52', fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fill: '#4B5A52', fontSize: 11 }} />
                 <Tooltip />
                 <Bar dataKey="count" fill="#174B3A" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -144,14 +144,14 @@ export function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="xl:col-span-6 rounded-lg border border-[#D8E2DC] bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-[#222C29] mb-4">
+        <div className="xl:col-span-6 rounded-lg border border-[#DDE7E0] bg-white p-6">
+          <h2 className="font-display text-lg font-bold text-[#0B100D] mb-4">
             {t('dashboard:admin.translationIndicator')}
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
+                <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
                   <th className="py-2 pr-3 font-semibold">{t('dashboard:admin.record')}</th>
                   <th className="py-2 px-3 font-semibold">{t('dashboard:admin.enRw')}</th>
                   <th className="py-2 pl-3 font-semibold text-right tabular-nums">
@@ -161,13 +161,13 @@ export function AdminDashboardPage() {
               </thead>
               <tbody>
                 {bilingualChecks.slice(0, 8).map((row, idx) => (
-                  <tr key={idx} className="border-b border-[#EEF2EE]">
+                  <tr key={idx} className="border-b border-[#EFF4F0]">
                     <td className="py-2.5 pr-3">
-                      <Link to={row.to} className="font-medium text-[#222C29] hover:text-[#174B3A]">
+                      <Link to={row.to} className="font-medium text-[#0B100D] hover:text-[#174B3A]">
                         {row.type}: {row.title}
                       </Link>
                     </td>
-                    <td className="py-2.5 px-3 text-xs text-[#4D5B56]">
+                    <td className="py-2.5 px-3 text-xs text-[#4B5A52]">
                       {row.status.enComplete
                         ? t('dashboard:admin.enReady')
                         : t('dashboard:admin.enMissing')}{' '}
@@ -185,14 +185,14 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#222C29] mb-4">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6">
+        <h2 className="font-display text-lg font-bold text-[#0B100D] mb-4">
           {t('dashboard:admin.auditLogTitle')}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
+              <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
                 <th className="py-2 pr-4 font-semibold">{t('dashboard:admin.auditColumns.time')}</th>
                 <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.actor')}</th>
                 <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.action')}</th>
@@ -201,13 +201,13 @@ export function AdminDashboardPage() {
             </thead>
             <tbody>
               {data.auditLogs.slice(0, 10).map((log) => (
-                <tr key={log.id} className="border-b border-[#EEF2EE]">
-                  <td className="py-2.5 pr-4 tabular-nums text-xs text-[#4D5B56]">
+                <tr key={log.id} className="border-b border-[#EFF4F0]">
+                  <td className="py-2.5 pr-4 tabular-nums text-xs text-[#4B5A52]">
                     {formatLocalizedDate(log.timestamp.slice(0, 10), lang)}
                   </td>
-                  <td className="py-2.5 px-4 text-xs text-[#222C29]">{log.actor}</td>
+                  <td className="py-2.5 px-4 text-xs text-[#0B100D]">{log.actor}</td>
                   <td className="py-2.5 px-4 text-xs font-semibold text-[#174B3A]">{log.action}</td>
-                  <td className="py-2.5 pl-4 text-xs text-[#4D5B56]">{log.summary}</td>
+                  <td className="py-2.5 pl-4 text-xs text-[#4B5A52]">{log.summary}</td>
                 </tr>
               ))}
             </tbody>

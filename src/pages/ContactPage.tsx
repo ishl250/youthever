@@ -42,11 +42,11 @@ export function ContactPage() {
         breadcrumbs={[{ label: t('navigation:contact') }]}
       />
 
-      <section className="py-14 lg:py-20 bg-[#F7F8F4]">
+      <section className="py-14 lg:py-20 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <aside className="lg:col-span-5 space-y-6">
             <div className="rounded-2xl bg-[#174B3A] text-white p-7 sm:p-8 space-y-6">
-              <div className="aspect-[16/9] rounded-xl overflow-hidden border border-white/15 bg-[#103529]">
+              <div className="aspect-[16/9] rounded-xl overflow-hidden border border-white/15 bg-[#0E3628]">
                 <ResponsiveImage
                   src={HERO_LIBRARY_IMG}
                   alt={t('contact:addressValue')}
@@ -57,7 +57,7 @@ export function ContactPage() {
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28] mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A] mb-1.5">
                   {t('contact:kicker')}
                 </p>
                 <h2 className="font-display text-2xl font-extrabold text-white">
@@ -67,44 +67,44 @@ export function ContactPage() {
 
               <div className="space-y-4 text-sm text-white/90">
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-[#F28C28] shrink-0 mt-0.5" aria-hidden="true" />
+                  <MapPin className="h-5 w-5 text-[#16A34A] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{settings?.address || t('contact:addressValue')}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-[#F28C28] shrink-0" aria-hidden="true" />
+                  <Mail className="h-5 w-5 text-[#16A34A] shrink-0" aria-hidden="true" />
                   <a
                     href={`mailto:${settings?.contactEmail || 'contact@youthevertaskforce.org'}`}
-                    className="font-semibold text-white hover:text-[#F28C28] transition-colors"
+                    className="font-semibold text-white hover:text-[#16A34A] transition-colors"
                   >
                     {settings?.contactEmail || 'contact@youthevertaskforce.org'}
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-[#F28C28] shrink-0" aria-hidden="true" />
+                  <Phone className="h-5 w-5 text-[#16A34A] shrink-0" aria-hidden="true" />
                   <span className="tabular-nums">
-                    <a href="tel:0787377750" className="hover:text-[#F28C28] transition-colors">
+                    <a href="tel:0787377750" className="hover:text-[#16A34A] transition-colors">
                       {settings?.contactPhone || '0787377750'}
                     </a>
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-[#F28C28] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Clock className="h-5 w-5 text-[#16A34A] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{t('contact:hoursValue')}</span>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-7 space-y-2">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-7 space-y-2">
               <h3 className="font-display text-base font-extrabold text-[#174B3A]">
                 {t('contact:mapTitle')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#4B5A52] leading-relaxed">
                 {t('contact:mapNote')}
               </p>
             </div>
           </aside>
 
-          <div className="lg:col-span-7 rounded-2xl border border-[#D8E2DC] bg-white p-7 sm:p-10">
+          <div className="lg:col-span-7 rounded-2xl border border-[#DDE7E0] bg-white p-7 sm:p-10">
             <SectionHeading
               kicker={t('contact:kicker')}
               title={t('contact:formTitle')}

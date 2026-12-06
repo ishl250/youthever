@@ -18,6 +18,14 @@
     "contactPrompt": "Ufite ikibazo ku musaruro wacu cyangwa ubufatanye?",
     "contactCta": "Twandikire Ubu"
   },
+  "roadmap": {
+    "kicker": "Uburyo duteganya kugera ku musaruro",
+    "title": "Inkingi eshanu. Inzira imwe ihuza iterambere.",
+    "description": "Reba uko inkingi zacu zihuza ubushobozi bw'urubyiruko n'amahirwe nyayo. Imibare igaragaza imishinga yagenzuwe na gahunda zemejwe biri ku rutonde rw'ikigo.",
+    "phaseLabel": "Inkingi ya {{number}}",
+    "recordCount": "inyandiko zemejwe",
+    "scrollHint": "Reba inkingi zose uko ari eshanu"
+  },
   "sections": {
     "completedProjects": "Imishinga Yanditswe kandi Yarangiye",
     "achievements": "Intambwe Z'Ikigo Zemejwe",

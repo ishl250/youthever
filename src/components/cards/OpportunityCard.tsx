@@ -16,38 +16,39 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
   return (
     <Link
       to={`/opportunities/${opportunity.slug}`}
-      className="group flex flex-col justify-between rounded-2xl border border-[#D8E2DC] bg-white p-6 transition-colors duration-200 hover:border-[#174B3A]"
+      className="group flex flex-col justify-between rounded-2xl border border-[#E6EDE8] bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#174B3A] hover:shadow-lg sm:p-7"
     >
       <div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4D5B56] mb-2.5">
-          <span className="font-bold uppercase tracking-wider text-[#D97716]">{categoryLabel}</span>
-          <span aria-hidden="true">·</span>
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+          <span className="rounded-full bg-[#E8F6ED] px-2.5 py-1 font-semibold uppercase tracking-[0.08em] text-[#15803D]">
+            {categoryLabel}
+          </span>
           <span className="font-medium text-[#174B3A]">{opportunity.organization}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-semibold text-[#222C29]">
+          <span aria-hidden="true" className="text-[#9AA8A0]">·</span>
+          <span className="font-semibold text-[#0B100D]">
             {opportunity.status === 'open' ? t('common:statusOpen') : t('common:statusClosed')}
           </span>
         </div>
-        <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#222C29] leading-snug mb-2 group-hover:text-[#174B3A] transition-colors">
+        <h3 className="mb-2 font-display text-lg font-semibold leading-snug text-[#0B100D] transition-colors group-hover:text-[#174B3A] sm:text-xl">
           {title}
         </h3>
-        <p className="text-sm text-[#4D5B56] leading-relaxed mb-5">{summary}</p>
+        <p className="mb-5 text-sm leading-relaxed text-[#4B5A52]">{summary}</p>
       </div>
 
-      <div className="pt-4 border-t border-[#EEF2EE] flex items-center justify-between gap-4 text-xs text-[#4D5B56]">
+      <div className="flex items-center justify-between gap-4 border-t border-[#EFF4F0] pt-4 text-xs text-[#5C6B63]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-[#174B3A]" aria-hidden="true" />
             {opportunity.location}
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <CalendarDays className="h-3.5 w-3.5 text-[#D97716]" aria-hidden="true" />
+            <CalendarDays className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
             {formatLocalizedDate(opportunity.deadline, lang)}
           </span>
         </div>
         <span
           aria-hidden="true"
-          className="h-10 w-10 rounded-full bg-[#174B3A] text-white flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:bg-[#F28C28] group-hover:text-[#222C29]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E3EFE7] text-[#174B3A] transition-colors duration-200 group-hover:bg-[#3DDC84] group-hover:text-[#0B100D]"
         >
           <ArrowUpRight className="h-4 w-4" />
         </span>

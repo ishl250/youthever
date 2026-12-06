@@ -41,7 +41,7 @@ export function ProgramsPage() {
         breadcrumbs={[{ label: t('navigation:programs') }]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Category Segmented Filter */}
           <div
@@ -59,7 +59,7 @@ export function ProgramsPage() {
                   'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap',
                   selectedCategory === cat
                     ? 'bg-[#174B3A] text-white border-[#174B3A]'
-                    : 'bg-white text-[#4D5B56] border-[#D8E2DC] hover:border-[#174B3A] hover:text-[#174B3A]'
+                    : 'bg-white text-[#4B5A52] border-[#DDE7E0] hover:border-[#174B3A] hover:text-[#174B3A]'
                 )}
               >
                 {t(`programs:programs.categories.${cat}`)}
@@ -68,10 +68,10 @@ export function ProgramsPage() {
           </div>
 
           {isLoading ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
           ) : filtered.length === 0 ? (
-            <div className="rounded-lg border border-[#D8E2DC] bg-white p-10 text-center">
-              <p className="text-sm text-[#4D5B56] mb-4">{t('common:noResults')}</p>
+            <div className="rounded-lg border border-[#DDE7E0] bg-white p-10 text-center">
+              <p className="text-sm text-[#4B5A52] mb-4">{t('common:noResults')}</p>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}

@@ -18,6 +18,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { PageHero } from '@/src/components/sections/PageHero';
+import { MemberOnboardingForm } from '@/src/components/forms/MemberOnboardingForm';
 import { Button } from '@/src/components/ui/button';
 import { Checkbox } from '@/src/components/ui/checkbox';
 import { Input, Textarea } from '@/src/components/ui/input';
@@ -71,13 +72,9 @@ interface MemberRegisterValues {
   fullName: string;
   email: string;
   password: string;
+  role: 'member' | 'mentor';
   phone: string;
   district: string;
-  schoolUniversity: string;
-  fieldOfStudy: string;
-  graduationYear: string;
-  careerGoal: string;
-  headline: string;
   consentAccepted: boolean;
 }
 
@@ -105,8 +102,8 @@ export function MemberPortalPage() {
 
   if (restoringSession && !memberToken) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#F7F8F4]">
-        <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#F6F8F5]">
+        <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
       </div>
     );
   }
@@ -121,9 +118,49 @@ export function MemberPortalPage() {
           backgroundImage={TECH_IMG}
           breadcrumbs={[{ label: t('navigation:memberPortal') }]}
         />
-        <section className="py-14 lg:py-20 bg-[#F7F8F4]">
+        <section className="py-14 lg:py-20 bg-[#F6F8F5]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <MemberAuthLayout onSuccess={(token, member) => setMemberSession(token, member)} />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  if (!memberProfile.onboardingComplete) {
+    const roleLabel = t(`forms:options.tracks.${memberProfile.role}`);
+    return (
+      <div>
+        <PageHero
+          kicker={roleLabel}
+          title={t('forms:onboarding.title')}
+          subtitle={t('forms:onboarding.description')}
+          backgroundImage={TECH_IMG}
+          breadcrumbs={[{ label: t('navigation:memberPortal') }]}
+        />
+        <section className="bg-[#F6F8F5] py-10 lg:py-14">
+          <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-4 rounded-[24px] border border-[#DDE7E0] bg-white p-5 shadow-[0_24px_70px_-56px_rgba(23,75,58,0.65)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#14814A]" aria-hidden="true" />
+                <div>
+                  <p className="font-display font-bold text-[#174B3A]">
+                    {t(`dashboard:member.${memberProfile.role === 'mentor' ? 'mentorTitle' : 'title'}`)}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
+                    {t('forms:onboarding.description')}
+                  </p>
+                </div>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => void handleMemberSignOut()}>
+                {t('dashboard:member.signOut')}
+              </Button>
+            </div>
+            <MemberOnboardingForm
+              token={memberToken}
+              member={memberProfile}
+              onComplete={(updated) => setMemberSession(memberToken, updated)}
+            />
           </div>
         </section>
       </div>
@@ -133,24 +170,30 @@ export function MemberPortalPage() {
   return (
     <div>
       <PageHero
-        kicker={t('dashboard:member.kicker')}
+        kicker={t(memberProfile.role === 'mentor' ? 'dashboard:member.mentorTitle' : 'dashboard:member.kicker')}
         title={memberProfile.fullName}
-        subtitle={`${memberProfile.headline} · ${memberProfile.district}`}
+        subtitle={t(
+          `dashboard:member.${memberProfile.role === 'mentor' ? 'mentorSubtitle' : 'portalSubtitle'}`,
+          {
+            headline: memberProfile.headline || t('dashboard:member.workspace.headlinePrompt'),
+            district: memberProfile.district,
+          }
+        )}
         backgroundImage={TECH_IMG}
         breadcrumbs={[{ label: t('navigation:memberPortal') }]}
       />
-      <section className="py-10 lg:py-14 bg-[#F7F8F4]">
+      <section className="py-10 lg:py-14 bg-[#F6F8F5]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="rounded-2xl border border-[#D8E2DC] bg-[#ECF3EE] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl border border-[#DDE7E0] bg-[#F1F6F2] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <Lock className="h-5 w-5 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs sm:text-sm text-[#222C29] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#0B100D] leading-relaxed">
                 {t('dashboard:member.privacyBanner')}
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <span className="text-xs font-semibold text-[#174B3A]">
-                {t('dashboard:member.statusLabel')}: {memberProfile.status}
+                {t('dashboard:member.statusLabel')}: {t(`dashboard:member.statuses.${memberProfile.status}`)}
               </span>
               <Button
                 variant="outline"
@@ -204,13 +247,9 @@ function MemberAuthLayout({
       fullName: '',
       email: '',
       password: '',
+      role: 'member',
       phone: '',
       district: '',
-      schoolUniversity: '',
-      fieldOfStudy: '',
-      graduationYear: '',
-      careerGoal: '',
-      headline: '',
       consentAccepted: false,
     },
   });
@@ -251,8 +290,8 @@ function MemberAuthLayout({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       {/* Left Institutional Pledge Card matching Home page */}
-      <aside className="lg:col-span-5 rounded-2xl bg-[#174B3A] text-white p-7 sm:p-8 space-y-6">
-        <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#103529]">
+      <aside className="lg:col-span-5 rounded-[28px] bg-[#174B3A] text-white p-7 shadow-[0_28px_70px_-46px_rgba(23,75,58,0.8)] sm:p-8 space-y-6">
+        <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#0E3628]">
           <ResponsiveImage
             src={TECH_IMG}
             alt={t('dashboard:member.title')}
@@ -263,7 +302,7 @@ function MemberAuthLayout({
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A]">
             {t('dashboard:member.kicker')}
           </p>
           <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
@@ -272,7 +311,7 @@ function MemberAuthLayout({
           <ul className="space-y-3 pt-1">
             {pledgeItems.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2.5 text-sm text-white/85 leading-relaxed">
-                <CheckCircle2 className="h-4 w-4 text-[#F28C28] shrink-0 mt-1" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0 mt-1" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
@@ -295,9 +334,9 @@ function MemberAuthLayout({
       </aside>
 
       {/* Right Sign In / Register Card */}
-      <div className="lg:col-span-7 rounded-2xl border border-[#D8E2DC] bg-white p-7 sm:p-10">
+      <div className="form-panel relative overflow-hidden lg:col-span-7 rounded-[28px] border border-[#DDE7E0] bg-white p-5 shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)] sm:p-8 lg:p-10">
         <Tabs defaultValue="signin">
-          <TabsList className="w-full grid grid-cols-2 mb-8 rounded-xl bg-[#F7F8F4] p-1.5 border border-[#D8E2DC]">
+          <TabsList className="w-full grid grid-cols-2 mb-8 rounded-xl bg-[#F6F8F5] p-1.5 border border-[#DDE7E0]">
             <TabsTrigger value="signin" className="rounded-lg">
               {t('dashboard:member.signInTab')}
             </TabsTrigger>
@@ -311,7 +350,7 @@ function MemberAuthLayout({
               data-testid="member-login-form"
               onSubmit={loginForm.handleSubmit(onLogin)}
               noValidate
-              className="space-y-5"
+              className="form-motion-in space-y-5"
             >
               <div className="space-y-1.5">
                 <Label htmlFor="m-login-email">{t('forms:labels.email')}</Label>
@@ -370,7 +409,7 @@ function MemberAuthLayout({
                 }
               }}
               noValidate
-              className="space-y-6"
+              className="form-motion-in space-y-6"
             >
               <FormStepHeader
                 steps={registerSteps}
@@ -429,6 +468,31 @@ function MemberAuthLayout({
                     </div>
                   </div>
 
+                  <div className="space-y-1.5">
+                    <Label htmlFor="m-reg-role">{t('dashboard:member.accountRole')}</Label>
+                    <Select
+                      value={registerForm.watch('role')}
+                      onValueChange={(value) => {
+                        if (value === 'member' || value === 'mentor') {
+                          registerForm.setValue('role', value, { shouldValidate: true });
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="m-reg-role">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="member">{t('forms:options.tracks.member')}</SelectItem>
+                        <SelectItem value="mentor">{t('forms:options.tracks.mentor')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {registerForm.formState.errors.role && (
+                      <p role="alert" className="text-xs text-red-700 font-medium">
+                        {registerForm.formState.errors.role.message}
+                      </p>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="m-reg-phone">{t('forms:labels.phone')}</Label>
@@ -462,87 +526,19 @@ function MemberAuthLayout({
                 </div>
               )}
 
-              {/* PAGE 2: Pillar 1 Youth Database Entry & Privacy Pledge */}
+              {/* PAGE 2: Data Privacy & Protection */}
               {regStep === 1 && (
-                <div className="space-y-4" data-testid="member-reg-step-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="m-reg-school">{t('forms:labels.schoolUniversity')}</Label>
-                      <Input
-                        id="m-reg-school"
-                        placeholder={t('forms:placeholders.schoolUniversity')}
-                        aria-invalid={Boolean(registerForm.formState.errors.schoolUniversity)}
-                        {...registerForm.register('schoolUniversity')}
-                      />
-                      {registerForm.formState.errors.schoolUniversity && (
-                        <p role="alert" className="text-xs text-red-700 font-medium">
-                          {registerForm.formState.errors.schoolUniversity.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="m-reg-field">{t('forms:labels.fieldOfStudy')}</Label>
-                      <Input
-                        id="m-reg-field"
-                        placeholder={t('forms:placeholders.fieldOfStudy')}
-                        aria-invalid={Boolean(registerForm.formState.errors.fieldOfStudy)}
-                        {...registerForm.register('fieldOfStudy')}
-                      />
-                      {registerForm.formState.errors.fieldOfStudy && (
-                        <p role="alert" className="text-xs text-red-700 font-medium">
-                          {registerForm.formState.errors.fieldOfStudy.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="m-reg-grad">{t('forms:labels.graduationYear')}</Label>
-                      <Input
-                        id="m-reg-grad"
-                        placeholder={t('forms:placeholders.graduationYear')}
-                        aria-invalid={Boolean(registerForm.formState.errors.graduationYear)}
-                        {...registerForm.register('graduationYear')}
-                      />
-                      {registerForm.formState.errors.graduationYear && (
-                        <p role="alert" className="text-xs text-red-700 font-medium">
-                          {registerForm.formState.errors.graduationYear.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="m-reg-headline">{t('forms:labels.headline')}</Label>
-                      <Input
-                        id="m-reg-headline"
-                        placeholder={t('forms:placeholders.headline')}
-                        aria-invalid={Boolean(registerForm.formState.errors.headline)}
-                        {...registerForm.register('headline')}
-                      />
-                      {registerForm.formState.errors.headline && (
-                        <p role="alert" className="text-xs text-red-700 font-medium">
-                          {registerForm.formState.errors.headline.message}
-                        </p>
-                      )}
-                    </div>
+                <div className="form-section-card space-y-4" data-testid="member-reg-step-2">
+                  <div className="space-y-2">
+                    <h2 className="font-display text-lg font-bold text-[#174B3A]">
+                      {t('forms:sections.accountPrivacy')}
+                    </h2>
+                    <p className="text-sm leading-6 text-[#4B5A52]">
+                      {t('dashboard:member.registrationOnboardingNote')}
+                    </p>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="m-reg-goal">{t('forms:labels.careerGoal')}</Label>
-                    <Input
-                      id="m-reg-goal"
-                      placeholder={t('forms:placeholders.careerGoal')}
-                      aria-invalid={Boolean(registerForm.formState.errors.careerGoal)}
-                      {...registerForm.register('careerGoal')}
-                    />
-                    {registerForm.formState.errors.careerGoal && (
-                      <p role="alert" className="text-xs text-red-700 font-medium">
-                        {registerForm.formState.errors.careerGoal.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="rounded-xl border border-[#D8E2DC] bg-[#ECF3EE] p-4 space-y-1.5">
+                  <div className="rounded-2xl border border-[#DDE7E0] bg-[#F1F6F2] p-4 space-y-1.5">
                     <div className="flex items-start gap-3">
                       <Controller
                         name="consentAccepted"
@@ -557,7 +553,7 @@ function MemberAuthLayout({
                       />
                       <Label
                         htmlFor="m-reg-consent"
-                        className="text-xs sm:text-sm leading-relaxed font-normal text-[#222C29] cursor-pointer"
+                        className="text-xs sm:text-sm leading-relaxed font-normal text-[#0B100D] cursor-pointer"
                       >
                         {t('forms:labels.consent')}
                       </Label>
@@ -614,6 +610,10 @@ function MemberWorkspace({
   const [careerGoal, setCareerGoal] = useState(member.careerGoal || '');
   const [primaryPillar, setPrimaryPillar] = useState<PillarId>(member.primaryPillar || 'youth-database');
   const [achievementsSummary, setAchievementsSummary] = useState(member.achievementsSummary || '');
+  const [mentorExpertise, setMentorExpertise] = useState(member.mentorExpertise || '');
+  const [mentorExperience, setMentorExperience] = useState(member.mentorExperience || '');
+  const [mentorAvailability, setMentorAvailability] = useState(member.mentorAvailability || '');
+  const [mentorOrganization, setMentorOrganization] = useState(member.mentorOrganization || '');
   const [intellectualPropertyNote, setIntellectualPropertyNote] = useState(
     member.intellectualPropertyNote || ''
   );
@@ -678,7 +678,7 @@ function MemberWorkspace({
       const res = await memberApi.uploadFile(token, file, { kind: 'avatar' });
       setAvatarUrl(res.member.avatarUrl || '');
       onUpdated(res.member);
-      toast.success('Profile photo updated');
+      toast.success(t('dashboard:member.workspace.profilePhotoUpdated'));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
     } finally {
@@ -688,7 +688,7 @@ function MemberWorkspace({
 
   const uploadDocument = async () => {
     if (!docFile) {
-      toast.error('Choose a document to upload');
+      toast.error(t('dashboard:member.workspace.chooseDocument'));
       return;
     }
     setUploadingDocument(true);
@@ -702,7 +702,7 @@ function MemberWorkspace({
       setDocFile(null);
       setDocTitle('');
       onUpdated(res.member);
-      toast.success('Document uploaded');
+      toast.success(t('dashboard:member.workspace.documentUploaded'));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
     } finally {
@@ -715,7 +715,7 @@ function MemberWorkspace({
       const res = await memberApi.deleteFile(token, document.publicId);
       setDocuments(res.member.documents || []);
       onUpdated(res.member);
-      toast.success('Document removed');
+      toast.success(t('dashboard:member.workspace.documentRemoved'));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
     }
@@ -750,7 +750,7 @@ function MemberWorkspace({
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-[#D8E2DC] bg-white">
+      <section className="overflow-hidden rounded-[28px] border border-[#DDE7E0] bg-white shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)]">
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_280px]">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#174B3A] text-white">
@@ -769,19 +769,21 @@ function MemberWorkspace({
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D97716]">
-                Member dashboard
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#15803D]">
+                {t(`dashboard:member.workspace.${member.role === 'mentor' ? 'mentorDashboardLabel' : 'dashboardLabel'}`)}
               </p>
               <h2 className="mt-1 font-display text-2xl font-extrabold text-[#174B3A]">
                 {member.fullName}
               </h2>
-              <p className="mt-1 text-sm text-[#4D5B56]">
-                {member.headline || 'Add a headline so partners can find you.'}
+              <p className="mt-1 text-sm text-[#4B5A52]">
+                {member.headline || t('dashboard:member.workspace.headlinePrompt')}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#174B3A] px-3 text-xs font-semibold text-white">
                   <Camera className="h-4 w-4" />
-                  {uploadingAvatar ? 'Uploading...' : 'Change photo'}
+                  {uploadingAvatar
+                    ? t('dashboard:member.workspace.uploading')
+                    : t('dashboard:member.workspace.changePhoto')}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -793,48 +795,48 @@ function MemberWorkspace({
                     }}
                   />
                 </label>
-                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F7F8F4] px-3 text-xs font-semibold text-[#174B3A]">
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F6F8F5] px-3 text-xs font-semibold text-[#174B3A]">
                   <ShieldCheck className="h-4 w-4" />
-                  {member.status}
+                  {t(`dashboard:member.statuses.${member.status}`)}
                 </span>
               </div>
             </div>
           </div>
-          <div className="rounded-xl bg-[#F7F8F4] p-4">
+          <div className="rounded-xl bg-[#F6F8F5] p-4">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-semibold text-[#174B3A]">Profile strength</span>
-              <span className="font-display text-lg font-extrabold text-[#D97716]">{completion}%</span>
+              <span className="font-semibold text-[#174B3A]">{t('dashboard:member.workspace.profileStrength')}</span>
+              <span className="font-display text-lg font-extrabold text-[#15803D]">{completion}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#D8E2DC]">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDE7E0]">
               <div
-                className="h-full rounded-full bg-[#D97716] transition-all"
+                className="h-full rounded-full bg-[#15803D] transition-all"
                 style={{ width: `${completion}%` }}
               />
             </div>
-            <p className="mt-3 text-xs text-[#4D5B56]">
+            <p className="mt-3 text-xs text-[#4B5A52]">
               {completion >= 80
-                ? 'Strong profile. Keep documents current.'
-                : 'Add skills, projects, education, and documents to stand out.'}
+                ? t('dashboard:member.workspace.strongProfile')
+                : t('dashboard:member.workspace.profileTips')}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div>
                 <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Skills</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.skills')}</p>
               </div>
               <div>
                 <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Projects</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.projects')}</p>
               </div>
               <div>
                 <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4D5B56]">Docs</p>
+                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <Tabs defaultValue="profile" className="rounded-2xl border border-[#D8E2DC] bg-white p-6 sm:p-8">
+      <Tabs defaultValue="profile" className="rounded-2xl border border-[#DDE7E0] bg-white p-6 sm:p-8">
         <TabsList className="mb-6">
         <TabsTrigger value="profile">{t('dashboard:member.tabs.profile')}</TabsTrigger>
         <TabsTrigger value="credentials">{t('dashboard:member.tabs.credentials')}</TabsTrigger>
@@ -939,10 +941,46 @@ function MemberWorkspace({
               onChange={(e) => setIntellectualPropertyNote(e.target.value)}
             />
           </div>
+          {member.role === 'mentor' && (
+            <div className="grid grid-cols-1 gap-4 border-t border-[#E6EDE9] pt-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="prof-mentor-expertise">{t('dashboard:member.workspace.mentorExpertise')}</Label>
+                <Input
+                  id="prof-mentor-expertise"
+                  value={mentorExpertise}
+                  onChange={(e) => setMentorExpertise(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prof-mentor-experience">{t('dashboard:member.workspace.mentorExperience')}</Label>
+                <Input
+                  id="prof-mentor-experience"
+                  value={mentorExperience}
+                  onChange={(e) => setMentorExperience(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prof-mentor-availability">{t('dashboard:member.workspace.mentorAvailability')}</Label>
+                <Input
+                  id="prof-mentor-availability"
+                  value={mentorAvailability}
+                  onChange={(e) => setMentorAvailability(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prof-mentor-organization">{t('dashboard:member.workspace.mentorOrganization')}</Label>
+                <Input
+                  id="prof-mentor-organization"
+                  value={mentorOrganization}
+                  onChange={(e) => setMentorOrganization(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="prof-bio">Bio</Label>
+          <Label htmlFor="prof-bio">{t('dashboard:member.workspace.bio')}</Label>
           <Textarea id="prof-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
         </div>
 
@@ -962,6 +1000,14 @@ function MemberWorkspace({
               primaryPillar,
               achievementsSummary: achievementsSummary.trim() || undefined,
               intellectualPropertyNote: intellectualPropertyNote.trim() || undefined,
+              ...(member.role === 'mentor'
+                ? {
+                    mentorExpertise: mentorExpertise.trim(),
+                    mentorExperience: mentorExperience.trim(),
+                    mentorAvailability: mentorAvailability.trim(),
+                    mentorOrganization: mentorOrganization.trim(),
+                  }
+                : {}),
             })
           }
         >
@@ -971,23 +1017,23 @@ function MemberWorkspace({
 
       <TabsContent value="credentials" className="space-y-8">
         <div className="space-y-4">
-          <h3 className="font-display text-lg font-bold text-[#222C29]">Skills</h3>
+          <h3 className="font-display text-lg font-bold text-[#0B100D]">{t('dashboard:member.workspace.skills')}</h3>
           <div className="flex flex-wrap gap-2">
             {skills.map((skill, idx) => (
               <span
                 key={`${skill}-${idx}`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8E2DC] bg-[#F7F8F4] px-3 py-1 text-xs font-medium text-[#222C29]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#DDE7E0] bg-[#F6F8F5] px-3 py-1 text-xs font-medium text-[#0B100D]"
               >
                 {skill}
                 <button
                   type="button"
-                  aria-label={`Remove ${skill}`}
+                  aria-label={t('dashboard:member.workspace.removeItem', { item: skill })}
                   onClick={() => {
                     const next = skills.filter((_, i) => i !== idx);
                     setSkills(next);
                     void saveChanges({ skills: next });
                   }}
-                  className="text-[#4D5B56] hover:text-red-700 cursor-pointer"
+                  className="text-[#4B5A52] hover:text-red-700 cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -1033,27 +1079,27 @@ function MemberWorkspace({
           </div>
         </div>
 
-        <div className="pt-6 border-t border-[#D8E2DC] space-y-4">
-          <h3 className="font-display text-lg font-bold text-[#222C29]">
+        <div className="pt-6 border-t border-[#DDE7E0] space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#0B100D]">
             {t('forms:labels.educationLevel')}
           </h3>
           {pagedEducation.items.map((edu) => (
             <div
               key={edu.id}
-              className="rounded-md border border-[#D8E2DC] p-4 flex items-center justify-between gap-4"
+              className="rounded-md border border-[#DDE7E0] p-4 flex items-center justify-between gap-4"
             >
               <div>
-                <div className="font-semibold text-sm text-[#222C29]">
+                <div className="font-semibold text-sm text-[#0B100D]">
                   {edu.qualification} · {edu.fieldOfStudy}
                 </div>
-                <div className="text-xs text-[#4D5B56]">
+                <div className="text-xs text-[#4B5A52]">
                   {edu.institution} ({edu.yearRange})
                 </div>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label={`Delete ${edu.institution}`}
+                aria-label={t('dashboard:member.workspace.deleteItem', { item: edu.institution })}
                 onClick={() => {
                   const next = education.filter((e) => e.id !== edu.id);
                   setEducation(next);
@@ -1069,7 +1115,7 @@ function MemberWorkspace({
           <div className="space-y-2 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
-                placeholder="Institution"
+                placeholder={t('forms:labels.schoolUniversity')}
                 value={eduForm.institution}
                 onChange={(e) => {
                   setEduForm({ ...eduForm, institution: e.target.value });
@@ -1077,7 +1123,7 @@ function MemberWorkspace({
                 }}
               />
               <Input
-                placeholder="Qualification"
+                placeholder={t('dashboard:member.workspace.qualification')}
                 value={eduForm.qualification}
                 onChange={(e) => {
                   setEduForm({ ...eduForm, qualification: e.target.value });
@@ -1085,13 +1131,13 @@ function MemberWorkspace({
                 }}
               />
               <Input
-                placeholder="Field of Study"
+                placeholder={t('forms:labels.fieldOfStudy')}
                 value={eduForm.fieldOfStudy}
                 onChange={(e) => setEduForm({ ...eduForm, fieldOfStudy: e.target.value })}
               />
               <div className="flex gap-2">
                 <Input
-                  placeholder="2022–2025"
+                  placeholder={t('dashboard:member.workspace.yearRangePlaceholder')}
                   value={eduForm.yearRange}
                   onChange={(e) => setEduForm({ ...eduForm, yearRange: e.target.value })}
                 />
@@ -1110,7 +1156,7 @@ function MemberWorkspace({
                         id: `edu-${Date.now()}`,
                         institution: eduForm.institution.trim(),
                         qualification: eduForm.qualification.trim(),
-                        fieldOfStudy: eduForm.fieldOfStudy.trim() || 'General',
+                        fieldOfStudy: eduForm.fieldOfStudy.trim() || t('dashboard:member.workspace.defaultField'),
                         yearRange: eduForm.yearRange.trim() || '2026',
                       },
                     ];
@@ -1132,16 +1178,16 @@ function MemberWorkspace({
           </div>
         </div>
 
-        <div className="space-y-4 border-t border-[#D8E2DC] pt-6">
+        <div className="space-y-4 border-t border-[#DDE7E0] pt-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-display text-lg font-bold text-[#222C29]">Documents & licences</h3>
-              <p className="text-xs text-[#4D5B56]">
-                Upload CVs, certificates, licences, or verification files for opportunities.
+              <h3 className="font-display text-lg font-bold text-[#0B100D]">{t('dashboard:member.workspace.documentsTitle')}</h3>
+              <p className="text-xs text-[#4B5A52]">
+                {t('dashboard:member.workspace.documentGuidance')}
               </p>
             </div>
-            <span className="rounded-full bg-[#F7F8F4] px-3 py-1 text-xs font-semibold text-[#174B3A]">
-              {documents.length} uploaded
+            <span className="rounded-full bg-[#F6F8F5] px-3 py-1 text-xs font-semibold text-[#174B3A]">
+              {t('dashboard:member.workspace.uploadedCount', { count: documents.length })}
             </span>
           </div>
 
@@ -1149,16 +1195,17 @@ function MemberWorkspace({
             {documents.map((document) => (
               <div
                 key={document.id}
-                className="flex flex-col gap-3 rounded-lg border border-[#D8E2DC] p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-lg border border-[#DDE7E0] p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#ECF3EE] text-[#174B3A]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F1F6F2] text-[#174B3A]">
                     <FileText className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#222C29]">{document.title}</p>
-                    <p className="text-xs capitalize text-[#4D5B56]">
-                      {document.type} · {new Date(document.uploadedAt).toLocaleDateString()}
+                    <p className="truncate text-sm font-semibold text-[#0B100D]">{document.title}</p>
+                    <p className="text-xs capitalize text-[#4B5A52]">
+                      {t(`dashboard:member.workspace.documentTypes.${document.type}`)} ·{' '}
+                      {new Date(document.uploadedAt).toLocaleDateString(lang === 'rw' ? 'rw-RW' : 'en-US')}
                     </p>
                   </div>
                 </div>
@@ -1167,15 +1214,15 @@ function MemberWorkspace({
                     href={document.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D8E2DC] px-2.5 text-xs font-semibold text-[#174B3A]"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DDE7E0] px-2.5 text-xs font-semibold text-[#174B3A]"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Open
+                    {t('dashboard:member.workspace.openDocument')}
                   </a>
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={`Delete ${document.title}`}
+                    aria-label={t('dashboard:member.workspace.deleteItem', { item: document.title })}
                     onClick={() => void deleteDocument(document)}
                   >
                     <Trash2 className="h-4 w-4 text-red-700" />
@@ -1184,27 +1231,27 @@ function MemberWorkspace({
               </div>
             ))}
             {documents.length === 0 && (
-              <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
-                No documents yet. Add your CV or professional licence to strengthen your profile.
+              <p className="rounded-lg bg-[#F6F8F5] p-4 text-sm text-[#4B5A52]">
+                {t('dashboard:member.workspace.noDocuments')}
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 rounded-lg bg-[#F7F8F4] p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Input placeholder="Document title" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
+          <div className="grid grid-cols-1 gap-3 rounded-lg bg-[#F6F8F5] p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Input placeholder={t('dashboard:member.workspace.documentTitle')} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
             <Select value={docType} onValueChange={(value) => setDocType(value as MemberDocument['type'])}>
-              <SelectTrigger aria-label="Document type"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={t('dashboard:member.workspace.documentType')}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="license">Licence</SelectItem>
-                <SelectItem value="certificate">Certificate</SelectItem>
-                <SelectItem value="transcript">Transcript</SelectItem>
-                <SelectItem value="identification">Identification</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                <SelectItem value="license">{t('dashboard:member.workspace.documentTypes.license')}</SelectItem>
+                <SelectItem value="certificate">{t('dashboard:member.workspace.documentTypes.certificate')}</SelectItem>
+                <SelectItem value="transcript">{t('dashboard:member.workspace.documentTypes.transcript')}</SelectItem>
+                <SelectItem value="identification">{t('dashboard:member.workspace.documentTypes.identification')}</SelectItem>
+                <SelectItem value="other">{t('dashboard:member.workspace.documentTypes.other')}</SelectItem>
               </SelectContent>
             </Select>
-            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[#D8E2DC] bg-white px-3 text-xs font-semibold text-[#174B3A]">
+            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[#DDE7E0] bg-white px-3 text-xs font-semibold text-[#174B3A]">
               <Upload className="h-4 w-4" />
-              <span className="truncate">{docFile?.name || 'Choose file'}</span>
+              <span className="truncate">{docFile?.name || t('dashboard:member.workspace.chooseFile')}</span>
               <input
                 type="file"
                 className="sr-only"
@@ -1213,7 +1260,9 @@ function MemberWorkspace({
               />
             </label>
             <Button disabled={uploadingDocument} onClick={() => void uploadDocument()}>
-              {uploadingDocument ? 'Uploading...' : 'Upload document'}
+              {uploadingDocument
+                ? t('dashboard:member.workspace.uploading')
+                : t('dashboard:member.workspace.uploadDocument')}
             </Button>
           </div>
         </div>
@@ -1221,14 +1270,14 @@ function MemberWorkspace({
 
       <TabsContent value="portfolio" className="space-y-8">
         <div className="space-y-4">
-          <h3 className="font-display text-lg font-bold text-[#222C29]">Projects</h3>
+          <h3 className="font-display text-lg font-bold text-[#0B100D]">{t('dashboard:member.workspace.projects')}</h3>
           {pagedProjects.items.map((p) => (
-            <div key={p.id} className="rounded-md border border-[#D8E2DC] p-4 flex justify-between gap-4">
+            <div key={p.id} className="rounded-md border border-[#DDE7E0] p-4 flex justify-between gap-4">
               <div>
-                <div className="font-semibold text-sm text-[#222C29]">
+                <div className="font-semibold text-sm text-[#0B100D]">
                   {p.title} · {p.role} ({p.year})
                 </div>
-                <p className="text-xs text-[#4D5B56] mt-1">{p.summary}</p>
+                <p className="text-xs text-[#4B5A52] mt-1">{p.summary}</p>
               </div>
               <Button
                 variant="ghost"
@@ -1248,7 +1297,7 @@ function MemberWorkspace({
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
-                placeholder="Project Title"
+                placeholder={t('dashboard:member.workspace.projectTitle')}
                 value={projForm.title}
                 onChange={(e) => {
                   setProjForm({ ...projForm, title: e.target.value });
@@ -1256,12 +1305,12 @@ function MemberWorkspace({
                 }}
               />
               <Input
-                placeholder="Role"
+                placeholder={t('dashboard:member.workspace.role')}
                 value={projForm.role}
                 onChange={(e) => setProjForm({ ...projForm, role: e.target.value })}
               />
               <Input
-                placeholder="Summary"
+                placeholder={t('dashboard:member.workspace.summary')}
                 value={projForm.summary}
                 onChange={(e) => {
                   setProjForm({ ...projForm, summary: e.target.value });
@@ -1270,7 +1319,7 @@ function MemberWorkspace({
               />
               <div className="flex gap-2">
                 <Input
-                  placeholder="Year"
+                  placeholder={t('dashboard:member.workspace.year')}
                   value={projForm.year}
                   onChange={(e) => setProjForm({ ...projForm, year: e.target.value })}
                 />
@@ -1288,7 +1337,7 @@ function MemberWorkspace({
                       {
                         id: `prj-${Date.now()}`,
                         title: projForm.title.trim(),
-                        role: projForm.role.trim() || 'Contributor',
+                        role: projForm.role.trim() || t('dashboard:member.workspace.contributor'),
                         summary: projForm.summary.trim(),
                         year: projForm.year.trim() || '2026',
                       },
@@ -1311,13 +1360,13 @@ function MemberWorkspace({
           </div>
         </div>
 
-        <div className="pt-6 border-t border-[#D8E2DC] space-y-4">
-          <h3 className="font-display text-lg font-bold text-[#222C29]">Certificates & Achievements</h3>
+        <div className="pt-6 border-t border-[#DDE7E0] space-y-4">
+          <h3 className="font-display text-lg font-bold text-[#0B100D]">{t('dashboard:member.workspace.certificatesAchievements')}</h3>
           {pagedCertificates.items.map((c) => (
-            <div key={c.id} className="rounded-md border border-[#D8E2DC] p-4 flex justify-between gap-4">
+            <div key={c.id} className="rounded-md border border-[#DDE7E0] p-4 flex justify-between gap-4">
               <div>
-                <div className="font-semibold text-sm text-[#222C29]">{c.name}</div>
-                <div className="text-xs text-[#4D5B56]">
+                <div className="font-semibold text-sm text-[#0B100D]">{c.name}</div>
+                <div className="text-xs text-[#4B5A52]">
                   {c.organization} · {c.issuedAt}
                 </div>
               </div>
@@ -1328,7 +1377,7 @@ function MemberWorkspace({
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
-                placeholder="Certificate Name"
+                placeholder={t('dashboard:member.workspace.certificateName')}
                 value={certForm.name}
                 onChange={(e) => {
                   setCertForm({ ...certForm, name: e.target.value });
@@ -1336,7 +1385,7 @@ function MemberWorkspace({
                 }}
               />
               <Input
-                placeholder="Issuing Organization"
+                placeholder={t('dashboard:member.workspace.issuingOrganization')}
                 value={certForm.organization}
                 onChange={(e) => {
                   setCertForm({ ...certForm, organization: e.target.value });
@@ -1345,7 +1394,7 @@ function MemberWorkspace({
               />
               <div className="flex gap-2">
                 <Input
-                  placeholder="Issued Date"
+                  placeholder={t('dashboard:member.workspace.issuedDate')}
                   value={certForm.issuedAt}
                   onChange={(e) => setCertForm({ ...certForm, issuedAt: e.target.value })}
                 />
@@ -1387,11 +1436,11 @@ function MemberWorkspace({
           {member.achievements.length > 0 && (
             <div className="space-y-2 pt-3">
               {member.achievements.map((a) => (
-                <div key={a.id} className="flex items-center gap-2 text-sm text-[#222C29]">
+                <div key={a.id} className="flex items-center gap-2 text-sm text-[#0B100D]">
                   {a.verified ? (
                     <ShieldCheck className="h-4 w-4 text-[#174B3A]" />
                   ) : (
-                    <Award className="h-4 w-4 text-[#F28C28]" />
+                    <Award className="h-4 w-4 text-[#16A34A]" />
                   )}
                   <span>
                     {a.title} — {a.issuer} ({a.year})
@@ -1407,7 +1456,7 @@ function MemberWorkspace({
         {(Object.keys(visibility) as Array<keyof MemberVisibility>).map((key) => (
           <div
             key={key}
-            className="flex items-center justify-between gap-4 rounded-md border border-[#D8E2DC] p-4"
+            className="flex items-center justify-between gap-4 rounded-md border border-[#DDE7E0] p-4"
           >
             <Label htmlFor={`vis-${key}`} className="cursor-pointer font-medium">
               {t(`dashboard:member.visibilityToggles.${key}`)}
@@ -1423,8 +1472,8 @@ function MemberWorkspace({
 
       <TabsContent value="applications" className="space-y-4">
         {appliedOpps.length === 0 ? (
-          <div className="rounded-md border border-[#D8E2DC] bg-[#F7F8F4] p-6 text-center space-y-3">
-            <p className="text-sm text-[#4D5B56]">{t('dashboard:member.noApplications')}</p>
+          <div className="rounded-md border border-[#DDE7E0] bg-[#F6F8F5] p-6 text-center space-y-3">
+            <p className="text-sm text-[#4B5A52]">{t('dashboard:member.noApplications')}</p>
             <Button asChild variant="outline" size="sm">
               <Link to="/opportunities">{t('navigation:opportunities')}</Link>
             </Button>
@@ -1434,13 +1483,13 @@ function MemberWorkspace({
             {pagedApps.items.map((opp) => (
               <div
                 key={opp.id}
-                className="rounded-md border border-[#D8E2DC] p-4 flex items-center justify-between gap-4"
+                className="rounded-md border border-[#DDE7E0] p-4 flex items-center justify-between gap-4"
               >
                 <div>
-                  <div className="font-display font-bold text-[#222C29]">
+                  <div className="font-display font-bold text-[#0B100D]">
                     {getLocalizedText(opp.title, lang)}
                   </div>
-                  <div className="text-xs text-[#4D5B56] mt-0.5">
+                  <div className="text-xs text-[#4B5A52] mt-0.5">
                     {opp.organization} · {opp.deadline}
                   </div>
                 </div>

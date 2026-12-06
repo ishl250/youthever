@@ -20,7 +20,16 @@
     "motivation": "Impamvu n'Umugambi w'Impinduka Rusange",
     "intellectualPropertyNote": "Igihangano, App cyangwa Umushinga Ukeneye Kurindwa (Bitari itegeko)",
     "consent": "Nemeye ko 'YOUTH EVER' TASKFORCE FOUNDATION ibika umwirondoro wanjye mu bubiko bufite ubwirinzi bw'amakuru (nta makuru atangwa ku bandi ntabiherewe uburenganzira).",
-    "organization": "Ikigo / Koperative / Umuryango (Bitari itegeko)",
+    "organization": "Ikigo / Koperative / Umuryango",
+    "representativeRole": "Inshingano Ufite mu Kigo",
+    "partnershipInterest": "Ushaka gukorana natwe mu buhe buryo?",
+    "mentorExpertise": "Umwuga cyangwa Ubumenyi Bwihariye",
+    "mentorExperience": "Ubunararibonye mu bujyanama cyangwa mu mwuga",
+    "mentorAvailability": "Igihe uboneka kugira ngo utange ubujyanama",
+    "volunteerInterest": "Ushaka gutanga umusanzu mu buhe buryo?",
+    "volunteerAvailability": "Igihe uboneka mu bikorwa by'ubukorerabushake",
+    "mentorOrganization": "Ikigo cyangwa Umuryango ukoreramo",
+    "bio": "Abo uri bo n'ubunararibonye bwawe",
     "inquiryType": "Urwego rwa Taskforce Rwandikirwa",
     "subject": "Impamvu y'Ubutumwa",
     "message": "Ubutumwa Burambuye",
@@ -41,6 +50,15 @@
     "motivation": "Sobanura uko wumva ihame ryacu 'Impinduka itangirira kuri twe, ikagukira mu bikorwa rusange' n'umusanzu wawe...",
     "intellectualPropertyNote": "Sobanura niba ufite igitabo, app, umuziki cyangwa igitekerezo cy'umushinga gikeneye kwandikwa no kurindwa mu nkingi ya 5...",
     "organization": "Urugero: Ibitaro / Ishuri / Umufatanyabikorwa",
+    "representativeRole": "Urugero: Umuyobozi wa gahunda, ushinzwe abakozi, umuhuzabikorwa",
+    "partnershipInterest": "Sobanura intego musangiye, ubufasha cyangwa amahirwe mufite mu bitekerezo.",
+    "mentorExpertise": "Urugero: Imari, ubuzima rusange, ikoranabuhanga, ubuyobozi",
+    "mentorExperience": "Sobanura ubunararibonye ufite mu gushyigikira urubyiruko cyangwa mu mwuga wawe.",
+    "mentorAvailability": "Urugero: Amasaha abiri buri kwezi, amahugurwa buri gihembwe, ibiganiro kuri internet",
+    "volunteerInterest": "Urugero: Gufasha mu birori, kwegera urubyiruko, itumanaho, amahugurwa",
+    "volunteerAvailability": "Urugero: Impera z'icyumweru, buri kwezi, mu biruhuko by'ishuri",
+    "bio": "Andika incamake ivuga ku buzima bwawe n'ibyo ukunda",
+    "mentorOrganization": "Urugero: Akazi, ishyirahamwe ry'umwuga cyangwa itsinda ry'abaturage",
     "subject": "Incamake y'ibyo wandikira ikigo",
     "message": "Andika ubutumwa bwawe kugira ngo busuzumwe n'Inama Nkuru yo kuwa Mbere cyangwa Ububiko...",
     "headline": "Urugero: Umunyeshuri Ugiye Gusoza Ubuforomo n'Umukangurambaga w'Urubyiruko"
@@ -114,7 +132,9 @@
     "messageMin": "Ubutumwa bugomba kugira nibura inyuguti 15.",
     "passwordMin": "Ijambo ry'ibanga rigomba kugira nibura inyuguti 8.",
     "loginPasswordRequired": "Nyamuneka andika ijambo ry'ibanga ryawe.",
-    "headlineMin": "Nyamuneka andika incamake ngufi (nibura inyuguti 4)."
+    "headlineMin": "Nyamuneka andika incamake ngufi (nibura inyuguti 4).",
+    "trackDetailsRequired": "Nyamuneka uzuza iki gice kijyanye n'ubusabe wahisemo.",
+    "bioMin": "Andika nibura inyuguti 20 zivuga kuri wowe."
   },
   "pagination": {
     "stepCounter": "Urupapuro {{current}} kuri {{total}}",
@@ -131,10 +151,15 @@
   },
   "steps": {
     "membership": [
-      { "code": "01", "title": "Umwirondoro & Icyiciro" },
+      { "code": "01", "title": "Umwirondoro & Aho Ubarizwa" },
       { "code": "02", "title": "Ishuri, Ishami & Ubumenyi" },
       { "code": "03", "title": "Ibigwi, Intego & Inkingi" },
       { "code": "04", "title": "Isuzuma & Data Privacy" }
+    ],
+    "directApplication": [
+      { "code": "01", "title": "Aho Twakubona" },
+      { "code": "02", "title": "Ibisobanuro by'Uruhare" },
+      { "code": "03", "title": "Impamvu n'Uburenganzira" }
     ],
     "contact": [
       { "code": "01", "title": "Urwego Rwandikirwa" },
@@ -143,17 +168,41 @@
     ],
     "memberRegister": [
       { "code": "01", "title": "Konti & Aho Ubarizwa" },
-      { "code": "02", "title": "Database & Ubwirinzi" }
+      { "code": "02", "title": "Ibanga n'Uburenganzira" }
     ]
   },
   "sections": {
-    "identity": "01 · Umwirondoro, Aho Aherereye & Icyiciro",
+    "identity": "01 · Umwirondoro n'Aho Ubarizwa",
     "background": "02 · Ishuri/Kaminuza, Ishami Yize & Ubumenyi Bwihariye",
     "motivation": "03 · Ibigwi, Icyo Ashaka Gukora & Inkingi",
     "review": "04 · Kurinda Impano (IP), Isuzuma & Data Privacy",
     "contactDetails": "02 · Umwirondoro w'Uwanditse",
     "inquiryTopic": "01 · Hitamo Urwego rwa Taskforce",
-    "yourMessage": "03 · Ibisobanuro by'Ubutumwa"
+    "yourMessage": "03 · Ibisobanuro by'Ubutumwa",
+    "applicationContact": "01 · Amakuru Aho Twakubona",
+    "applicationRoleDetails": "02 · Ubusabe bwa {{role}}",
+    "applicationMotivation": "03 · Impamvu n'Uburenganzira",
+    "onboardingBackground": "01 · Amashuri n'Aho Ubarizwa",
+    "onboardingInterests": "02 · Ubumenyi, Intego n'Ubufasha",
+    "onboardingMentor": "03 · Ibisobanuro by'Umujyanama",
+    "accountPrivacy": "02 · Ibanga n'Uburenganzira"
+  },
+  "directApplication": {
+    "description": "Uzuza ubu busabe bugufi bwa {{role}}. Ntukeneye konti; itsinda ryacu rizagukurikiranaho rikoresheje telefoni cyangwa imeyili.",
+    "submit": "Ohereza Ubusabe bwa {{role}}",
+    "submitting": "Ubusabe burimo koherezwa...",
+    "successTitle": "Ubusabe bwakiriwe",
+    "successDescription": "Urakoze gusaba kuba {{role}}. Itsinda ry'ikigo rizasuzuma amakuru yawe rikugereho kuri telefoni cyangwa imeyili.",
+    "applicationId": "Nimero y'ubusabe: {{id}}",
+    "nextSteps": "Ushobora gufunga uru rupapuro. Nta kwiyandikisha cyangwa kwinjira bisabwa."
+  },
+  "onboarding": {
+    "title": "Uzuza umwirondoro wawe",
+    "description": "Uzuza amakuru yose asabwa mbere yo gufungura ibiro byawe. Umwirondoro wawe uguma wihariye keretse uhisemo kuwusangiza abandi.",
+    "submit": "Bika umwirondoro ukomeze",
+    "submitting": "Umwirondoro urimo kubikwa...",
+    "consent": "Ndemeza ko aya makuru ari ukuri kandi nemeye amabwiriza y'ikigo yo kurinda amakuru.",
+    "mentorSection": "Ubumenyi n'igihe cy'ubujyanama"
   },
   "reviewSummaryTitle": "Emeza Amakuru yawe ya Database y'Urubyiruko",
   "privacyPledge": "Amakuru yawe arinzwe n'amahame ya Data Privacy mu nkingi ya 1 na 5 — nta makuru atangwa ku bandi ntabiherewe uburenganzira.",
@@ -185,9 +234,17 @@
     "phone": "Nimero ya telefoni",
     "education": "Amashuri",
     "educationPlaceholder": "Hitamo urwego rw'amashuri",
-    "educationHint": "Hitamo EC, HEG, MEG cyangwa ACC. Hitamo Ikindi wandike urundi rwego.",
+    "educationHint": "Hitamo urwego rw'amashuri rukubereye cyangwa uhitemo Ikindi urwandike.",
     "otherEducation": "Ikindi",
     "otherEducationPlaceholder": "Andika urwego rw'amashuri",
+    "educationOptions": {
+      "primary": "Amashuri abanza",
+      "lower_secondary": "Amashuri yisumbuye abanza",
+      "upper_secondary": "Amashuri yisumbuye",
+      "technical_vocational": "Amashuri y'imyuga n'ubumenyingiro",
+      "university": "Kaminuza / amashuri makuru",
+      "other": "Ikindi"
+    },
     "employmentStatus": "Imiterere y'akazi",
     "employmentOptions": {
       "employed": "Afite akazi",

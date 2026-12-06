@@ -15,7 +15,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { data } = usePublicBootstrap();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8F4] text-[#222C29]">
+    <div className="flex min-h-screen flex-col bg-white text-[#0B100D]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#174B3A] focus:px-4 focus:py-2 focus:text-white focus:text-sm"

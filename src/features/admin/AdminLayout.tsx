@@ -23,6 +23,7 @@ import { PageLoader } from '@/src/components/ui/PageLoader';
 import { LanguageSwitcher } from '@/src/components/navigation/LanguageSwitcher';
 import { useAuth } from '@/src/app/authContext';
 import { adminApi } from '@/src/services/api';
+import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { cn } from '@/src/lib/utils';
 import type { AdminPermission } from '@/src/types/foundation';
 
@@ -30,6 +31,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation(['dashboard', 'navigation']);
   const { adminToken, adminUser, adminRestoring, setAdminSession, canAdmin } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { data, isLoading, isError, error, refetch } = useAdminOverview();
 
   if (adminRestoring) {
     return (
@@ -42,6 +44,38 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
   if (!adminToken) {
     return <Navigate to="/admin/login" replace />;
+  }
+
+  if (isLoading) {
+    return (
+      <PageLoader
+        label={t('common:loading')}
+        detail={t('dashboard:admin.loadingDashboardData')}
+      />
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F8F5] p-4">
+        <div role="alert" className="w-full max-w-lg space-y-4 rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+          <div>
+            <h1 className="font-display text-xl font-bold text-[#0B100D]">
+              {t('dashboard:admin.apiUnavailableTitle')}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#4B5A52]">
+              {t('dashboard:admin.apiUnavailableDescription')}
+            </p>
+            {error instanceof Error && (
+              <p className="mt-2 break-words text-xs text-[#5C6B63]">{error.message}</p>
+            )}
+          </div>
+          <Button type="button" onClick={() => void refetch()}>
+            {t('dashboard:admin.retryConnection')}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const handleSignOut = async () => {
@@ -76,17 +110,17 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const navItems = allNavItems.filter((item) => canAdmin(item.permission));
 
   return (
-    <div className="min-h-screen bg-[#F7F8F4]">
-      <aside className="w-full lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-[#D8E2DC] shrink-0 flex flex-col">
-        <div className="h-16 px-5 border-b border-[#D8E2DC] flex items-center justify-between">
+    <div className="min-h-screen bg-[#F6F8F5]">
+      <aside className="w-full lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-[#DDE7E0] shrink-0 flex flex-col">
+        <div className="h-16 px-5 border-b border-[#DDE7E0] flex items-center justify-between">
           <Link to="/admin/dashboard" className="font-display font-bold text-[#174B3A] text-base">
             {t('dashboard:admin.brandLabel')}
           </Link>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-[#4D5B56]">{adminUser?.role}</span>
+            <span className="text-xs font-medium text-[#4B5A52]">{adminUser?.role}</span>
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D8E2DC] text-[#174B3A] lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DDE7E0] text-[#174B3A] lg:hidden"
               aria-label={
                 mobileNavOpen
                   ? t('navigation:closeMenu')
@@ -128,7 +162,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                     'flex items-center gap-2.5 px-3 py-2 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors',
                     isActive
                       ? 'bg-[#174B3A] text-white'
-                      : 'text-[#4D5B56] hover:bg-[#ECF3EE] hover:text-[#174B3A]',
+                      : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]',
                     item.to === '/admin/settings' && 'lg:hidden'
                   )
                 }
@@ -140,7 +174,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#D8E2DC] hidden lg:flex lg:flex-col gap-2">
+        <div className="p-3 border-t border-[#DDE7E0] hidden lg:flex lg:flex-col gap-2">
           <Link to="/" className="text-xs font-semibold text-[#174B3A] hover:underline">
             ← {t('navigation:home')}
           </Link>
@@ -151,7 +185,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-[#174B3A] text-white'
-                  : 'text-[#4D5B56] hover:bg-[#ECF3EE] hover:text-[#174B3A]'
+                  : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]'
               )
             }
           >
@@ -171,8 +205,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex flex-col lg:ml-64">
-        <header className="h-16 bg-white border-b border-[#D8E2DC] px-4 sm:px-8 flex items-center justify-between gap-4">
-          <div className="text-sm font-medium text-[#4D5B56] truncate">
+        <header className="h-16 bg-white border-b border-[#DDE7E0] px-4 sm:px-8 flex items-center justify-between gap-4">
+          <div className="text-sm font-medium text-[#4B5A52] truncate">
             {adminUser?.name} ({adminUser?.email})
           </div>
           <div className="flex items-center gap-3 shrink-0">

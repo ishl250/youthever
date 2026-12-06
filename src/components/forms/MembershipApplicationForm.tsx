@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -61,13 +61,6 @@ interface MembershipFormValues {
   consentAccepted: boolean;
 }
 
-const MEMBER_CATEGORIES: MemberCategory[] = [
-  'active_member',
-  'honorary_founder',
-  'founding_member',
-  'partner_sponsor',
-];
-
 const PILLAR_OPTIONS: PillarId[] = [
   'youth-database',
   'youth-development',
@@ -94,7 +87,6 @@ export function MembershipApplicationForm({
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highestVisitedStep, setHighestVisitedStep] = useState(0);
-  const categoryTouchedRef = useRef(false);
 
   const schema = useMemo(() => createMembershipSchema(t), [t, i18n.language]);
   const stepsMeta = t('forms:steps.membership', { returnObjects: true }) as FormStepMeta[];
@@ -138,9 +130,7 @@ export function MembershipApplicationForm({
 
   useEffect(() => {
     setValue('track', defaultTrack);
-    if (!categoryTouchedRef.current) {
-      setValue('memberCategory', getDefaultCategoryForTrack(defaultTrack));
-    }
+    setValue('memberCategory', getDefaultCategoryForTrack(defaultTrack));
   }, [defaultTrack, setValue]);
 
   const totalSteps = stepsMeta.length || 4;
@@ -175,7 +165,6 @@ export function MembershipApplicationForm({
       const result = await publicApi.submitMembershipApplication(values);
       setSubmittedId(result.id);
       toast.success(t('forms:success.membershipSubmitted'));
-      categoryTouchedRef.current = false;
       setCurrentStep(0);
       setHighestVisitedStep(0);
       reset({
@@ -206,16 +195,16 @@ export function MembershipApplicationForm({
 
   if (submittedId) {
     return (
-      <div className="rounded-2xl bg-[#174B3A] text-white p-7 sm:p-9" data-testid="membership-success">
+      <div className="form-motion-in rounded-[28px] bg-[#174B3A] text-white p-7 shadow-[0_28px_70px_-42px_rgba(23,75,58,0.8)] sm:p-9" data-testid="membership-success">
         <div className="flex items-start gap-4">
-          <div className="h-11 w-11 rounded-xl bg-[#F28C28] text-[#222C29] flex items-center justify-center shrink-0">
+          <div className="h-11 w-11 rounded-xl bg-[#16A34A] text-[#0B100D] flex items-center justify-center shrink-0">
             <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="space-y-3">
             <h3 className="font-display text-xl font-extrabold text-white leading-snug">
               {t('forms:success.membershipSubmitted')}
             </h3>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F28C28] tabular-nums">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#16A34A] tabular-nums">
               Ref: {submittedId}
             </p>
             <div className="pt-2">
@@ -249,7 +238,7 @@ export function MembershipApplicationForm({
         }
       }}
       noValidate
-      className="space-y-7"
+      className="form-motion-in space-y-7"
     >
       <FormStepHeader
         steps={stepsMeta}
@@ -258,10 +247,10 @@ export function MembershipApplicationForm({
         onSelectStep={handleSelectStep}
       />
 
-      {/* PAGE 1: Identity, Location & Concept Note Membership Category */}
+      {/* PAGE 1: Identity and location */}
       {currentStep === 0 && (
-        <div className="space-y-5" data-testid="membership-step-1">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+        <div className="form-motion-in form-section-card space-y-5" data-testid="membership-step-1">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.identity')}
           </p>
 
@@ -329,7 +318,7 @@ export function MembershipApplicationForm({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label>{t('forms:labels.ageGroup')}</Label>
               <Controller
                 name="ageGroup"
@@ -355,83 +344,14 @@ export function MembershipApplicationForm({
                 </p>
               )}
             </div>
-
-            <div className="space-y-1.5">
-              <Label>{t('forms:labels.track')}</Label>
-              <Controller
-                name="track"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(val) => {
-                      const nextTrack = val as InvolvementTrack;
-                      field.onChange(nextTrack);
-                      if (!categoryTouchedRef.current) {
-                        setValue('memberCategory', getDefaultCategoryForTrack(nextTrack));
-                      }
-                    }}
-                  >
-                    <SelectTrigger aria-label={t('forms:labels.track')}>
-                      <SelectValue placeholder={t('forms:labels.track')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="member">{t('forms:options.tracks.member')}</SelectItem>
-                      <SelectItem value="mentor">{t('forms:options.tracks.mentor')}</SelectItem>
-                      <SelectItem value="volunteer">{t('forms:options.tracks.volunteer')}</SelectItem>
-                      <SelectItem value="partner">{t('forms:options.tracks.partner')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Concept Note Section VI.3: Official Membership Categories */}
-          <div className="space-y-2 pt-1">
-            <Label>{t('forms:labels.memberCategory')}</Label>
-            <Controller
-              name="memberCategory"
-              control={control}
-              render={({ field }) => (
-                <div
-                  role="group"
-                  aria-label={t('forms:labels.memberCategory')}
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                >
-                  {MEMBER_CATEGORIES.map((category) => {
-                    const selected = field.value === category;
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => {
-                          categoryTouchedRef.current = true;
-                          field.onChange(category);
-                        }}
-                        className={`rounded-xl border px-4 py-3 text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                          selected
-                            ? 'bg-[#174B3A] border-[#174B3A] text-white'
-                            : 'bg-[#F7F8F4] border-[#D8E2DC] text-[#222C29] hover:border-[#174B3A] hover:bg-white'
-                        }`}
-                      >
-                        <span>{t(`forms:options.memberCategories.${category}`)}</span>
-                        {selected && <Check className="h-4 w-4 text-[#F28C28] shrink-0" aria-hidden="true" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            />
           </div>
         </div>
       )}
 
       {/* PAGE 2: Pillar 1 Youth Database — School, Field of Study, Year & Skills */}
       {currentStep === 1 && (
-        <div className="space-y-5" data-testid="membership-step-2">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+        <div className="form-motion-in form-section-card space-y-5" data-testid="membership-step-2">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.background')}
           </p>
 
@@ -528,8 +448,8 @@ export function MembershipApplicationForm({
 
       {/* PAGE 3: Achievements, Career Goals & Foundation Pillars */}
       {currentStep === 2 && (
-        <div className="space-y-5" data-testid="membership-step-3">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+        <div className="form-motion-in form-section-card space-y-5" data-testid="membership-step-3">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.motivation')}
           </p>
 
@@ -599,13 +519,13 @@ export function MembershipApplicationForm({
                     onClick={() => toggleSupportNeed(need)}
                     className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2.5 ${
                       checked
-                        ? 'bg-[#ECF3EE] border-[#174B3A] text-[#174B3A]'
-                        : 'bg-[#F7F8F4] border-[#D8E2DC] text-[#222C29] hover:border-[#174B3A]'
+                        ? 'bg-[#F1F6F2] border-[#174B3A] text-[#174B3A]'
+                        : 'bg-[#F6F8F5] border-[#DDE7E0] text-[#0B100D] hover:border-[#174B3A]'
                     }`}
                   >
                     <span
                       className={`h-4 w-4 rounded flex items-center justify-center border shrink-0 ${
-                        checked ? 'bg-[#174B3A] border-[#174B3A] text-white' : 'bg-white border-[#D8E2DC]'
+                        checked ? 'bg-[#174B3A] border-[#174B3A] text-white' : 'bg-white border-[#DDE7E0]'
                       }`}
                     >
                       {checked && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -642,8 +562,8 @@ export function MembershipApplicationForm({
 
       {/* PAGE 4: Pillar 5 IP Protection Note, Summary Review & Privacy Pledge */}
       {currentStep === 3 && (
-        <div className="space-y-5" data-testid="membership-step-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+        <div className="form-motion-in form-section-card space-y-5" data-testid="membership-step-4">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.review')}
           </p>
 
@@ -658,7 +578,7 @@ export function MembershipApplicationForm({
           </div>
 
           {/* Read-back Database Review Card with fast section edit buttons */}
-          <div className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-5 space-y-4">
+          <div className="rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] p-5 space-y-4">
             <h3 className="font-display text-sm font-extrabold text-[#174B3A]">
               {t('forms:reviewSummaryTitle')}
             </h3>
@@ -666,7 +586,7 @@ export function MembershipApplicationForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="rounded-lg bg-white border border-[#E6EDE9] p-3.5 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase tracking-[0.08em] text-[#D97716]">01</span>
+                  <span className="font-bold uppercase tracking-[0.08em] text-[#15803D]">01</span>
                   <button
                     type="button"
                     onClick={() => handleSelectStep(0)}
@@ -676,16 +596,14 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#222C29]">{watchedValues.fullName}</p>
-                <p className="text-[#4D5B56]">{watchedValues.email} · {watchedValues.district}</p>
-                <p className="text-[#174B3A] font-medium">
-                  {t(`forms:options.memberCategories.${watchedValues.memberCategory}`)}
-                </p>
+                <p className="font-semibold text-[#0B100D]">{watchedValues.fullName}</p>
+                <p className="text-[#4B5A52]">{watchedValues.email} · {watchedValues.district}</p>
+                <p className="text-[#4B5A52]">{watchedValues.phone} · {watchedValues.ageGroup}</p>
               </div>
 
               <div className="rounded-lg bg-white border border-[#E6EDE9] p-3.5 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase tracking-[0.08em] text-[#D97716]">02</span>
+                  <span className="font-bold uppercase tracking-[0.08em] text-[#15803D]">02</span>
                   <button
                     type="button"
                     onClick={() => handleSelectStep(1)}
@@ -695,16 +613,16 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#222C29]">
+                <p className="font-semibold text-[#0B100D]">
                   {watchedValues.schoolUniversity} ({watchedValues.graduationYear})
                 </p>
-                <p className="text-[#4D5B56]">{watchedValues.fieldOfStudy}</p>
-                <p className="text-[#4D5B56] truncate">{watchedValues.skills}</p>
+                <p className="text-[#4B5A52]">{watchedValues.fieldOfStudy}</p>
+                <p className="text-[#4B5A52] truncate">{watchedValues.skills}</p>
               </div>
 
               <div className="sm:col-span-2 rounded-lg bg-white border border-[#E6EDE9] p-3.5 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase tracking-[0.08em] text-[#D97716]">03</span>
+                  <span className="font-bold uppercase tracking-[0.08em] text-[#15803D]">03</span>
                   <button
                     type="button"
                     onClick={() => handleSelectStep(2)}
@@ -714,14 +632,14 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#222C29]">{watchedValues.careerGoal}</p>
+                <p className="font-semibold text-[#0B100D]">{watchedValues.careerGoal}</p>
                 <p className="text-[#174B3A]">{t(`forms:options.pillars.${watchedValues.primaryPillar}`)}</p>
               </div>
             </div>
           </div>
 
           {/* Data Privacy Pledge Checkbox */}
-          <div className="rounded-xl border border-[#D8E2DC] bg-[#ECF3EE] p-4 space-y-1.5">
+          <div className="rounded-xl border border-[#DDE7E0] bg-[#F1F6F2] p-4 space-y-1.5">
             <div className="flex items-start gap-3">
               <Controller
                 name="consentAccepted"
@@ -736,7 +654,7 @@ export function MembershipApplicationForm({
               />
               <Label
                 htmlFor="mem-consent"
-                className="text-xs sm:text-sm leading-relaxed font-normal text-[#222C29] cursor-pointer"
+                className="text-xs sm:text-sm leading-relaxed font-normal text-[#0B100D] cursor-pointer"
               >
                 {t('forms:labels.consent')}
               </Label>

@@ -129,13 +129,13 @@ export function LegalPage({ type }: { type: LegalDocType }) {
         breadcrumbs={[{ label: title }]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-lg border border-[#D8E2DC] bg-white p-7 sm:p-10 space-y-8">
+          <div className="rounded-lg border border-[#DDE7E0] bg-white p-7 sm:p-10 space-y-8">
             {sections.map((sec) => (
               <div key={sec.heading} className="space-y-2">
                 <h2 className="font-display text-lg font-bold text-[#174B3A]">{sec.heading}</h2>
-                <p className="text-sm sm:text-base text-[#4D5B56] leading-relaxed">{sec.body}</p>
+                <p className="text-sm sm:text-base text-[#4B5A52] leading-relaxed">{sec.body}</p>
               </div>
             ))}
           </div>

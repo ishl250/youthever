@@ -23,6 +23,7 @@ export function AdminLoginPage() {
   const [loading, setLoading] = useState(true);
   const [statusError, setStatusError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [statusRetryCount, setStatusRetryCount] = useState(0);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -36,9 +37,13 @@ export function AdminLoginPage() {
       navigate('/admin/dashboard', { replace: true });
       return;
     }
+    let cancelled = false;
+    setLoading(true);
+    setStatus(null);
     adminApi
       .getAuthStatus(adminToken)
       .then((res) => {
+        if (cancelled) return;
         setStatus(res);
         setStatusError(false);
         if (res.authenticated && res.user) {
@@ -47,19 +52,18 @@ export function AdminLoginPage() {
         }
       })
       .catch((error: unknown) => {
+        if (cancelled) return;
         console.error('Unable to verify administrator setup.', error);
         setStatusError(true);
-        setStatus({
-          adminConfigured: false,
-          hasEnvPasscode: false,
-          registrationOpen: true,
-          authenticated: false,
-          permissions: [],
-          user: null,
-        });
       })
-      .finally(() => setLoading(false));
-  }, [adminToken, navigate]);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminRestoring, adminToken, navigate, statusRetryCount]);
 
   const handleBootstrap = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,12 +103,12 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F4] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F6F8F5] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="text-sm font-bold text-[#174B3A] hover:text-[#D97716] transition-colors"
+            className="text-sm font-bold text-[#174B3A] hover:text-[#15803D] transition-colors"
           >
             ← {t('navigation:home')}
           </Link>
@@ -115,7 +119,7 @@ export function AdminLoginPage() {
           {/* Left Institutional Governance Panel matching Home page */}
           <div className="lg:col-span-5 rounded-2xl bg-[#174B3A] text-white p-7 sm:p-8 flex flex-col justify-between space-y-6">
             <div className="space-y-5">
-              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#103529]">
+              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/15 bg-[#0E3628]">
                 <ResponsiveImage
                   src={HERO_LIBRARY_IMG}
                   alt={t('dashboard:admin.loginTitle')}
@@ -125,7 +129,7 @@ export function AdminLoginPage() {
                 />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28] mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A] mb-1.5">
                   {t('dashboard:admin.brandLabel')}
                 </p>
                 <h2 className="font-display text-2xl font-extrabold text-white leading-tight">
@@ -143,31 +147,36 @@ export function AdminLoginPage() {
           </div>
 
           {/* Right Admin Credential Form */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#D8E2DC] bg-white p-7 sm:p-10 flex flex-col justify-center space-y-6">
+          <div className="lg:col-span-7 rounded-2xl border border-[#DDE7E0] bg-white p-7 sm:p-10 flex flex-col justify-center space-y-6">
             <div className="space-y-2.5">
               <div className="h-12 w-12 rounded-xl bg-[#174B3A] text-white flex items-center justify-center">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#222C29]">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B100D]">
                 {!loading && status && !status.adminConfigured
                   ? t('dashboard:admin.setupTitle')
                   : t('dashboard:admin.loginTitle')}
               </h1>
-              <p className="text-sm text-[#4D5B56] leading-relaxed">
+              <p className="text-sm text-[#4B5A52] leading-relaxed">
                 {!loading && status && !status.adminConfigured
                   ? t('dashboard:admin.setupSubtitle')
                   : t('dashboard:admin.loginSubtitle')}
               </p>
             </div>
 
-            {statusError && (
-              <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-                {t('dashboard:admin.setupStatusError')}
-              </p>
-            )}
-
             {loading ? (
-              <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+              <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
+            ) : statusError ? (
+              <div role="alert" className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+                <p>{t('dashboard:admin.apiUnavailableDescription')}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStatusRetryCount((count) => count + 1)}
+                >
+                  {t('dashboard:admin.retryConnection')}
+                </Button>
+              </div>
             ) : status && !status.adminConfigured ? (
               <form onSubmit={handleBootstrap} className="space-y-4">
                 <div className="space-y-1.5">
@@ -252,7 +261,7 @@ export function AdminLoginPage() {
             )}
 
             {status?.registrationOpen && (
-              <p className="border-t border-[#E6EDE9] pt-5 text-center text-sm text-[#4D5B56]">
+              <p className="border-t border-[#E6EDE9] pt-5 text-center text-sm text-[#4B5A52]">
                 Need administrator access?{' '}
                 <Link to="/admin/register" className="font-bold text-[#174B3A] hover:underline">
                   Create an account

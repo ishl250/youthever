@@ -117,14 +117,14 @@ export function ContactForm({
     return (
       <div className="rounded-2xl bg-[#174B3A] text-white p-7 sm:p-9" data-testid="contact-success">
         <div className="flex items-start gap-4">
-          <div className="h-11 w-11 rounded-xl bg-[#F28C28] text-[#222C29] flex items-center justify-center shrink-0">
+          <div className="h-11 w-11 rounded-xl bg-[#16A34A] text-[#0B100D] flex items-center justify-center shrink-0">
             <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="space-y-3">
             <h3 className="font-display text-xl font-extrabold text-white leading-snug">
               {t('forms:success.contactSubmitted')}
             </h3>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F28C28] tabular-nums">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#16A34A] tabular-nums">
               Ref: {sentId}
             </p>
             <div className="pt-2">
@@ -170,7 +170,7 @@ export function ContactForm({
       {/* PAGE 1: Concept Note Governance / Program Desk Selector */}
       {currentStep === 0 && (
         <div className="space-y-4" data-testid="contact-step-1">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.inquiryTopic')}
           </p>
           <Controller
@@ -193,11 +193,11 @@ export function ContactForm({
                       className={`rounded-xl border px-4 py-3.5 text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                         selected
                           ? 'bg-[#174B3A] border-[#174B3A] text-white'
-                          : 'bg-[#F7F8F4] border-[#D8E2DC] text-[#222C29] hover:border-[#174B3A] hover:bg-white'
+                          : 'bg-[#F6F8F5] border-[#DDE7E0] text-[#0B100D] hover:border-[#174B3A] hover:bg-white'
                       }`}
                     >
                       <span>{t(`forms:options.inquiryTypes.${option}`)}</span>
-                      {selected && <Check className="h-4 w-4 text-[#F28C28] shrink-0" aria-hidden="true" />}
+                      {selected && <Check className="h-4 w-4 text-[#16A34A] shrink-0" aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -210,7 +210,7 @@ export function ContactForm({
       {/* PAGE 2: Sender & Organization Identity */}
       {currentStep === 1 && (
         <div className="space-y-4" data-testid="contact-step-2">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.contactDetails')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -269,12 +269,12 @@ export function ContactForm({
       {/* PAGE 3: Subject, Message & Quick Review */}
       {currentStep === 2 && (
         <div className="space-y-4" data-testid="contact-step-3">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
             {t('forms:sections.yourMessage')}
           </p>
 
-          <div className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="text-[#222C29]">
+          <div className="rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-[#0B100D]">
               <span className="font-semibold text-[#174B3A]">
                 {t(`forms:options.inquiryTypes.${watched.inquiryType}`)}
               </span>

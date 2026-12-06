@@ -66,42 +66,42 @@ export function PillarDetailPage({ forcedPillarId }: { forcedPillarId?: PillarId
         ]}
       />
 
-      <section className="py-16 lg:py-20 bg-[#F7F8F4]">
+      <section className="py-16 lg:py-20 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-8">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716] mb-2">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
                 01
               </p>
               <h2 className="font-display text-2xl font-extrabold text-[#174B3A] mb-3">
                 {t('programs:whatWeDo.purposeLabel')}
               </h2>
-              <p className="text-base text-[#222C29] leading-relaxed">
+              <p className="text-base text-[#0B100D] leading-relaxed">
                 {t(`programs:whatWeDo.pillars.${safePillarId}.purpose`)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-8">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716] mb-2">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
                 02
               </p>
               <h2 className="font-display text-2xl font-extrabold text-[#174B3A] mb-3">
                 {t('programs:whatWeDo.approachLabel')}
               </h2>
-              <p className="text-base text-[#222C29] leading-relaxed">
+              <p className="text-base text-[#0B100D] leading-relaxed">
                 {t(`programs:whatWeDo.pillars.${safePillarId}.approach`)}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-7">
-              <h3 className="font-display text-lg font-extrabold text-[#222C29] mb-4">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-7">
+              <h3 className="font-display text-lg font-extrabold text-[#0B100D] mb-4">
                 {t('programs:whatWeDo.challengesLabel')}
               </h3>
               <ul className="space-y-3">
                 {challenges.map((item, idx) => (
-                  <li key={idx} className="text-sm text-[#4D5B56] leading-relaxed flex items-start gap-2.5">
-                    <span className="font-display text-xs font-extrabold text-[#D97716] mt-0.5 tabular-nums">
+                  <li key={idx} className="text-sm text-[#4B5A52] leading-relaxed flex items-start gap-2.5">
+                    <span className="font-display text-xs font-extrabold text-[#15803D] mt-0.5 tabular-nums">
                       0{idx + 1}
                     </span>
                     <span>{item}</span>
@@ -110,13 +110,13 @@ export function PillarDetailPage({ forcedPillarId }: { forcedPillarId?: PillarId
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-7">
-              <h3 className="font-display text-lg font-extrabold text-[#222C29] mb-4">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-7">
+              <h3 className="font-display text-lg font-extrabold text-[#0B100D] mb-4">
                 {t('programs:whatWeDo.activitiesLabel')}
               </h3>
               <ul className="space-y-3">
                 {activities.map((item, idx) => (
-                  <li key={idx} className="text-sm text-[#4D5B56] leading-relaxed flex items-start gap-2.5">
+                  <li key={idx} className="text-sm text-[#4B5A52] leading-relaxed flex items-start gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
@@ -124,14 +124,14 @@ export function PillarDetailPage({ forcedPillarId }: { forcedPillarId?: PillarId
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-7">
-              <h3 className="font-display text-lg font-extrabold text-[#222C29] mb-4">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-7">
+              <h3 className="font-display text-lg font-extrabold text-[#0B100D] mb-4">
                 {t('programs:whatWeDo.outcomesLabel')}
               </h3>
               <ul className="space-y-3">
                 {outcomes.map((item, idx) => (
-                  <li key={idx} className="text-sm text-[#4D5B56] leading-relaxed flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#D97716] shrink-0 mt-0.5" aria-hidden="true" />
+                  <li key={idx} className="text-sm text-[#4B5A52] leading-relaxed flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -141,7 +141,7 @@ export function PillarDetailPage({ forcedPillarId }: { forcedPillarId?: PillarId
 
           <div className="rounded-2xl bg-[#174B3A] text-white p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28] mb-2">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A] mb-2">
                 {t('programs:whatWeDo.participationLabel')}
               </p>
               <p className="text-base sm:text-lg text-white/90 max-w-2xl leading-relaxed">
@@ -158,7 +158,7 @@ export function PillarDetailPage({ forcedPillarId }: { forcedPillarId?: PillarId
 
           {relatedPrograms.length > 0 && (
             <div className="pt-6">
-              <h2 className="font-display text-2xl font-extrabold text-[#222C29] mb-6">
+              <h2 className="font-display text-2xl font-extrabold text-[#0B100D] mb-6">
                 {t('programs:whatWeDo.relatedPrograms')}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -46,7 +46,7 @@ export function WhatWeDoPage() {
       />
 
       {/* Five Strategic Pillars 3 + 2 Photo Showcase */}
-      <section className="py-16 lg:py-24 bg-[#F7F8F4]">
+      <section className="py-16 lg:py-24 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
             {PILLARS.map((pillarId, idx) => (
@@ -100,7 +100,7 @@ export function WhatWeDoPage() {
                 className="rounded-2xl border border-white/15 bg-white/5 p-7 flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-display text-xs font-extrabold tracking-[0.16em] text-[#F28C28] tabular-nums">
+                  <span className="font-display text-xs font-extrabold tracking-[0.16em] text-[#16A34A] tabular-nums">
                     {step.number}
                   </span>
                   <h3 className="mt-2 font-display text-xl font-extrabold text-white">

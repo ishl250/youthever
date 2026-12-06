@@ -20,14 +20,14 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
   const ctaLabel = getLocalizedText(announcement.ctaLabel, lang);
 
   return (
-    <div className="bg-[#174B3A] text-white border-b border-[#103529]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4 text-xs sm:text-sm">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-          <p className="text-white/95 font-medium truncate sm:whitespace-normal">{text}</p>
+    <div className="bg-[#174B3A] px-3 py-2 text-[#0B100D] sm:px-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white px-4 py-2.5 text-xs shadow-[0_8px_24px_rgba(11,16,13,0.16)] sm:px-5 sm:text-sm">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="truncate font-medium text-[#0B100D] sm:whitespace-normal">{text}</p>
           {ctaLabel && (
             <Link
               to={announcement.ctaLink || '/get-involved'}
-              className="inline-flex items-center gap-1 font-semibold text-[#F28C28] hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-[#15803D] hover:text-[#174B3A] hover:underline"
             >
               <span>{ctaLabel}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -38,7 +38,7 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label={t('close')}
-          className="p-1 rounded text-white/80 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
+          className="shrink-0 cursor-pointer rounded-full p-1 text-[#4B5A52] transition-colors hover:bg-[#F1F6F2] hover:text-[#174B3A]"
         >
           <X className="h-4 w-4" />
         </button>

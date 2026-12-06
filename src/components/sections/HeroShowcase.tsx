@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import {
-  getHeroKenBurnsTarget,
   getHeroLayerZIndex,
   getNextHeroIndex,
   getPrevHeroIndex,
@@ -60,92 +59,45 @@ export function HeroShowcase() {
       aria-label={t('home:hero.eyebrow')}
       className="relative overflow-hidden bg-[#174B3A] text-white"
     >
-      {/* Pre-mounted 4-image GPU compositor cross-fade & Ken Burns layer */}
-      <div aria-hidden="true" className="absolute inset-0 z-[1] overflow-hidden">
-        {HERO_IMAGES.map((src, idx) => {
-          const isActive = idx === activeIndex;
-          const isPrev = prevIndex !== null && idx === prevIndex;
-          const isVisible = isActive || isPrev;
-          const zIndex = getHeroLayerZIndex(idx, activeIndex, prevIndex);
-          const slideMeta = slidesMeta[idx];
-          const target = getHeroKenBurnsTarget(idx, isVisible, isActive, prefersReducedMotion);
-
-          return (
-            <motion.img
-              key={src}
-              src={src}
-              alt={slideMeta?.alt || t('home:hero.imageAlt')}
-              referrerPolicy="no-referrer"
-              loading="eager"
-              decoding="async"
-              initial={
-                idx === 0
-                  ? {
-                      opacity: 1,
-                      scale: prefersReducedMotion ? 1 : 1.065,
-                      x: '0%',
-                      y: '0%',
-                    }
-                  : {
-                      opacity: 0,
-                      scale: prefersReducedMotion ? 1 : 1.065,
-                      x: '0%',
-                      y: '0%',
-                    }
-              }
-              animate={target}
-              style={{ zIndex }}
-              transition={{
-                opacity: {
-                  duration: isActive ? (prefersReducedMotion ? 0.15 : 0.95) : 0,
-                  ease: [0.22, 1, 0.36, 1],
-                },
-                scale: {
-                  duration: isActive && !prefersReducedMotion ? 5.6 : 0.01,
-                  ease: 'easeOut',
-                },
-              }}
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-          );
-        })}
-      </div>
-
-      {/* Stable high-contrast institutional gradient scrims */}
+      <div aria-hidden="true" className="hero-pattern absolute inset-0 opacity-30" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[3] bg-gradient-to-r from-[#174B3A]/95 via-[#174B3A]/82 to-[#174B3A]/30"
+        className="absolute -left-24 top-16 hidden h-[420px] w-[420px] rounded-full border-[40px] border-white/5 md:block"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[3] bg-gradient-to-t from-[#174B3A]/85 via-transparent to-transparent"
+        className="absolute -bottom-28 -right-16 h-72 w-72 rounded-full bg-[#3DDC84]/15 blur-2xl"
       />
 
-      <div className="relative z-[4] mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-20 pb-14 sm:pt-24 sm:pb-14 lg:pt-28 lg:pb-16">
+      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-24 pt-12 sm:px-6 md:grid-cols-2 md:gap-10 md:pb-28 md:pt-16 lg:px-8">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="max-w-2xl"
+          transition={{ duration: 0.45 }}
+          className="min-w-0 max-w-xl text-center md:text-left"
         >
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F28C28] mb-4">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/85 ring-1 ring-white/15">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3DDC84]" />
             {t('home:hero.eyebrow')}
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-white leading-[1.08] tracking-tight text-balance">
+
+          <h1 className="font-display text-4xl font-semibold leading-[1.12] text-white text-balance sm:text-5xl lg:text-6xl">
             {t('home:hero.title')}
           </h1>
-          <p className="mt-5 text-base sm:text-lg text-white/90 leading-relaxed max-w-xl">
+
+          <p className="mx-auto mt-5 max-w-lg text-sm font-light leading-7 text-white/80 sm:text-base md:mx-0">
             {t('home:hero.description')}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild variant="accent" size="lg" className="rounded-lg">
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <Button asChild variant="accent" size="lg">
               <Link to="/get-involved">{t('home:hero.secondaryCta')}</Link>
             </Button>
             <Button
               asChild
               variant="outline"
               size="lg"
-              className="rounded-lg border-white/60 text-white hover:bg-white/15 hover:text-white"
+              className="border-white/40 text-white hover:bg-white hover:text-[#174B3A]"
             >
               <Link to="/what-we-do">
                 <span>{t('home:hero.primaryCta')}</span>
@@ -155,24 +107,93 @@ export function HeroShowcase() {
           </div>
         </motion.div>
 
-        {/* Bottom editorial 4-scene progress & controls bar */}
-        <div className="mt-14 pt-6 border-t border-white/15 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-1">
-            <p
-              aria-live="polite"
-              data-testid="hero-active-scene"
-              className="text-xs font-bold uppercase tracking-[0.12em] text-[#F28C28] tabular-nums"
+        <div className="relative mx-auto flex w-full max-w-xl min-w-0 flex-col items-center justify-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            className="absolute -top-7 right-1 z-20 h-16 w-16 -rotate-12 text-[#3DDC84] drop-shadow-[0_2px_8px_rgba(11,16,13,0.65)]"
+          >
+            <path
+              d="M17 97C38 60 72 33 108 22"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M96 15L109 22L101 35"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          <div className="relative aspect-[4/3] w-full">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-3 rounded-2xl border border-white/15"
+            />
+            <div className="relative h-full w-full overflow-hidden rounded-2xl border-[6px] border-white/20 bg-[#0E3628] shadow-2xl">
+              <div aria-hidden="true" className="absolute inset-0 z-[1] overflow-hidden rounded-2xl">
+                {HERO_IMAGES.map((src, idx) => {
+                  const isActive = idx === activeIndex;
+                  const isPrev = prevIndex !== null && idx === prevIndex;
+                  const isVisible = isActive || isPrev;
+                  const zIndex = getHeroLayerZIndex(idx, activeIndex, prevIndex);
+                  const slideMeta = slidesMeta[idx];
+
+                  return (
+                    <motion.img
+                      key={src}
+                      src={src}
+                      alt={slideMeta?.alt || t('home:hero.imageAlt')}
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      decoding="async"
+                      initial={{ opacity: idx === 0 ? 1 : 0 }}
+                      animate={{ opacity: isVisible ? (isActive ? 1 : 0) : 0 }}
+                      style={{ zIndex }}
+                      transition={{
+                        opacity: {
+                          duration: isActive ? (prefersReducedMotion ? 0.15 : 0.9) : 0,
+                          ease: [0.22, 1, 0.36, 1],
+                        },
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                  );
+                })}
+              </div>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-[2] bg-gradient-to-t from-[#0E3628]/70 via-transparent to-transparent"
+              />
+              <span
+                aria-live="polite"
+                data-testid="hero-active-scene"
+                className="absolute bottom-4 left-4 z-[3] max-w-[calc(100%-2rem)] rounded-full bg-[#0B100D]/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur-sm sm:bottom-5 sm:left-5"
+              >
+                0{activeIndex + 1} · {activeMeta.label}
+              </span>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="absolute -right-2 -top-3 z-10 inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-white p-1.5 shadow-lg sm:-right-3 sm:-top-4"
             >
-              0{activeIndex + 1} · {activeMeta.label}
-            </p>
-            <p className="text-[11px] text-white/75 italic max-w-md">
-              {t('common:representativePhotoNote')}
-            </p>
+              <img src="/yetf-logo.svg" alt="" className="h-full w-full object-contain" />
+            </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            {/* 4 interactive progress indicators */}
-            <div className="grid grid-cols-4 gap-2.5 w-full sm:w-64" role="tablist" aria-label={t('home:hero.eyebrow')}>
+          {/* Controls */}
+          <div className="mt-8 flex w-full max-w-sm flex-col items-center gap-4">
+            <div
+              className="grid w-full grid-cols-4 gap-2"
+              role="tablist"
+              aria-label={t('home:hero.eyebrow')}
+            >
               {HERO_IMAGES.map((src, idx) => {
                 const isActive = idx === activeIndex;
                 const slideMeta = slidesMeta[idx];
@@ -188,11 +209,11 @@ export function HeroShowcase() {
                         curr.active === idx ? curr : { active: idx, prev: curr.active }
                       )
                     }
-                    className="group text-left py-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F28C28] rounded"
+                    className="group cursor-pointer rounded py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DDC84]"
                   >
                     <span
-                      className={`block font-display text-[11px] font-bold tabular-nums mb-1.5 transition-colors ${
-                        isActive ? 'text-[#F28C28]' : 'text-white/65 group-hover:text-white'
+                      className={`mb-1.5 block font-display text-[10px] font-semibold tabular-nums transition-colors ${
+                        isActive ? 'text-[#86EFAC]' : 'text-white/50 group-hover:text-white'
                       }`}
                     >
                       0{idx + 1}
@@ -211,7 +232,7 @@ export function HeroShowcase() {
                             ease: 'linear',
                           }}
                           style={{ transformOrigin: 'left' }}
-                          className="block h-full w-full bg-[#F28C28]"
+                          className="block h-full w-full bg-[#3DDC84]"
                         />
                       ) : (
                         <span className="block h-full w-0 bg-white/60" />
@@ -222,8 +243,7 @@ export function HeroShowcase() {
               })}
             </div>
 
-            {/* Prev / Pause / Next controls */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label={t('home:hero.prevSlide')}
@@ -233,16 +253,16 @@ export function HeroShowcase() {
                     prev: curr.active,
                   }))
                 }
-                className="h-9 w-9 rounded-lg border border-white/25 bg-[#103529]/60 hover:bg-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white text-[#174B3A] shadow-lg transition-colors hover:bg-[#3DDC84] hover:text-[#0B100D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DDC84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#174B3A]"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 aria-label={isPaused ? t('home:hero.playSlides') : t('home:hero.pauseSlides')}
                 aria-pressed={isPaused}
                 onClick={() => setIsPaused((prev) => !prev)}
-                className="h-9 w-9 rounded-lg border border-white/25 bg-[#103529]/60 hover:bg-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 {isPaused ? (
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,14 +279,15 @@ export function HeroShowcase() {
                     prev: curr.active,
                   }))
                 }
-                className="h-9 w-9 rounded-lg border border-white/25 bg-[#103529]/60 hover:bg-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-white text-[#174B3A] shadow-lg transition-colors hover:bg-[#3DDC84] hover:text-[#0B100D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DDC84] focus-visible:ring-offset-2 focus-visible:ring-offset-[#174B3A]"
               >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
       </div>
+
     </section>
   );
 }

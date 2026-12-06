@@ -36,6 +36,15 @@ const initialForm = {
   employmentStatus: '' as '' | 'employed' | 'not-employed' | 'self-employed' | 'student',
 };
 
+const EDUCATION_OPTIONS = [
+  'primary',
+  'lower_secondary',
+  'upper_secondary',
+  'technical_vocational',
+  'university',
+  'other',
+] as const;
+
 function formatMeetingDate(value: string, language: string) {
   return new Date(value).toLocaleDateString(language === 'rw' ? 'rw-RW' : 'en-RW', {
     weekday: 'short',
@@ -61,6 +70,9 @@ export function AttendancePage() {
     publicApi
       .getMeetings()
       .then((res) => {
+        if (!Array.isArray(res.meetings)) {
+          throw new Error(t('attendance.loadFailed'));
+        }
         setMeetings(res.meetings);
         const firstOpen = res.meetings.find((meeting) => meeting.status === 'scheduled');
         if (firstOpen) setSelectedMeetingId(firstOpen.id);
@@ -125,44 +137,44 @@ export function AttendancePage() {
   };
 
   return (
-    <main className="min-h-[70vh] bg-[#F7F8F4] py-10 lg:py-16">
+    <main className="min-h-[70vh] bg-[#F6F8F5] py-10 lg:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-bold text-[#174B3A] hover:text-[#D97716]"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[#174B3A] hover:text-[#15803D]"
         >
           <ArrowLeft className="h-4 w-4" />
           {t('navigation:home')}
         </Link>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-          <section className="rounded-2xl border border-[#D8E2DC] bg-white p-5 shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-[#DDE7E0] bg-white p-5 shadow-sm sm:p-8">
             <div className="mb-7 flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#174B3A] text-white">
                 <ClipboardCheck className="h-6 w-6" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
                   {t('attendance.kicker')}
                 </p>
-                <h1 className="mt-1 font-display text-2xl font-extrabold text-[#222C29] sm:text-3xl">
+                <h1 className="mt-1 font-display text-2xl font-extrabold text-[#0B100D] sm:text-3xl">
                   {t('attendance.title')}
                 </h1>
-                <p className="mt-2 text-sm leading-relaxed text-[#4D5B56]">
+                <p className="mt-2 text-sm leading-relaxed text-[#4B5A52]">
                   {t('attendance.description')}
                 </p>
               </div>
             </div>
 
             {createdId && (
-              <div className="mb-6 rounded-xl border border-[#BFD6C7] bg-[#ECF3EE] p-4">
+              <div className="mb-6 rounded-xl border border-[#BFD6C7] bg-[#F1F6F2] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#4D5B56]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#4B5A52]">
                       {t('attendance.confirmed')}
                     </p>
                     <p className="mt-1 font-mono text-lg font-bold text-[#174B3A]">{createdId}</p>
-                    <p className="mt-1 text-xs text-[#4D5B56]">
+                    <p className="mt-1 text-xs text-[#4B5A52]">
                       {t('attendance.keepId')}
                     </p>
                   </div>
@@ -204,7 +216,7 @@ export function AttendancePage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs leading-relaxed text-[#4D5B56]">
+                <p className="text-xs leading-relaxed text-[#4B5A52]">
                   {t('attendance.meetingHelp')}
                 </p>
               </div>
@@ -260,11 +272,11 @@ export function AttendancePage() {
                     <SelectValue placeholder={t('attendance.educationPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="EC">EC</SelectItem>
-                    <SelectItem value="HEG">HEG</SelectItem>
-                    <SelectItem value="MEG">MEG</SelectItem>
-                    <SelectItem value="ACC">ACC</SelectItem>
-                    <SelectItem value="other">{t('attendance.otherEducation')}</SelectItem>
+                    {EDUCATION_OPTIONS.map((level) => (
+                      <SelectItem key={level} value={level}>
+                        {t(`attendance.educationOptions.${level}`)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 {form.education === 'other' && (
@@ -277,7 +289,7 @@ export function AttendancePage() {
                     onChange={(event) => update('otherEducation', event.target.value)}
                   />
                 )}
-                <p className="text-[11px] text-[#4D5B56]">
+                <p className="text-[11px] text-[#4B5A52]">
                   {t('attendance.educationHint')}
                 </p>
               </div>
@@ -318,12 +330,12 @@ export function AttendancePage() {
           </section>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-5">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-[#222C29]">
+                <h2 className="font-display text-lg font-bold text-[#0B100D]">
                   {t('attendance.chooseMeeting')}
                 </h2>
-                <span className="rounded-full bg-[#F7F8F4] px-2.5 py-1 text-xs font-semibold text-[#174B3A]">
+                <span className="rounded-full bg-[#F6F8F5] px-2.5 py-1 text-xs font-semibold text-[#174B3A]">
                   {meetings.length}
                 </span>
               </div>
@@ -337,19 +349,19 @@ export function AttendancePage() {
                       onClick={() => setSelectedMeetingId(meeting.id)}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         active
-                          ? 'border-[#174B3A] bg-[#ECF3EE] ring-1 ring-[#174B3A]'
-                          : 'border-[#D8E2DC] bg-white hover:border-[#174B3A]'
+                          ? 'border-[#174B3A] bg-[#F1F6F2] ring-1 ring-[#174B3A]'
+                          : 'border-[#DDE7E0] bg-white hover:border-[#174B3A]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#222C29]">{meeting.title}</span>
+                        <span className="text-sm font-semibold text-[#0B100D]">{meeting.title}</span>
                         {active && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#174B3A]" />}
                       </div>
-                      <span className="mt-2 flex items-center gap-1.5 text-xs text-[#4D5B56]">
+                      <span className="mt-2 flex items-center gap-1.5 text-xs text-[#4B5A52]">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {formatMeetingDate(meeting.meetingDate, i18n.language)}
                       </span>
-                      <span className="mt-1 flex items-center gap-1.5 text-xs text-[#4D5B56]">
+                      <span className="mt-1 flex items-center gap-1.5 text-xs text-[#4B5A52]">
                         <MapPin className="h-3.5 w-3.5" />
                         {meeting.location}
                       </span>
@@ -357,14 +369,14 @@ export function AttendancePage() {
                   );
                 })}
                 {meetings.length === 0 && (
-                  <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
+                  <p className="rounded-lg bg-[#F6F8F5] p-4 text-sm text-[#4B5A52]">
                     {t('attendance.noMeetings')}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D8E2DC] bg-[#174B3A] p-5 text-white">
+            <div className="rounded-2xl border border-[#DDE7E0] bg-[#174B3A] p-5 text-white">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Users className="h-4 w-4" />
                 {t('attendance.summary')}

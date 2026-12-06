@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Mail, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -58,7 +58,7 @@ export function AdminMembersManager() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-2xl font-bold text-[#222C29]">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">
         {t('dashboard:admin.nav.members')}
       </h1>
 
@@ -66,47 +66,111 @@ export function AdminMembersManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">
           Membership Applications ({data?.applications.length || 0})
         </h2>
-        <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-4">
+        <div className="rounded-[24px] border border-[#DDE7E0] bg-white p-5 shadow-[0_24px_70px_-58px_rgba(23,75,58,0.65)] space-y-4">
           {pagedApps.totalItems === 0 ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:noResults')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
           ) : (
-            <div className="divide-y divide-[#EEF2EE]">
+            <div className="divide-y divide-[#EFF4F0]">
               {pagedApps.items.map((app) => (
                 <div
                   key={app.id}
-                  className="py-4 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
+                  className="py-5 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
                 >
                   <div className="space-y-1.5">
-                    <div className="font-display font-bold text-[#222C29]">
-                      {app.fullName} Â·{' '}
+                    <div className="font-display font-bold text-[#0B100D]">
+                      {app.fullName} ·{' '}
                       <span className="text-[#174B3A]">
-                        {app.memberCategory ? t(`forms:options.memberCategories.${app.memberCategory}`) : app.track}
+                        {t(`forms:options.tracks.${app.track}`)}
                       </span>
                     </div>
-                    <div className="text-xs text-[#4D5B56]">
-                      {app.email} Â· {app.phone} Â· {app.district} Â· Status: <strong>{app.status}</strong>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4B5A52]">
+                      <a className="inline-flex items-center gap-1.5 text-[#174B3A] underline-offset-2 hover:underline" href={`mailto:${app.email}`}>
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        {app.email}
+                      </a>
+                      <a className="inline-flex items-center gap-1.5 text-[#174B3A] underline-offset-2 hover:underline" href={`tel:${app.phone}`}>
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        {app.phone}
+                      </a>
+                      <span>{app.district}</span>
+                      <span>{t('dashboard:admin.applicationStatus')}: <strong>{t(`dashboard:admin.applicationStatuses.${app.status}`)}</strong></span>
                     </div>
-                    {(app.schoolUniversity || app.fieldOfStudy || app.graduationYear) && (
-                      <div className="text-xs text-[#174B3A] font-medium">
-                        {app.schoolUniversity} Â· {app.fieldOfStudy} ({app.graduationYear})
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <a className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#DDE7E0] bg-[#F6F8F5] px-3 text-xs font-bold text-[#174B3A] transition-colors hover:border-[#3DDC84] hover:bg-[#E8F6ED]" href={`mailto:${app.email}`}>
+                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('dashboard:admin.contactApplicantEmail')}
+                      </a>
+                      <a className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#DDE7E0] bg-[#F6F8F5] px-3 text-xs font-bold text-[#174B3A] transition-colors hover:border-[#3DDC84] hover:bg-[#E8F6ED]" href={`tel:${app.phone}`}>
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('dashboard:admin.contactApplicantPhone')}
+                      </a>
+                    </div>
+                    {(app.ageGroup || app.educationLevel) && (
+                      <div className="text-xs text-[#4B5A52]">
+                        {[app.ageGroup, app.educationLevel].filter(Boolean).join(' · ')}
                       </div>
                     )}
+                    {(app.schoolUniversity || app.fieldOfStudy || app.graduationYear) && (
+                      <div className="text-xs text-[#174B3A] font-medium">
+                        {[app.schoolUniversity, app.fieldOfStudy, app.graduationYear].filter(Boolean).join(' · ')}
+                      </div>
+                    )}
+                    {app.organization && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.organization')}:</strong> {app.organization}
+                      </p>
+                    )}
+                    {app.representativeRole && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.representativeRole')}:</strong> {app.representativeRole}
+                      </p>
+                    )}
+                    {app.partnershipInterest && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.partnershipInterest')}:</strong> {app.partnershipInterest}
+                      </p>
+                    )}
+                    {app.mentorExpertise && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.mentorExpertise')}:</strong> {app.mentorExpertise}
+                      </p>
+                    )}
+                    {app.mentorExperience && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.mentorExperience')}:</strong> {app.mentorExperience}
+                      </p>
+                    )}
+                    {app.mentorAvailability && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.mentorAvailability')}:</strong> {app.mentorAvailability}
+                      </p>
+                    )}
+                    {app.volunteerInterest && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.volunteerInterest')}:</strong> {app.volunteerInterest}
+                      </p>
+                    )}
+                    {app.volunteerAvailability && (
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.volunteerAvailability')}:</strong> {app.volunteerAvailability}
+                      </p>
+                    )}
                     {app.careerGoal && (
-                      <p className="text-xs text-[#222C29]">
-                        <strong>Goal:</strong> {app.careerGoal}
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.careerGoal')}:</strong> {app.careerGoal}
                       </p>
                     )}
                     {app.achievementsSummary && (
-                      <p className="text-xs text-[#222C29]">
-                        <strong>Achievements:</strong> {app.achievementsSummary}
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.achievementsSummary')}:</strong> {app.achievementsSummary}
                       </p>
                     )}
                     {app.intellectualPropertyNote && (
-                      <p className="text-xs text-[#222C29]">
-                        <strong>Pillar 5 IP Note:</strong> {app.intellectualPropertyNote}
+                      <p className="text-xs text-[#0B100D]">
+                        <strong>{t('forms:labels.intellectualPropertyNote')}:</strong> {app.intellectualPropertyNote}
                       </p>
                     )}
-                    <p className="text-xs text-[#4D5B56] pt-0.5">{app.motivation}</p>
+                    <p className="text-xs text-[#4B5A52] pt-0.5">{app.motivation}</p>
                   </div>
                   <div className="flex flex-wrap gap-2 shrink-0">
                     <Button size="sm" onClick={() => reviewApp(app.id, 'approved')}>
@@ -131,19 +195,19 @@ export function AdminMembersManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">
           Registered Member Accounts ({data?.members.length || 0})
         </h2>
-        <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-4">
+        <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-4">
           {pagedMembers.totalItems === 0 ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:noResults')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
           ) : (
-            <div className="divide-y divide-[#EEF2EE]">
+            <div className="divide-y divide-[#EFF4F0]">
               {pagedMembers.items.map((m) => (
                 <div
                   key={m.id}
                   className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="font-display font-bold text-[#222C29]">{m.fullName}</div>
-                    <div className="text-xs text-[#4D5B56]">
+                    <div className="font-display font-bold text-[#0B100D]">{m.fullName}</div>
+                    <div className="text-xs text-[#4B5A52]">
                       {m.email} Â· {m.district} Â· Status: <strong>{m.status}</strong> Â· Public:{' '}
                       {m.visibility.profilePublic ? 'Opted In' : 'Private'}
                     </div>
@@ -186,7 +250,7 @@ export function AdminMentorshipInquiriesManager() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-2xl font-bold text-[#222C29]">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">
         {t('dashboard:admin.nav.mentorship')}
       </h1>
 
@@ -194,15 +258,15 @@ export function AdminMentorshipInquiriesManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">
           Mentor Candidates ({mentorApps.length})
         </h2>
-        <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-4">
+        <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-4">
           {pagedMentors.totalItems === 0 ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:noResults')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
           ) : (
-            <div className="divide-y divide-[#EEF2EE]">
+            <div className="divide-y divide-[#EFF4F0]">
               {pagedMentors.items.map((m) => (
                 <div key={m.id} className="py-4 first:pt-0 last:pb-0">
-                  <div className="font-bold text-[#222C29]">{m.fullName}</div>
-                  <div className="text-xs text-[#4D5B56]">
+                  <div className="font-bold text-[#0B100D]">{m.fullName}</div>
+                  <div className="text-xs text-[#4B5A52]">
                     {m.email} Â· {m.skills} Â· {m.status}
                   </div>
                 </div>
@@ -217,27 +281,27 @@ export function AdminMentorshipInquiriesManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">
           Contact & Partnership Inquiries ({inquiries.length})
         </h2>
-        <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-4">
+        <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-4">
           {pagedInquiries.totalItems === 0 ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:noResults')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
           ) : (
-            <div className="divide-y divide-[#EEF2EE]">
+            <div className="divide-y divide-[#EFF4F0]">
               {pagedInquiries.items.map((inq) => (
                 <div
                   key={inq.id}
                   className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="font-bold text-[#222C29]">
+                    <div className="font-bold text-[#0B100D]">
                       {inq.subject} ({inq.inquiryType})
                     </div>
-                    <div className="text-xs text-[#4D5B56]">
+                    <div className="text-xs text-[#4B5A52]">
                       {inq.fullName} Â· {inq.email}
                       {inq.phone ? ` Â· ${inq.phone}` : ''}
                       {inq.organization ? ` Â· ${inq.organization}` : ''} Â· Status:{' '}
                       <strong>{inq.status}</strong>
                     </div>
-                    <p className="text-xs text-[#222C29] mt-1">{inq.message}</p>
+                    <p className="text-xs text-[#0B100D] mt-1">{inq.message}</p>
                   </div>
                   <Button
                     size="sm"
@@ -330,11 +394,11 @@ export function AdminMediaManager() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-[#222C29]">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">
         {t('dashboard:admin.nav.media')}
       </h1>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-4">
         <h2 className="font-display text-base font-bold text-[#174B3A]">
           {editing ? 'Edit Documentary Media Asset' : 'Add Documentary Media Asset'}
         </h2>
@@ -386,14 +450,14 @@ export function AdminMediaManager() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {(data?.media || []).map((m) => (
-          <div key={m.id} className="rounded-lg border border-[#D8E2DC] bg-white overflow-hidden">
-            <div className="aspect-[4/3] bg-[#DCE9E1]">
+          <div key={m.id} className="rounded-lg border border-[#DDE7E0] bg-white overflow-hidden">
+            <div className="aspect-[4/3] bg-[#E3EFE7]">
               <ResponsiveImage src={m.url} alt={m.title} className="w-full h-full object-cover" />
             </div>
             <div className="p-4 flex items-start justify-between gap-3">
               <div>
-                <div className="font-display text-sm font-bold text-[#222C29]">{m.title}</div>
-                <p className="text-xs text-[#4D5B56] mt-1">{m.caption.en}</p>
+                <div className="font-display text-sm font-bold text-[#0B100D]">{m.title}</div>
+                <p className="text-xs text-[#4B5A52] mt-1">{m.caption.en}</p>
               </div>
               <div className="flex items-center gap-1">
                 <Button
@@ -492,11 +556,11 @@ export function AdminPartnersManager() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-[#222C29]">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">
         {t('dashboard:admin.nav.partners')}
       </h1>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-3">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-3">
         <h2 className="font-display text-base font-bold text-[#174B3A]">
           {editing ? 'Edit Partner' : 'Add Verified Partner'}
         </h2>
@@ -556,12 +620,12 @@ export function AdminPartnersManager() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.partners || []).map((p) => (
           <div key={p.id} className="p-5 flex items-center justify-between gap-4">
             <div>
-              <div className="font-display font-bold text-[#222C29]">{p.name}</div>
-              <div className="text-xs text-[#4D5B56] mt-0.5">
+              <div className="font-display font-bold text-[#0B100D]">{p.name}</div>
+              <div className="text-xs text-[#4B5A52] mt-0.5">
                 {p.sector.en} Â· {p.verifiedStatus}
               </div>
             </div>
@@ -650,7 +714,7 @@ export function AdminSettingsManager() {
 
   if (!settings) {
     return (
-      <p className="text-sm text-[#4D5B56]">
+      <p className="text-sm text-[#4B5A52]">
         {t('common:loading')}
       </p>
     );
@@ -765,11 +829,11 @@ export function AdminSettingsManager() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <h1 className="font-display text-2xl font-bold text-[#222C29]">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">
         {t('dashboard:admin.nav.settings')}
       </h1>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-4">
         <h2 className="font-display text-lg font-bold text-[#174B3A]">Announcement Bar & Contact</h2>
         <div className="flex flex-wrap items-center gap-6">
           <div className="flex items-center gap-3">
@@ -828,13 +892,13 @@ export function AdminSettingsManager() {
         <Button onClick={saveSettings}>{t('common:save')}</Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-4">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#174B3A]">
               {t('dashboard:admin.registration.title')}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#4D5B56]">
+            <p className="mt-1 text-sm leading-relaxed text-[#4B5A52]">
               {settings.adminRegistrationLockedByEnv
                 ? t('dashboard:admin.registration.environmentLocked')
                 : adminRegistrationOpen
@@ -870,11 +934,11 @@ export function AdminSettingsManager() {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-5">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-5">
         <h2 className="font-display text-lg font-bold text-[#174B3A]">Administrators & Permissions</h2>
 
         {!canManageAdmins ? (
-          <p className="rounded-lg bg-[#F7F8F4] p-4 text-sm text-[#4D5B56]">
+          <p className="rounded-lg bg-[#F6F8F5] p-4 text-sm text-[#4B5A52]">
             Your role can update site settings but cannot manage administrator accounts or roles.
           </p>
         ) : (
@@ -886,19 +950,19 @@ export function AdminSettingsManager() {
                   New role
                 </Button>
               </div>
-              <div className="divide-y divide-[#EEF2EE] rounded-lg border border-[#EEF2EE]">
+              <div className="divide-y divide-[#EFF4F0] rounded-lg border border-[#EFF4F0]">
                 {roles.map((role) => (
                   <div key={role.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-semibold text-[#222C29]">
+                      <p className="text-sm font-semibold text-[#0B100D]">
                         {role.name}{' '}
                         {role.isSystem && (
-                          <span className="ml-1 rounded bg-[#ECF3EE] px-1.5 py-0.5 text-[10px] uppercase text-[#174B3A]">
+                          <span className="ml-1 rounded bg-[#F1F6F2] px-1.5 py-0.5 text-[10px] uppercase text-[#174B3A]">
                             built-in
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-[#4D5B56]">
+                      <p className="text-xs text-[#4B5A52]">
                         {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'} · {role.description || 'Custom access'}
                       </p>
                     </div>
@@ -942,7 +1006,7 @@ export function AdminSettingsManager() {
                 ))}
               </div>
 
-              <div className="rounded-lg border border-[#D8E2DC] bg-[#F7F8F4] p-4 space-y-3">
+              <div className="rounded-lg border border-[#DDE7E0] bg-[#F6F8F5] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-[#174B3A]">
                     {editingRole ? `Edit ${editingRole.name}` : 'Create a custom role'}
@@ -965,7 +1029,7 @@ export function AdminSettingsManager() {
                   {ADMIN_PERMISSIONS.map((permission) => (
                     <label
                       key={permission.key}
-                      className="flex items-start gap-2 rounded-md border border-[#E6EDE9] bg-white p-2.5 text-xs text-[#222C29]"
+                      className="flex items-start gap-2 rounded-md border border-[#E6EDE9] bg-white p-2.5 text-xs text-[#0B100D]"
                     >
                       <Checkbox
                         checked={rolePermissions.includes(permission.key)}
@@ -973,7 +1037,7 @@ export function AdminSettingsManager() {
                       />
                       <span>
                         <span className="block font-semibold">{permission.label}</span>
-                        <span className="block text-[#4D5B56]">{permission.description}</span>
+                        <span className="block text-[#4B5A52]">{permission.description}</span>
                       </span>
                     </label>
                   ))}
@@ -989,14 +1053,14 @@ export function AdminSettingsManager() {
               </div>
             </div>
 
-            <div className="border-t border-[#EEF2EE] pt-5 space-y-3">
+            <div className="border-t border-[#EFF4F0] pt-5 space-y-3">
               <h3 className="text-sm font-bold uppercase tracking-wide text-[#174B3A]">Administrator accounts</h3>
-              <div className="divide-y divide-[#EEF2EE]">
+              <div className="divide-y divide-[#EFF4F0]">
                 {(data?.admins || []).map((a) => (
                   <div key={a.id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#222C29]">{a.name} ({a.email})</p>
-                      <p className="text-xs text-[#4D5B56]">{a.status === 'suspended' ? 'Suspended' : 'Active'}</p>
+                      <p className="truncate font-semibold text-[#0B100D]">{a.name} ({a.email})</p>
+                      <p className="text-xs text-[#4B5A52]">{a.status === 'suspended' ? 'Suspended' : 'Active'}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Select
@@ -1042,7 +1106,7 @@ export function AdminSettingsManager() {
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-1 gap-3 border-t border-[#EEF2EE] pt-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 border-t border-[#EFF4F0] pt-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Input placeholder="Full Name" value={newAdmName} onChange={(e) => setNewAdmName(e.target.value)} />
                 <Input placeholder="Email" value={newAdmEmail} onChange={(e) => setNewAdmEmail(e.target.value)} />
                 <Select value={newAdmRole} onValueChange={setNewAdmRole}>

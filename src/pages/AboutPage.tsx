@@ -89,17 +89,17 @@ export function AboutPage() {
                 kicker={t('about:ourStory.kicker')}
                 title={t('about:ourStory.title')}
               />
-              <p className="text-base text-[#4D5B56] leading-relaxed">{t('about:ourStory.p1')}</p>
-              <p className="text-base text-[#4D5B56] leading-relaxed">{t('about:ourStory.p2')}</p>
+              <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p1')}</p>
+              <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p2')}</p>
 
-              <div className="pt-6 border-t border-[#D8E2DC]">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716] mb-2">
+              <div className="pt-6 border-t border-[#DDE7E0]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
                   {t('about:whoWeAre.kicker')}
                 </p>
-                <h2 className="font-display text-2xl font-extrabold text-[#222C29] mb-3">
+                <h2 className="font-display text-2xl font-extrabold text-[#0B100D] mb-3">
                   {t('about:whoWeAre.title')}
                 </h2>
-                <p className="text-base text-[#4D5B56] leading-relaxed">{t('about:whoWeAre.p1')}</p>
+                <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:whoWeAre.p1')}</p>
               </div>
             </div>
 
@@ -107,7 +107,7 @@ export function AboutPage() {
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-end">
               <div className="sm:col-span-7">
                 <div className="relative pb-6 pl-0 sm:pl-4">
-                  <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+                  <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-[#DDE7E0] bg-[#E3EFE7]">
                     <ResponsiveImage
                       src={LEADERSHIP_IMG}
                       alt={t('about:mosaic.primaryAlt')}
@@ -128,7 +128,7 @@ export function AboutPage() {
               </div>
 
               <div className="sm:col-span-5 space-y-4">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#DDE7E0] bg-[#E3EFE7]">
                   <ResponsiveImage
                     src={ENTREPRENEURS_IMG}
                     alt={t('about:mosaic.secondaryAlt')}
@@ -137,7 +137,7 @@ export function AboutPage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <p className="text-xs text-[#4D5B56] italic leading-relaxed">
+                <p className="text-xs text-[#4B5A52] italic leading-relaxed">
                   {t('common:representativePhotoNote')}
                 </p>
               </div>
@@ -147,9 +147,9 @@ export function AboutPage() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="py-16 lg:py-20 bg-[#F7F8F4] border-y border-[#D8E2DC]">
+      <section className="py-16 lg:py-20 bg-[#F6F8F5] border-y border-[#DDE7E0]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="rounded-2xl border border-[#D8E2DC] bg-[#ECF3EE] p-8 sm:p-10 flex flex-col justify-between gap-4">
+          <div className="rounded-2xl border border-[#DDE7E0] bg-[#F1F6F2] p-8 sm:p-10 flex flex-col justify-between gap-4">
             <div className="h-12 w-12 rounded-xl bg-[#174B3A] text-white flex items-center justify-center">
               <Eye className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -157,21 +157,21 @@ export function AboutPage() {
               <h2 className="font-display text-2xl font-extrabold text-[#174B3A] mb-3">
                 {t('about:visionMission.visionTitle')}
               </h2>
-              <p className="text-base text-[#222C29] leading-relaxed">
+              <p className="text-base text-[#0B100D] leading-relaxed">
                 {t('about:visionMission.visionBody')}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#D8E2DC] bg-white p-8 sm:p-10 flex flex-col justify-between gap-4">
-            <div className="h-12 w-12 rounded-xl bg-[#F28C28] text-[#222C29] flex items-center justify-center">
+          <div className="rounded-2xl border border-[#DDE7E0] bg-white p-8 sm:p-10 flex flex-col justify-between gap-4">
+            <div className="h-12 w-12 rounded-xl bg-[#16A34A] text-[#0B100D] flex items-center justify-center">
               <Target className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="font-display text-2xl font-extrabold text-[#174B3A] mb-3">
                 {t('about:visionMission.missionTitle')}
               </h2>
-              <p className="text-base text-[#222C29] leading-relaxed">
+              <p className="text-base text-[#0B100D] leading-relaxed">
                 {t('about:visionMission.missionBody')}
               </p>
             </div>
@@ -190,11 +190,11 @@ export function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
             {coreValues.map((val, idx) => {
               const Icon = VALUE_ICONS[idx % VALUE_ICONS.length];
-              const isOrange = idx % 2 === 0;
+              const isGreen = idx % 2 === 0;
               return (
                 <div
                   key={val.key}
-                  className={`rounded-2xl border border-[#D8E2DC] bg-[#F7F8F4] p-7 flex flex-col justify-between ${
+                  className={`rounded-2xl border border-[#DDE7E0] bg-[#F6F8F5] p-7 flex flex-col justify-between ${
                     idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'
                   }`}
                 >
@@ -202,21 +202,21 @@ export function AboutPage() {
                     <div className="flex items-center justify-between mb-5">
                       <div
                         className={`h-11 w-11 rounded-xl flex items-center justify-center ${
-                          isOrange
-                            ? 'bg-[#F28C28] text-[#222C29]'
+                          isGreen
+                            ? 'bg-[#16A34A] text-[#0B100D]'
                             : 'bg-[#174B3A] text-white'
                         }`}
                       >
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <span className="font-display text-xs font-extrabold tracking-[0.14em] tabular-nums text-[#D97716]">
+                      <span className="font-display text-xs font-extrabold tracking-[0.14em] tabular-nums text-[#15803D]">
                         0{idx + 1}
                       </span>
                     </div>
-                    <h3 className="font-display text-xl font-extrabold text-[#222C29] mb-2">
+                    <h3 className="font-display text-xl font-extrabold text-[#0B100D] mb-2">
                       {val.title}
                     </h3>
-                    <p className="text-sm text-[#4D5B56] leading-relaxed">{val.description}</p>
+                    <p className="text-sm text-[#4B5A52] leading-relaxed">{val.description}</p>
                   </div>
                 </div>
               );
@@ -226,7 +226,7 @@ export function AboutPage() {
       </section>
 
       {/* Founding Principles & History */}
-      <section className="py-16 lg:py-20 bg-[#F7F8F4] border-y border-[#D8E2DC]">
+      <section className="py-16 lg:py-20 bg-[#F6F8F5] border-y border-[#DDE7E0]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div>
             <SectionHeading
@@ -238,10 +238,10 @@ export function AboutPage() {
               {principles.map((p, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-3.5 rounded-2xl border border-[#D8E2DC] bg-white p-5"
+                  className="flex items-start gap-3.5 rounded-2xl border border-[#DDE7E0] bg-white p-5"
                 >
                   <CheckCircle2 className="h-5 w-5 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span className="text-sm sm:text-base text-[#222C29] leading-relaxed">{p}</span>
+                  <span className="text-sm sm:text-base text-[#0B100D] leading-relaxed">{p}</span>
                 </li>
               ))}
             </ul>
@@ -255,14 +255,14 @@ export function AboutPage() {
             />
             <div className="space-y-4">
               {historyItems.map((item, idx) => (
-                <div key={idx} className="rounded-2xl border border-[#D8E2DC] bg-white p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#D97716] mb-1.5">
+                <div key={idx} className="rounded-2xl border border-[#DDE7E0] bg-white p-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#15803D] mb-1.5">
                     0{idx + 1} · {item.phase}
                   </p>
-                  <h3 className="font-display text-lg font-extrabold text-[#222C29] mb-1.5">
+                  <h3 className="font-display text-lg font-extrabold text-[#0B100D] mb-1.5">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-[#4D5B56] leading-relaxed">{item.description}</p>
+                  <p className="text-sm text-[#4B5A52] leading-relaxed">{item.description}</p>
                 </div>
               ))}
             </div>
@@ -280,7 +280,7 @@ export function AboutPage() {
                 title={t('about:team.title')}
                 subtitle={t('about:team.subtitle')}
               />
-              <div className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-4 flex items-start gap-3 text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
+              <div className="rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] p-4 flex items-start gap-3 text-xs sm:text-sm text-[#4B5A52] leading-relaxed">
                 <Info className="h-4 w-4 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{t('about:team.privacyNotice')}</span>
               </div>
@@ -303,7 +303,7 @@ export function AboutPage() {
             </div>
 
             <div className="lg:col-span-5 space-y-2.5">
-              <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#DDE7E0] bg-[#E3EFE7]">
                 <ResponsiveImage
                   src={HERO_LIBRARY_IMG}
                   alt={t('home:hero.imageAlt')}
@@ -312,7 +312,7 @@ export function AboutPage() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <p className="text-xs text-[#4D5B56] italic">
+              <p className="text-xs text-[#4B5A52] italic">
                 {t('common:representativePhotoNote')}
               </p>
             </div>
@@ -331,8 +331,8 @@ export function AboutPage() {
           </div>
 
           {publicMembers.length > 0 && (
-            <div className="pt-4 border-t border-[#D8E2DC]">
-              <h3 className="font-display text-lg font-extrabold text-[#222C29] mb-5">
+            <div className="pt-4 border-t border-[#DDE7E0]">
+              <h3 className="font-display text-lg font-extrabold text-[#0B100D] mb-5">
                 {t('about:team.optedInTitle')}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -349,7 +349,7 @@ export function AboutPage() {
       <section className="py-16 lg:py-20 bg-[#174B3A] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="rounded-2xl border border-white/15 bg-white/5 p-8 sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28] mb-2">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A] mb-2">
               {t('about:governance.kicker')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-4">

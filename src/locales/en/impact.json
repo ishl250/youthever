@@ -18,6 +18,14 @@
     "contactPrompt": "Have questions about our verified impact or partnerships?",
     "contactCta": "Contact Us Now"
   },
+  "roadmap": {
+    "kicker": "Our impact framework",
+    "title": "Five pillars. One connected path forward.",
+    "description": "Explore how our strategic pillars turn youth potential into practical pathways. Counts show verified projects and approved programs currently published in our registry.",
+    "phaseLabel": "Pillar {{number}}",
+    "recordCount": "verified records",
+    "scrollHint": "Explore all five pillars"
+  },
   "sections": {
     "completedProjects": "Documented & Completed Projects",
     "achievements": "Institutional Milestones",

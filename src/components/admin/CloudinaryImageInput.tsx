@@ -67,7 +67,7 @@ export function CloudinaryImageInput({
       <div className="flex flex-wrap items-center gap-2">
         <label
           htmlFor={inputId}
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#D8E2DC] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:bg-[#ECF3EE]"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#DDE7E0] bg-white px-3 text-xs font-semibold text-[#174B3A] hover:bg-[#F1F6F2]"
         >
           <UploadCloud className="h-4 w-4" aria-hidden="true" />
           <span>
@@ -98,7 +98,7 @@ export function CloudinaryImageInput({
         )}
       </div>
       {value ? (
-        <div className="aspect-[16/9] w-full max-w-xs overflow-hidden rounded-lg border border-[#D8E2DC] bg-[#ECF3EE]">
+        <div className="aspect-[16/9] w-full max-w-xs overflow-hidden rounded-lg border border-[#DDE7E0] bg-[#F1F6F2]">
           <ResponsiveImage
             src={value}
             alt={label}
@@ -111,7 +111,7 @@ export function CloudinaryImageInput({
           />
         </div>
       ) : (
-        <p className="text-xs text-[#4D5B56]">{t('dashboard:admin.imageUpload.instructions')}</p>
+        <p className="text-xs text-[#4B5A52]">{t('dashboard:admin.imageUpload.instructions')}</p>
       )}
     </div>
   );

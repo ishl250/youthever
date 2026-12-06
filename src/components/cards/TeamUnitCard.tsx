@@ -41,52 +41,57 @@ export function TeamUnitCard({
 
   return (
     <article
-      className={`rounded-2xl border border-[#D8E2DC] p-7 sm:p-8 flex flex-col justify-between transition-colors hover:border-[#174B3A] ${
-        surface === 'white' ? 'bg-white' : 'bg-[#F7F8F4]'
+      style={{ animationDelay: `${index * 100}ms` }}
+      className={`team-unit-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E6EDE8] p-7 hover:-translate-y-1.5 hover:border-[#3DDC84] hover:shadow-[0_28px_70px_-45px_rgba(23,75,58,0.65)] focus-within:border-[#3DDC84] focus-within:shadow-[0_28px_70px_-45px_rgba(23,75,58,0.65)] sm:p-8 ${
+        surface === 'white' ? 'bg-white' : 'bg-[#F6F8F5]'
       }`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-4 mb-5">
-          <div className="flex items-center gap-2.5 pt-1">
-            <span className="font-display text-sm font-extrabold tracking-[0.14em] tabular-nums text-[#D97716]">
-              0{index + 1}
-            </span>
-            <span aria-hidden="true" className="text-[#C5D2CA]">
-              ·
-            </span>
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#174B3A]">
-              {unit.role}
-            </span>
+      <div className="relative z-10 flex h-full flex-col justify-between">
+        <div>
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div className="flex items-center gap-2.5 pt-1">
+              <span className="font-display text-sm font-semibold tabular-nums text-[#15803D]">
+                0{index + 1}
+              </span>
+              <span aria-hidden="true" className="text-[#C5D2CA]">
+                ·
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#174B3A]">
+                {unit.role}
+              </span>
+            </div>
+
+            <div
+              className={`team-unit-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                isDarkAccent
+                  ? 'bg-[#174B3A] text-[#3DDC84]'
+                  : 'bg-[#E8F6ED] text-[#174B3A]'
+              }`}
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </div>
           </div>
 
-          <div
-            className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
-              isDarkAccent
-                ? 'bg-[#174B3A] text-white'
-                : 'bg-[#F28C28] text-[#222C29]'
-            }`}
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <h3 className="mb-3 font-display text-xl font-bold leading-snug text-[#0B100D]">
+            {unit.title}
+          </h3>
+          <p className="max-w-[56ch] text-sm leading-relaxed text-[#4B5A52] sm:text-base">
+            {unit.description}
+          </p>
         </div>
 
-        <h3 className="font-display text-xl sm:text-[1.35rem] font-extrabold text-[#222C29] leading-snug mb-3">
-          {unit.title}
-        </h3>
-        <p className="text-sm sm:text-base text-[#4D5B56] leading-relaxed max-w-[56ch]">
-          {unit.description}
-        </p>
-      </div>
-
-      <div className="mt-7 pt-5 border-t border-[#D8E2DC] flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-[#174B3A]">{unit.focus}</span>
-        <Link
-          to={targetRoute}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97716] hover:text-[#174B3A] transition-colors whitespace-nowrap shrink-0"
-        >
-          <span>{actionLabel}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6EDE8] pt-5">
+          <span className="max-w-full rounded-full bg-[#E8F6ED] px-3 py-1.5 text-xs font-bold text-[#174B3A]">
+            {unit.focus}
+          </span>
+          <Link
+            to={targetRoute}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#15803D] transition-all hover:gap-2.5 hover:text-[#174B3A]"
+          >
+            <span>{actionLabel}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -114,24 +119,24 @@ export function OptedInMemberCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-[#D8E2DC] p-6 flex items-start gap-4 ${
-        surface === 'white' ? 'bg-white' : 'bg-[#F7F8F4]'
+      className={`opted-member-card flex items-start gap-4 rounded-2xl border border-[#E6EDE8] p-6 ${
+        surface === 'white' ? 'bg-white' : 'bg-[#F6F8F5]'
       }`}
     >
       <div
         aria-hidden="true"
-        className="h-11 w-11 rounded-xl bg-[#174B3A] text-white font-display text-sm font-extrabold flex items-center justify-center shrink-0"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#174B3A] font-display text-sm font-semibold text-[#3DDC84]"
       >
         {getInitials(member.fullName)}
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#D97716]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#15803D]">
           {member.role} · {member.district}
         </p>
-        <h4 className="mt-1 font-display text-base font-extrabold text-[#222C29] truncate">
+        <h4 className="mt-1 truncate font-display text-base font-semibold text-[#0B100D]">
           {member.fullName}
         </h4>
-        <p className="mt-1 text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
+        <p className="mt-1 text-xs leading-relaxed text-[#4B5A52] sm:text-sm">
           {member.headline}
         </p>
       </div>

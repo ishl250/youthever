@@ -15,7 +15,7 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-[#222C29]/60 backdrop-blur-[1px] transition-opacity',
+      'fixed inset-0 z-50 bg-[#0B100D]/60 backdrop-blur-[1px] transition-opacity',
       className
     )}
     {...props}
@@ -32,7 +32,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border border-[#D8E2DC] bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto',
+        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border border-[#DDE7E0] bg-white p-6 shadow-lg max-h-[90vh] overflow-y-auto',
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label={closeLabel}
-        className="absolute right-4 top-4 rounded-md p-1.5 text-[#4D5B56] hover:bg-[#DCE9E1] hover:text-[#174B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A]"
+        className="absolute right-4 top-4 rounded-md p-1.5 text-[#4B5A52] hover:bg-[#E3EFE7] hover:text-[#174B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A]"
       >
         <X className="h-4 w-4" />
       </DialogPrimitive.Close>
@@ -59,7 +59,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('font-display text-lg font-bold leading-snug text-[#222C29]', className)}
+    className={cn('font-display text-lg font-bold leading-snug text-[#0B100D]', className)}
     {...props}
   />
 ));
@@ -71,7 +71,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-sm text-[#4D5B56]', className)}
+    className={cn('text-sm text-[#4B5A52]', className)}
     {...props}
   />
 ));

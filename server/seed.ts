@@ -83,11 +83,10 @@ async function seedAdminFromEnvironment(): Promise<void> {
 export async function seedDatabase(): Promise<void> {
   await ensureDefaultAdminRoles();
   const force = process.env.SEED_DATABASE === 'true';
-  const hasContent = (await PageModel.estimatedDocumentCount()) > 0;
 
-  if (!hasContent || force) {
+  if (force) {
     await seedBaselineContent();
-    console.log(force ? 'Baseline content upserted (SEED_DATABASE=true)' : 'Baseline content seeded');
+    console.log('Baseline content upserted (SEED_DATABASE=true)');
   }
 
   await seedAdminFromEnvironment();

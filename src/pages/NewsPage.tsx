@@ -52,7 +52,7 @@ export function NewsPage() {
         breadcrumbs={[{ label: t('navigation:news') }]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('news:kicker')}>
@@ -66,7 +66,7 @@ export function NewsPage() {
                     'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap',
                     category === cat
                       ? 'bg-[#174B3A] text-white border-[#174B3A]'
-                      : 'bg-white text-[#4D5B56] border-[#D8E2DC] hover:border-[#174B3A] hover:text-[#174B3A]'
+                      : 'bg-white text-[#4B5A52] border-[#DDE7E0] hover:border-[#174B3A] hover:text-[#174B3A]'
                   )}
                 >
                   {t(`news:categories.${cat}`)}
@@ -76,7 +76,7 @@ export function NewsPage() {
 
             <div className="relative w-full lg:w-72 shrink-0">
               <Search
-                className="h-4 w-4 text-[#4D5B56] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="h-4 w-4 text-[#4B5A52] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <Input
@@ -91,16 +91,16 @@ export function NewsPage() {
           </div>
 
           {isLoading ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
           ) : articles.length === 0 ? (
-            <div className="rounded-lg border border-[#D8E2DC] bg-white p-10 text-center">
-              <p className="text-sm text-[#4D5B56]">{t('common:noResults')}</p>
+            <div className="rounded-lg border border-[#DDE7E0] bg-white p-10 text-center">
+              <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
             </div>
           ) : (
             <>
               {featured && (
-                <article className="grid grid-cols-1 lg:grid-cols-12 rounded-lg border border-[#D8E2DC] bg-white overflow-hidden">
-                  <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto bg-[#DCE9E1]">
+                <article className="grid grid-cols-1 lg:grid-cols-12 rounded-lg border border-[#DDE7E0] bg-white overflow-hidden">
+                  <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto bg-[#E3EFE7]">
                     <ResponsiveImage
                       src={featured.imageUrl}
                       alt={getLocalizedText(featured.imageCaption, lang)}
@@ -110,8 +110,8 @@ export function NewsPage() {
                   </div>
                   <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between">
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#4D5B56] mb-3">
-                        <span className="font-semibold text-[#F28C28]">{t('news:featuredLabel')}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-[#4B5A52] mb-3">
+                        <span className="font-semibold text-[#16A34A]">{t('news:featuredLabel')}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-semibold text-[#174B3A]">
                           {t(`news:categories.${featured.category}`)}
@@ -121,14 +121,14 @@ export function NewsPage() {
                           {formatLocalizedDate(featured.publishedAt, lang)}
                         </time>
                       </div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#222C29] leading-tight mb-3">
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B100D] leading-tight mb-3">
                         {getLocalizedText(featured.title, lang)}
                       </h2>
-                      <p className="text-base text-[#4D5B56] leading-relaxed">
+                      <p className="text-base text-[#4B5A52] leading-relaxed">
                         {getLocalizedText(featured.excerpt, lang)}
                       </p>
                     </div>
-                    <div className="mt-6 pt-4 border-t border-[#EEF2EE]">
+                    <div className="mt-6 pt-4 border-t border-[#EFF4F0]">
                       <Link
                         to={`/news/${featured.slug}`}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174B3A] hover:underline"

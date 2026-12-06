@@ -43,9 +43,9 @@ import type {
 function BilingualIndicator({ enOk, rwOk }: { enOk: boolean; rwOk: boolean }) {
   const { t } = useTranslation('dashboard');
   return (
-    <span className="text-xs font-medium text-[#4D5B56]">
+    <span className="text-xs font-medium text-[#4B5A52]">
       {enOk ? t('admin.enReady') : 'EN Missing'} ·{' '}
-      <span className={rwOk ? 'text-[#174B3A]' : 'text-[#D97716] font-semibold'}>
+      <span className={rwOk ? 'text-[#174B3A]' : 'text-[#15803D] font-semibold'}>
         {rwOk ? t('admin.rwReady') : t('admin.rwMissing')}
       </span>
     </span>
@@ -102,7 +102,7 @@ export function AdminPagesManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.pages')}
         </h1>
         <Button onClick={() => openEditor()}>
@@ -111,7 +111,7 @@ export function AdminPagesManager() {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.pages || []).map((p) => {
           const comp = computeTranslationCompleteness([
             { key: 'title', value: p.title },
@@ -120,8 +120,8 @@ export function AdminPagesManager() {
           return (
             <div key={p.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="font-display font-bold text-[#222C29]">{p.title.en}</div>
-                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                <div className="font-display font-bold text-[#0B100D]">{p.title.en}</div>
+                <div className="text-xs text-[#4B5A52] mt-1 flex flex-wrap gap-2">
                   <span>/{p.slug}</span>
                   <span>·</span>
                   <span>{p.status}</span>
@@ -269,7 +269,7 @@ export function AdminProgramsManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.programs')}
         </h1>
         <Button onClick={() => openEditor()}>
@@ -278,7 +278,7 @@ export function AdminProgramsManager() {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.programs || []).map((p) => {
           const comp = computeTranslationCompleteness([
             { key: 'title', value: p.title },
@@ -287,8 +287,8 @@ export function AdminProgramsManager() {
           return (
             <div key={p.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="font-display font-bold text-[#222C29]">{p.title.en}</div>
-                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                <div className="font-display font-bold text-[#0B100D]">{p.title.en}</div>
+                <div className="text-xs text-[#4B5A52] mt-1 flex flex-wrap gap-2">
                   <span>{p.approvalStatus}</span>
                   <span>·</span>
                   <span>{p.approvedByBoard ? 'Board Approved' : 'Internal Proposal'}</span>
@@ -403,7 +403,7 @@ export function AdminProgramsManager() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EEF2EE]">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#EFF4F0]">
             <div className="flex items-center gap-3">
               <Switch checked={approvedByBoard} onCheckedChange={setApprovedByBoard} id="board-app" />
               <Label htmlFor="board-app">Board Authorized for Public Display</Label>
@@ -467,7 +467,7 @@ export function AdminProjectsManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.projects')}
         </h1>
         <Button onClick={() => openEditor()}>
@@ -475,12 +475,12 @@ export function AdminProjectsManager() {
           <span>{t('dashboard:admin.createNew')}</span>
         </Button>
       </div>
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.projects || []).map((proj) => (
           <div key={proj.id} className="p-5 flex items-center justify-between gap-4">
             <div>
-              <div className="font-display font-bold text-[#222C29]">{proj.title.en}</div>
-              <div className="text-xs text-[#4D5B56] mt-1">
+              <div className="font-display font-bold text-[#0B100D]">{proj.title.en}</div>
+              <div className="text-xs text-[#4B5A52] mt-1">
                 {proj.status} · {proj.verified ? 'Verified Public Record' : 'Unverified Draft'}
               </div>
             </div>
@@ -612,7 +612,7 @@ export function AdminNewsManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.news')}
         </h1>
         <Button onClick={() => openEditor()}>
@@ -621,7 +621,7 @@ export function AdminNewsManager() {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.news || []).map((n) => {
           const comp = computeTranslationCompleteness([
             { key: 'title', value: n.title },
@@ -630,8 +630,8 @@ export function AdminNewsManager() {
           return (
             <div key={n.id} className="p-5 flex items-center justify-between gap-4">
               <div>
-                <div className="font-display font-bold text-[#222C29]">{n.title.en}</div>
-                <div className="text-xs text-[#4D5B56] mt-1 flex flex-wrap gap-2">
+                <div className="font-display font-bold text-[#0B100D]">{n.title.en}</div>
+                <div className="text-xs text-[#4B5A52] mt-1 flex flex-wrap gap-2">
                   <span>{n.category}</span>
                   <span>·</span>
                   <span>{n.status}</span>
@@ -811,7 +811,7 @@ export function AdminOpportunitiesManager() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-[#222C29]">
+        <h1 className="font-display text-2xl font-bold text-[#0B100D]">
           {t('dashboard:admin.nav.opportunities')}
         </h1>
         <Button onClick={() => openEditor()}>
@@ -819,12 +819,12 @@ export function AdminOpportunitiesManager() {
           <span>{t('dashboard:admin.createNew')}</span>
         </Button>
       </div>
-      <div className="rounded-lg border border-[#D8E2DC] bg-white divide-y divide-[#EEF2EE]">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
         {(data?.opportunities || []).map((o) => (
           <div key={o.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="font-display font-bold text-[#222C29]">{o.title.en}</div>
-              <div className="text-xs text-[#4D5B56] mt-1">
+              <div className="font-display font-bold text-[#0B100D]">{o.title.en}</div>
+              <div className="text-xs text-[#4B5A52] mt-1">
                 {o.category} · {o.organization} · {o.deadline}
               </div>
             </div>
@@ -834,8 +834,8 @@ export function AdminOpportunitiesManager() {
                   o.status === 'open'
                     ? 'bg-green-100 text-green-800'
                     : o.status === 'closed'
-                      ? 'bg-[#EEF2EE] text-[#4D5B56]'
-                      : 'bg-amber-100 text-amber-800'
+                      ? 'bg-[#EFF4F0] text-[#4B5A52]'
+                      : 'bg-[#E8F6ED] text-[#15803D]'
                 }`}
               >
                 {o.status}

@@ -15,22 +15,22 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-md border border-[#D8E2DC] bg-[#F7F8F4] p-0.5 shrink-0',
+        'inline-flex shrink-0 items-center rounded-full border border-[#E6EDE8] bg-[#F1F6F2] p-0.5',
         className
       )}
       role="group"
       aria-label={t('switchLanguage')}
     >
-      <Globe className="h-3.5 w-3.5 text-[#4D5B56] ml-2 mr-1 hidden sm:block" aria-hidden="true" />
+      <Globe className="ml-2 mr-1 hidden h-3.5 w-3.5 text-[#4B5A52] sm:block" aria-hidden="true" />
       <button
         type="button"
         onClick={() => setLanguage('en')}
         aria-pressed={currentLang === 'en'}
         className={cn(
-          'px-1.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap sm:px-2.5',
+          'cursor-pointer whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5',
           currentLang === 'en'
             ? 'bg-[#174B3A] text-white'
-            : 'text-[#4D5B56] hover:text-[#174B3A]'
+            : 'text-[#4B5A52] hover:text-[#174B3A]'
         )}
       >
         EN
@@ -40,10 +40,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         onClick={() => setLanguage('rw')}
         aria-pressed={currentLang === 'rw'}
         className={cn(
-          'px-1.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap sm:px-2.5',
+          'cursor-pointer whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5',
           currentLang === 'rw'
             ? 'bg-[#174B3A] text-white'
-            : 'text-[#4D5B56] hover:text-[#174B3A]'
+            : 'text-[#4B5A52] hover:text-[#174B3A]'
         )}
       >
         RW

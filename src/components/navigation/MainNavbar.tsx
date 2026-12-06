@@ -10,7 +10,8 @@ interface MainNavbarProps {
 }
 
 export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
-  const { t } = useTranslation('navigation');
+  const { t, i18n } = useTranslation('navigation');
+  const isLongLocale = i18n.resolvedLanguage === 'rw';
 
   const navItems = [
     { to: '/', label: t('home'), end: true },
@@ -24,43 +25,31 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#D8E2DC] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1380px] px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 xl:gap-6">
-        {/* Zone 1: Single-line institutional brand wordmark */}
+    <header className="sticky top-0 z-40 w-full bg-[#174B3A] px-3 py-3 sm:px-4">
+      <div className="mx-auto flex h-16 w-full max-w-[84rem] items-center justify-between gap-2 rounded-full bg-white pl-4 pr-2 shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:pl-6 sm:pr-3">
+        {/* Brand */}
         <Link
           to="/"
-          className="inline-flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] rounded-sm xl:flex-none"
+          className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BC46F] lg:flex-none"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
+          <img
+            src="/yetf-logo.svg"
+            alt=""
             aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect width="32" height="32" rx="6" fill="#174B3A" />
-            <path
-              d="M9 10L16 18L23 10M16 18V24"
-              stroke="#FFFFFF"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="16" cy="8.5" r="2" fill="#F28C28" />
-          </svg>
-          <span className="hidden truncate font-display text-base font-extrabold tracking-tight text-[#174B3A] sm:inline sm:text-lg">
+            className="h-[34px] w-[34px] shrink-0 rounded-lg"
+          />
+          <span className="hidden truncate font-display text-base font-semibold tracking-tight text-[#0B100D] sm:inline sm:text-lg">
             Youth Ever Taskforce
           </span>
-          <span className="truncate font-display text-sm font-extrabold tracking-tight text-[#174B3A] sm:hidden">
+          <span className="truncate font-display text-sm font-semibold tracking-tight text-[#0B100D] sm:hidden">
             Youth Ever
           </span>
         </Link>
 
-        {/* Zone 2: Clean single-line text navigation links */}
+        {/* Centered pill navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-4 2xl:gap-6 shrink-0"
+          className="hidden flex-1 items-center justify-center gap-0 xl:flex"
         >
           {navItems.map((item) => (
             <NavLink
@@ -69,10 +58,11 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'text-[13px] font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors',
+                  'whitespace-nowrap rounded-full py-2 font-medium transition-colors',
+                  isLongLocale ? 'px-1 text-[11px]' : 'px-2 text-[13px]',
                   isActive
-                    ? 'border-[#F28C28] text-[#174B3A] font-semibold'
-                    : 'border-transparent text-[#4D5B56] hover:text-[#174B3A] hover:border-[#DCE9E1]'
+                    ? 'bg-[#E3EFE7] font-semibold text-[#174B3A]'
+                    : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]'
                 )
               }
             >
@@ -81,17 +71,17 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Language Switcher + Primary CTA + Mobile drawer trigger */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
+        {/* Language + CTA + mobile trigger */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <LanguageSwitcher />
-          <Button asChild variant="accent" size="sm" className="hidden sm:inline-flex rounded-lg">
+          <Button asChild variant="accent" size="sm" className="hidden h-10 sm:inline-flex">
             <Link to="/get-involved">{t('becomeMember')}</Link>
           </Button>
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label={t('openMenu')}
-            className="xl:hidden inline-flex items-center justify-center h-10 w-10 rounded-md border border-[#D8E2DC] text-[#222C29] hover:bg-[#DCE9E1]/50 cursor-pointer"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#174B3A] text-white transition-colors hover:bg-[#0E3628] xl:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>

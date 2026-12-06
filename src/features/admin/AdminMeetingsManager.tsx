@@ -17,6 +17,15 @@ import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import type { AttendanceRecord, Meeting } from '@/src/types/foundation';
 
+const EDUCATION_OPTION_KEYS = new Set([
+  'primary',
+  'lower_secondary',
+  'upper_secondary',
+  'technical_vocational',
+  'university',
+  'other',
+]);
+
 async function loadLogoDataUrl(): Promise<string | null> {
   try {
     const svgResponse = await fetch('/yetf-logo.svg');
@@ -79,22 +88,22 @@ export function AdminMeetingsManager() {
     return t(`forms:attendance.employmentOptions.${key}`);
   };
 
-  const exportRows = () => filteredAttendance.map((record) => ({
-    [t('dashboard:admin.attendanceReport.id')]: record.id,
-    [t('dashboard:admin.attendanceReport.meetingId')]: record.meetingId,
-    [t('forms:attendance.meeting')]: record.meetingTitle,
-    [t('dashboard:admin.attendanceReport.date')]: record.meetingDate,
-    [t('forms:attendance.fullName')]: record.fullName,
-    [t('forms:attendance.age')]: record.age,
-    [t('forms:attendance.village')]: record.village,
-    [t('forms:attendance.phone')]: record.phone,
-    [t('forms:attendance.education')]: record.education,
-    EC: record.ec || '',
-    HEG: record.heg || '',
-    ACC: record.acc || '',
-    [t('forms:attendance.employmentStatus')]: employmentLabel(record.employmentStatus),
-    [t('dashboard:admin.attendanceReport.submitted')]: record.submittedAt,
-  }));
+  const educationLabel = (education: string) =>
+    EDUCATION_OPTION_KEYS.has(education)
+      ? t(`forms:attendance.educationOptions.${education}`)
+      : education;
+
+  const exportRows = () =>
+    filteredAttendance.map((record) => ({
+      [t('dashboard:admin.attendanceReport.id')]: record.id,
+      [t('forms:attendance.fullName')]: record.fullName,
+      [t('forms:attendance.phone')]: record.phone,
+      [t('forms:attendance.village')]: record.village,
+      [t('forms:attendance.education')]: educationLabel(record.education),
+      [t('forms:attendance.employmentStatus')]: employmentLabel(record.employmentStatus),
+      [t('dashboard:admin.attendanceReport.date')]: record.meetingDate,
+      [t('forms:attendance.meeting')]: record.meetingTitle,
+    }));
 
   const createMeeting = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -165,20 +174,14 @@ export function AdminMeetingsManager() {
     const XLSX = await import('xlsx');
     const sheet = XLSX.utils.json_to_sheet(exportRows());
     sheet['!cols'] = [
-      { wch: 20 },
-      { wch: 24 },
-      { wch: 32 },
-      { wch: 14 },
-      { wch: 28 },
-      { wch: 8 },
       { wch: 22 },
-      { wch: 18 },
-      { wch: 24 },
-      { wch: 10 },
-      { wch: 10 },
-      { wch: 10 },
+      { wch: 30 },
       { wch: 20 },
+      { wch: 26 },
+      { wch: 32 },
       { wch: 24 },
+      { wch: 16 },
+      { wch: 36 },
     ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, 'Attendance');
@@ -226,54 +229,36 @@ export function AdminMeetingsManager() {
       startY: 42,
       head: [[
         t('dashboard:admin.attendanceReport.id'),
-        t('dashboard:admin.attendanceReport.meetingId'),
-        t('forms:attendance.meeting'),
-        t('dashboard:admin.attendanceReport.date'),
         t('forms:attendance.fullName'),
-        t('forms:attendance.age'),
-        t('forms:attendance.village'),
         t('forms:attendance.phone'),
+        t('forms:attendance.village'),
         t('forms:attendance.education'),
-        'EC',
-        'HEG',
-        'ACC',
         t('forms:attendance.employmentStatus'),
-        t('dashboard:admin.attendanceReport.submitted'),
+        t('dashboard:admin.attendanceReport.date'),
+        t('forms:attendance.meeting'),
       ]],
       body: filteredAttendance.map((record) => [
         record.id,
-        record.meetingId,
-        record.meetingTitle,
-        record.meetingDate,
         record.fullName,
-        String(record.age),
-        record.village,
         record.phone,
-        record.education,
-        record.ec || '-',
-        record.heg || '-',
-        record.acc || '-',
+        record.village,
+        educationLabel(record.education),
         employmentLabel(record.employmentStatus),
-        record.submittedAt,
+        record.meetingDate,
+        record.meetingTitle,
       ]),
-      styles: { fontSize: 11, cellPadding: 3, overflow: 'linebreak', minCellHeight: 11 },
-      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 11 },
+      styles: { fontSize: 14, cellPadding: 4, overflow: 'linebreak', minCellHeight: 14 },
+      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 13 },
       alternateRowStyles: { fillColor: [236, 243, 238] },
       columnStyles: {
-        0: { cellWidth: 25 },
-        1: { cellWidth: 28 },
+        0: { cellWidth: 35 },
+        1: { cellWidth: 60 },
         2: { cellWidth: 42 },
-        3: { cellWidth: 22 },
-        4: { cellWidth: 38 },
-        5: { cellWidth: 12 },
+        3: { cellWidth: 48 },
+        4: { cellWidth: 65 },
+        5: { cellWidth: 58 },
         6: { cellWidth: 30 },
-        7: { cellWidth: 28 },
-        8: { cellWidth: 28 },
-        9: { cellWidth: 10 },
-        10: { cellWidth: 10 },
-        11: { cellWidth: 10 },
-        12: { cellWidth: 28 },
-        13: { cellWidth: 45 },
+        7: { cellWidth: 55 },
       },
       margin: { left: 12, right: 12 },
       didDrawPage: (data) => {
@@ -294,10 +279,10 @@ export function AdminMeetingsManager() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#222C29]">
+          <h1 className="font-display text-2xl font-bold text-[#0B100D]">
             {t('dashboard:admin.nav.meetings')}
           </h1>
-          <p className="mt-1 text-sm text-[#4D5B56]">Create meetings, view attendance, filter by date, and export reports.</p>
+          <p className="mt-1 text-sm text-[#4B5A52]">Create meetings, view attendance, filter by date, and export reports.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => void exportPdf()}>
@@ -309,7 +294,7 @@ export function AdminMeetingsManager() {
         </div>
       </div>
 
-      <form onSubmit={createMeeting} className="rounded-lg border border-[#D8E2DC] bg-white p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+      <form onSubmit={createMeeting} className="rounded-lg border border-[#DDE7E0] bg-white p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
         <div className="md:col-span-4 space-y-1.5">
           <Label htmlFor="meeting-title">Meeting title *</Label>
           <Input id="meeting-title" value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -333,7 +318,7 @@ export function AdminMeetingsManager() {
         </div>
       </form>
 
-      <div className="rounded-lg border border-[#D8E2DC] bg-white p-5 space-y-5">
+      <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <Label>Meeting</Label>
@@ -375,9 +360,9 @@ export function AdminMeetingsManager() {
 
         <div className="flex flex-wrap gap-2">
           {(data?.meetings || []).map((meeting) => (
-            <div key={meeting.id} className="rounded-lg border border-[#D8E2DC] px-3 py-3 text-base">
-              <div className="font-bold text-[#222C29]">{meeting.title}</div>
-              <div className="mt-0.5 text-[#4D5B56]">{meeting.meetingDate} · {meeting.location}</div>
+            <div key={meeting.id} className="rounded-lg border border-[#DDE7E0] px-3 py-3 text-base">
+              <div className="font-bold text-[#0B100D]">{meeting.title}</div>
+              <div className="mt-0.5 text-[#4B5A52]">{meeting.meetingDate} · {meeting.location}</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Select
                   value={meeting.status}
@@ -405,7 +390,7 @@ export function AdminMeetingsManager() {
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold text-[#222C29]">
+          <h2 className="font-display text-lg font-bold text-[#0B100D]">
             {t('dashboard:admin.attendanceReport.attendanceCount', {
               count: filteredAttendance.length,
             })}
@@ -414,14 +399,14 @@ export function AdminMeetingsManager() {
             {filteredAttendance.map((record) => (
               <article
                 key={record.id}
-                className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-4"
+                className="rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#4D5B56]">
+                    <p className="text-base font-semibold text-[#4B5A52]">
                       {t('dashboard:admin.attendanceReport.id')}
                     </p>
-                    <p className="mt-1 break-all font-mono text-base font-bold text-[#174B3A]">
+                    <p className="mt-1 break-words font-mono text-lg font-bold text-[#174B3A]">
                       {record.id}
                     </p>
                   </div>
@@ -434,155 +419,103 @@ export function AdminMeetingsManager() {
                     <Trash2 className="h-5 w-5" />
                   </button>
                 </div>
-                <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.meeting')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {record.meetingTitle}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
-                      {t('dashboard:admin.attendanceReport.meetingId')}
-                    </dt>
-                    <dd className="mt-1 break-words font-mono text-base leading-relaxed text-[#222C29]">
-                      {record.meetingId}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('dashboard:admin.attendanceReport.date')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {record.meetingDate}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.fullName')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {record.fullName}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
-                      {t('forms:attendance.age')}
-                    </dt>
-                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">{record.age}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.village')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {record.village}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.phone')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {record.phone}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.education')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
-                      {record.education}
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
+                      {educationLabel(record.education)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
+                    <dt className="text-base font-semibold text-[#4B5A52]">
                       {t('forms:attendance.employmentStatus')}
                     </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
+                    <dd className="mt-1 break-words text-base leading-relaxed text-[#0B100D]">
                       {employmentLabel(record.employmentStatus)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">EC</dt>
-                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
-                      {record.ec || '-'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">HEG</dt>
-                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
-                      {record.heg || '-'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">ACC</dt>
-                    <dd className="mt-1 text-base leading-relaxed text-[#222C29]">
-                      {record.acc || '-'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-sm font-semibold text-[#4D5B56]">
-                      {t('dashboard:admin.attendanceReport.submitted')}
-                    </dt>
-                    <dd className="mt-1 break-words text-base leading-relaxed text-[#222C29]">
-                      {record.submittedAt}
                     </dd>
                   </div>
                 </dl>
               </article>
             ))}
             {!filteredAttendance.length && (
-              <p className="py-8 text-center text-base text-[#4D5B56]">
+              <p className="py-8 text-center text-base text-[#4B5A52]">
                 No attendance records match the selected filters.
               </p>
             )}
           </div>
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[1800px] text-left text-base">
+            <table className="w-full min-w-[1200px] text-left text-base">
               <thead>
-                <tr className="border-b border-[#D8E2DC] text-[#4D5B56]">
+                <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
                   {[
                     t('dashboard:admin.attendanceReport.id'),
-                    t('dashboard:admin.attendanceReport.meetingId'),
-                    t('forms:attendance.meeting'),
-                    t('dashboard:admin.attendanceReport.date'),
                     t('forms:attendance.fullName'),
-                    t('forms:attendance.age'),
-                    t('forms:attendance.village'),
                     t('forms:attendance.phone'),
+                    t('forms:attendance.village'),
                     t('forms:attendance.education'),
-                    'EC',
-                    'HEG',
-                    'ACC',
                     t('forms:attendance.employmentStatus'),
-                    t('dashboard:admin.attendanceReport.submitted'),
+                    t('dashboard:admin.attendanceReport.date'),
+                    t('forms:attendance.meeting'),
                     t('dashboard:admin.attendanceReport.actions'),
                   ].map((header) => (
-                    <th key={header} className="px-3 py-3 font-semibold">{header}</th>
+                    <th key={header} className="whitespace-normal px-4 py-4 font-semibold">{header}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filteredAttendance.map((record) => (
-                  <tr key={record.id} className="border-b border-[#EEF2EE] align-top">
-                    <td className="break-all px-3 py-4 font-mono font-bold text-[#174B3A]">{record.id}</td>
-                    <td className="break-all px-3 py-4 font-mono">{record.meetingId}</td>
-                    <td className="px-3 py-4">{record.meetingTitle}</td>
-                    <td className="px-3 py-4">{record.meetingDate}</td>
-                    <td className="px-3 py-4 font-semibold">{record.fullName}</td>
-                    <td className="px-3 py-4">{record.age}</td>
-                    <td className="px-3 py-4">{record.village}</td>
-                    <td className="px-3 py-4">{record.phone}</td>
-                    <td className="px-3 py-4">{record.education}</td>
-                    <td className="px-3 py-4">{record.ec || '-'}</td>
-                    <td className="px-3 py-4">{record.heg || '-'}</td>
-                    <td className="px-3 py-4">{record.acc || '-'}</td>
-                    <td className="px-3 py-4">{employmentLabel(record.employmentStatus)}</td>
-                    <td className="px-3 py-4">{record.submittedAt}</td>
-                    <td className="px-3 py-4">
+                  <tr key={record.id} className="border-b border-[#EFF4F0] align-top">
+                    <td className="whitespace-nowrap px-4 py-4 font-mono font-bold text-[#174B3A]">{record.id}</td>
+                    <td className="px-4 py-4 font-semibold">{record.fullName}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{record.phone}</td>
+                    <td className="px-4 py-4">{record.village}</td>
+                    <td className="px-4 py-4">{educationLabel(record.education)}</td>
+                    <td className="px-4 py-4">{employmentLabel(record.employmentStatus)}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{record.meetingDate}</td>
+                    <td className="px-4 py-4">{record.meetingTitle}</td>
+                    <td className="px-4 py-4">
                       <button
                         type="button"
                         aria-label={`Delete ${record.fullName}`}
@@ -596,7 +529,7 @@ export function AdminMeetingsManager() {
                 ))}
                 {!filteredAttendance.length && (
                   <tr>
-                    <td colSpan={15} className="py-8 text-center text-base text-[#4D5B56]">
+                    <td colSpan={9} className="py-8 text-center text-base text-[#4B5A52]">
                       No attendance records match the selected filters.
                     </td>
                   </tr>

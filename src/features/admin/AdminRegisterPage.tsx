@@ -74,28 +74,28 @@ export function AdminRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F7F8F4] px-4 py-10 sm:px-6 sm:py-14">
+    <main className="min-h-screen bg-[#F6F8F5] px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-xl space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="text-sm font-bold text-[#174B3A] hover:text-[#D97716]">
+          <Link to="/" className="text-sm font-bold text-[#174B3A] hover:text-[#15803D]">
             ← Back to home
           </Link>
           <LanguageSwitcher />
         </div>
 
-        <section className="rounded-2xl border border-[#D8E2DC] bg-white p-6 shadow-sm sm:p-9">
+        <section className="rounded-2xl border border-[#DDE7E0] bg-white p-6 shadow-sm sm:p-9">
           <div className="mb-6 flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#174B3A] text-white">
               <UserPlus className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
                 Administrator access
               </p>
-              <h1 className="mt-1 font-display text-2xl font-extrabold text-[#222C29] sm:text-3xl">
+              <h1 className="mt-1 font-display text-2xl font-extrabold text-[#0B100D] sm:text-3xl">
                 Create an account
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#4D5B56]">
+              <p className="mt-2 text-sm leading-relaxed text-[#4B5A52]">
                 New accounts start with the membership reviewer role. A primary administrator can
                 adjust your role and permissions from Settings.
               </p>
@@ -103,7 +103,7 @@ export function AdminRegisterPage() {
           </div>
 
           {!registrationOpen ? (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
+            <div className="rounded-xl border border-[#C9E8D4] bg-[#E8F6ED] p-5 text-sm text-[#174B3A]">
               Public administrator registration is currently closed. Ask a primary administrator
               to create your account.
             </div>
@@ -170,7 +170,7 @@ export function AdminRegisterPage() {
             </form>
           )}
 
-          <p className="mt-6 text-center text-sm text-[#4D5B56]">
+          <p className="mt-6 text-center text-sm text-[#4B5A52]">
             Already have access?{' '}
             <Link to="/admin/login" className="font-bold text-[#174B3A] hover:underline">
               Sign in

@@ -57,14 +57,14 @@ export function OpportunitiesPage() {
         breadcrumbs={[{ label: t('navigation:opportunities') }]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Editorial Filter Bar */}
-          <div className="rounded-2xl border border-[#D8E2DC] bg-white p-5 sm:p-6 space-y-5">
+          <div className="rounded-2xl border border-[#DDE7E0] bg-white p-5 sm:p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="relative w-full lg:w-96">
                 <Search
-                  className="h-4 w-4 text-[#4D5B56] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="h-4 w-4 text-[#4B5A52] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <Input
@@ -78,7 +78,7 @@ export function OpportunitiesPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex rounded-lg border border-[#D8E2DC] bg-[#F7F8F4] p-1">
+                <div className="inline-flex rounded-lg border border-[#DDE7E0] bg-[#F6F8F5] p-1">
                   {STATUS_FILTERS.map((st) => (
                     <button
                       key={st}
@@ -89,21 +89,21 @@ export function OpportunitiesPage() {
                         'px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap',
                         statusFilter === st
                           ? 'bg-[#174B3A] text-white'
-                          : 'text-[#4D5B56] hover:text-[#174B3A]'
+                          : 'text-[#4B5A52] hover:text-[#174B3A]'
                       )}
                     >
                       {t(`opportunities:statusFilter.${st}`)}
                     </button>
                   ))}
                 </div>
-                <span className="text-xs font-semibold text-[#4D5B56] tabular-nums">
+                <span className="text-xs font-semibold text-[#4B5A52] tabular-nums">
                   {t('opportunities:resultsCount', { count: filtered.length })}
                 </span>
               </div>
             </div>
 
             <div
-              className="flex flex-wrap items-center gap-2 pt-4 border-t border-[#EEF2EE]"
+              className="flex flex-wrap items-center gap-2 pt-4 border-t border-[#EFF4F0]"
               role="group"
               aria-label={t('opportunities:kicker')}
             >
@@ -117,7 +117,7 @@ export function OpportunitiesPage() {
                     'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap',
                     category === cat
                       ? 'bg-[#174B3A] text-white border-[#174B3A]'
-                      : 'bg-[#F7F8F4] text-[#4D5B56] border-[#D8E2DC] hover:border-[#174B3A] hover:text-[#174B3A]'
+                      : 'bg-[#F6F8F5] text-[#4B5A52] border-[#DDE7E0] hover:border-[#174B3A] hover:text-[#174B3A]'
                   )}
                 >
                   {t(`opportunities:categories.${cat}`)}
@@ -127,10 +127,10 @@ export function OpportunitiesPage() {
           </div>
 
           {isLoading ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-10 text-center">
-              <p className="text-sm text-[#4D5B56] mb-3">{t('common:noResults')}</p>
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-10 text-center">
+              <p className="text-sm text-[#4B5A52] mb-3">{t('common:noResults')}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -157,7 +157,7 @@ export function OpportunitiesPage() {
       <section className="py-16 bg-[#174B3A] text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#16A34A]">
               {t('opportunities:guidance.kicker')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">

@@ -36,10 +36,10 @@ export function CookieConsent() {
   return (
     <aside
       aria-label={t('cookieTitle')}
-      className="fixed bottom-3 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm z-40 rounded-lg border border-[#D8E2DC] bg-white p-3.5 sm:p-4 shadow-md"
+      className="fixed bottom-3 left-3 right-3 z-40 rounded-[24px] border border-[#E6EDE8] bg-white p-3.5 shadow-xl sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm sm:p-4"
     >
-      <h2 className="font-display text-sm font-bold text-[#222C29] mb-1">{t('cookieTitle')}</h2>
-      <p className="text-xs leading-relaxed text-[#4D5B56] mb-3">{t('cookieText')}</p>
+      <h2 className="font-display text-sm font-bold text-[#0B100D] mb-1">{t('cookieTitle')}</h2>
+      <p className="text-xs leading-relaxed text-[#4B5A52] mb-3">{t('cookieText')}</p>
       <div className="flex items-center gap-3">
         <Button size="sm" onClick={acknowledge}>
           {t('cookieAccept')}

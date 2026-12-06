@@ -580,7 +580,7 @@ router.patch(
     application.reviewedAt = nowIso();
     application.reviewedBy = auth.email;
 
-    if (payload.status === 'approved') {
+    if (payload.status === 'approved' && ['member', 'mentor'].includes(application.track)) {
       let member = await MemberModel.findOne({ email: application.email });
 
       if (!member) {
@@ -597,26 +597,35 @@ router.patch(
           district: application.district,
           headline: `${application.track === 'mentor' ? 'Mentor' : 'Member'} in the Youth Database`,
           bio: '',
-          schoolUniversity: application.schoolUniversity,
-          fieldOfStudy: application.fieldOfStudy,
-          graduationYear: application.graduationYear,
-          careerGoal: application.careerGoal,
-          achievementsSummary: application.achievementsSummary,
+          ageGroup: application.ageGroup || '',
+          educationLevel: application.educationLevel || '',
+          schoolUniversity: application.schoolUniversity || '',
+          fieldOfStudy: application.fieldOfStudy || '',
+          graduationYear: application.graduationYear || '',
+          careerGoal: application.careerGoal || '',
+          motivation: application.motivation,
+          achievementsSummary: application.achievementsSummary || '',
+          supportNeeds: application.supportNeeds || [],
           primaryPillar: application.primaryPillar,
           memberCategory: application.memberCategory,
           intellectualPropertyNote: application.intellectualPropertyNote || '',
           role: application.track === 'mentor' ? 'mentor' : 'member',
           status: 'approved',
-          education: [
-            {
+          onboardingComplete: false,
+          mentorExpertise: application.mentorExpertise || '',
+          mentorExperience: application.mentorExperience || '',
+          mentorAvailability: application.mentorAvailability || '',
+          mentorOrganization: application.organization || '',
+          education: application.schoolUniversity
+            ? [{
               id: generateId('edu'),
               institution: application.schoolUniversity,
               qualification: 'Academic / Training Cohort',
               fieldOfStudy: application.fieldOfStudy,
               yearRange: application.graduationYear,
-            },
-          ],
-          skills: application.skills
+            }]
+            : [],
+          skills: (application.skills || application.mentorExpertise || '')
             .split(',')
             .map((skill: string) => skill.trim())
             .filter(Boolean),
@@ -631,7 +640,15 @@ router.patch(
         });
       } else {
         member.status = 'approved';
-        if (application.track === 'mentor') member.role = 'mentor';
+        if (application.track === 'mentor') {
+          member.role = 'mentor';
+          member.onboardingComplete = false;
+          member.mentorExpertise = member.mentorExpertise || application.mentorExpertise || '';
+          member.mentorExperience = member.mentorExperience || application.mentorExperience || '';
+          member.mentorAvailability = member.mentorAvailability || application.mentorAvailability || '';
+          member.mentorOrganization =
+            member.mentorOrganization || application.organization || '';
+        }
         member.schoolUniversity = member.schoolUniversity || application.schoolUniversity;
         member.fieldOfStudy = member.fieldOfStudy || application.fieldOfStudy;
         member.graduationYear = member.graduationYear || application.graduationYear;

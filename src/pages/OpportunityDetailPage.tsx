@@ -30,7 +30,7 @@ export function OpportunityDetailPage() {
   if (!opp) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <p className="text-base text-[#4D5B56] mb-6">{t('common:noResults')}</p>
+        <p className="text-base text-[#4B5A52] mb-6">{t('common:noResults')}</p>
         <Button asChild variant="outline">
           <Link to="/opportunities">{t('opportunities:backToList')}</Link>
         </Button>
@@ -70,21 +70,21 @@ export function OpportunityDetailPage() {
         ]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-8 space-y-6">
-            <div className="rounded-lg border border-[#D8E2DC] bg-white p-7 space-y-6">
-              <p className="text-base text-[#222C29] leading-relaxed whitespace-pre-line">
+            <div className="rounded-lg border border-[#DDE7E0] bg-white p-7 space-y-6">
+              <p className="text-base text-[#0B100D] leading-relaxed whitespace-pre-line">
                 {getLocalizedText(opp.description, lang)}
               </p>
 
-              <div className="pt-5 border-t border-[#EEF2EE]">
-                <h2 className="font-display text-lg font-bold text-[#222C29] mb-4">
+              <div className="pt-5 border-t border-[#EFF4F0]">
+                <h2 className="font-display text-lg font-bold text-[#0B100D] mb-4">
                   {t('opportunities:requirementsLabel')}
                 </h2>
                 <ul className="space-y-2.5">
                   {requirements.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#4D5B56]">
+                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#4B5A52]">
                       <CheckCircle2 className="h-4 w-4 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{req}</span>
                     </li>
@@ -103,38 +103,38 @@ export function OpportunityDetailPage() {
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="rounded-lg border border-[#D8E2DC] bg-white p-6 space-y-5">
+            <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-5">
               <div className="space-y-3 text-sm">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4D5B56]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4B5A52]">
                     {t('opportunities:organizationLabel')}
                   </p>
-                  <p className="font-semibold text-[#222C29] mt-0.5">{opp.organization}</p>
+                  <p className="font-semibold text-[#0B100D] mt-0.5">{opp.organization}</p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4D5B56]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4B5A52]">
                     {t('opportunities:locationLabel')}
                   </p>
-                  <p className="text-[#222C29] mt-0.5 inline-flex items-center gap-1.5">
+                  <p className="text-[#0B100D] mt-0.5 inline-flex items-center gap-1.5">
                     <MapPin className="h-4 w-4 text-[#174B3A]" aria-hidden="true" />
                     <span>{opp.location}</span>
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4D5B56]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#4B5A52]">
                     {t('opportunities:deadlineLabel')}
                   </p>
-                  <p className="text-[#222C29] mt-0.5 inline-flex items-center gap-1.5 tabular-nums">
-                    <CalendarDays className="h-4 w-4 text-[#F28C28]" aria-hidden="true" />
+                  <p className="text-[#0B100D] mt-0.5 inline-flex items-center gap-1.5 tabular-nums">
+                    <CalendarDays className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
                     <span>{formatLocalizedDate(opp.deadline, lang)}</span>
                   </p>
                 </div>
               </div>
 
               {opp.status === 'open' && (
-                <div className="pt-4 border-t border-[#EEF2EE] space-y-3">
+                <div className="pt-4 border-t border-[#EFF4F0] space-y-3">
                   {opp.internalApply && (
                     memberToken ? (
                       <Button
@@ -152,7 +152,7 @@ export function OpportunityDetailPage() {
                         <Button asChild size="lg" className="w-full">
                           <Link to="/member">{t('opportunities:applyInternal')}</Link>
                         </Button>
-                        <p className="text-xs text-[#4D5B56]">{t('opportunities:loginToApply')}</p>
+                        <p className="text-xs text-[#4B5A52]">{t('opportunities:loginToApply')}</p>
                       </div>
                     )
                   )}

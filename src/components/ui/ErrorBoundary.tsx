@@ -21,12 +21,12 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F7F8F4] px-6 py-16">
-          <div className="max-w-md w-full rounded-lg border border-[#D8E2DC] bg-white p-8 text-center">
-            <h1 className="font-display text-2xl font-bold text-[#222C29] mb-3">
+        <div className="min-h-screen flex items-center justify-center bg-[#F6F8F5] px-6 py-16">
+          <div className="max-w-md w-full rounded-lg border border-[#DDE7E0] bg-white p-8 text-center">
+            <h1 className="font-display text-2xl font-bold text-[#0B100D] mb-3">
               Something went wrong
             </h1>
-            <p className="text-sm text-[#4D5B56] mb-6">
+            <p className="text-sm text-[#4B5A52] mb-6">
               An unexpected display issue occurred. Please reload this view to continue.
             </p>
             <Button onClick={() => window.location.reload()}>Reload Page</Button>

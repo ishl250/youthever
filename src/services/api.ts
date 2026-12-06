@@ -5,21 +5,17 @@ import type {
   AuditLogEntry,
   CmsPage,
   ContactInquiry,
-  InvolvementTrack,
   MediaAsset,
-  MemberCategory,
+  MembershipApplication,
   MemberDocument,
   MemberProfile,
-  MembershipApplication,
   NewsArticle,
   Opportunity,
   Partner,
-  PillarId,
   Program,
   Project,
   PublicBootstrapPayload,
   SiteSettings,
-  SupportNeedCode,
   Meeting,
   AttendanceRecord,
 } from '../types/foundation';
@@ -41,7 +37,7 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
 
 function apiUrl(path: string): string {
   if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
@@ -99,12 +95,19 @@ async function apiRequest<T>(
     credentials: 'include',
   });
   const text = await res.text();
-  let json: unknown = {};
+  let json: unknown;
   if (text) {
     try {
       json = JSON.parse(text);
     } catch {
-      json = { error: text };
+      if (res.ok) {
+        throw new ApiError(
+          'The API returned an invalid response. Check that the frontend is connected to the API server.',
+          res.status,
+          'INVALID_API_RESPONSE'
+        );
+      }
+      json = { error: `Request failed (${res.status})` };
     }
   }
   if (!res.ok) {
@@ -114,6 +117,9 @@ async function apiRequest<T>(
       res.status,
       errObj.code
     );
+  }
+  if (json === undefined) {
+    throw new ApiError('The API returned an empty response.', res.status, 'EMPTY_API_RESPONSE');
   }
   return json as T;
 }
@@ -150,27 +156,12 @@ export const publicApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  submitMembershipApplication: (payload: {
-    fullName: string;
-    email: string;
-    phone: string;
-    district: string;
-    ageGroup: string;
-    educationLevel: string;
-    track: InvolvementTrack;
-    memberCategory: MemberCategory;
-    schoolUniversity: string;
-    fieldOfStudy: string;
-    graduationYear: string;
-    skills: string;
-    achievementsSummary: string;
-    careerGoal: string;
-    primaryPillar: PillarId;
-    supportNeeds: SupportNeedCode[];
-    motivation: string;
-    intellectualPropertyNote?: string;
-    consentAccepted: boolean;
-  }) =>
+  submitMembershipApplication: (
+    payload: Omit<
+      MembershipApplication,
+      'id' | 'status' | 'submittedAt' | 'reviewNotes' | 'reviewedAt'
+    >
+  ) =>
     apiRequest<{ id: string; status: string }>('/api/membership/apply', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -182,13 +173,9 @@ export const memberApi = {
     fullName: string;
     email: string;
     password: string;
+    role: 'member' | 'mentor';
     phone: string;
     district: string;
-    schoolUniversity: string;
-    fieldOfStudy: string;
-    graduationYear: string;
-    careerGoal: string;
-    headline: string;
     consentAccepted: boolean;
   }) =>
     apiRequest<{ token: string; csrfToken: string; member: MemberProfile }>(
@@ -210,7 +197,10 @@ export const memberApi = {
     apiRequest<{ loggedOut: boolean }>('/api/member/logout', { method: 'POST' }),
   getMe: (token?: string | null) =>
     apiRequest<{ member: MemberProfile }>('/api/member/me', {}, token),
-  updateProfile: (token: string | null, payload: Partial<MemberProfile>) =>
+  updateProfile: (
+    token: string | null,
+    payload: Partial<MemberProfile> & { onboardingConsentAccepted?: true }
+  ) =>
     apiRequest<{ member: MemberProfile }>(
       '/api/member/profile',
       { method: 'PATCH', body: JSON.stringify(payload) },

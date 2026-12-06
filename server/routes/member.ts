@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import multer from 'multer';
 import { MemberModel, OpportunityApplicationModel, OpportunityModel } from '../models';
 import {
@@ -42,6 +42,56 @@ function toMemberJson(member: InstanceType<typeof MemberModel>): MemberProfile {
   return member.toJSON() as unknown as MemberProfile;
 }
 
+function hasCompleteOnboarding(profile: Partial<MemberProfile>): boolean {
+  const requiredProfileFields = [
+    profile.fullName,
+    profile.phone,
+    profile.district,
+    profile.ageGroup,
+    profile.educationLevel,
+    profile.schoolUniversity,
+    profile.fieldOfStudy,
+    profile.graduationYear,
+    profile.headline,
+    profile.bio,
+    profile.careerGoal,
+    profile.achievementsSummary,
+    profile.motivation,
+  ];
+
+  if (
+    requiredProfileFields.some((value) => !value?.trim()) ||
+    (profile.bio?.trim().length ?? 0) < 20 ||
+    (profile.achievementsSummary?.trim().length ?? 0) < 5 ||
+    (profile.motivation?.trim().length ?? 0) < 20 ||
+    !/^\d{4}$/.test(profile.graduationYear ?? '') ||
+    !profile.skills?.some((skill) => skill.trim()) ||
+    !profile.supportNeeds?.length
+  ) {
+    return false;
+  }
+
+  return (
+    profile.role !== 'mentor' ||
+    Boolean(
+      profile.mentorExpertise?.trim() &&
+        profile.mentorExperience?.trim() &&
+        profile.mentorAvailability?.trim()
+    )
+  );
+}
+
+const requireCompletedOnboarding: RequestHandler = asyncHandler(async (req, _res, next) => {
+  const member = await MemberModel.findOne({ id: (req as AuthedRequest).auth!.sub });
+  if (!member) {
+    throw new HttpError(404, 'Member profile not found');
+  }
+  if (!member.onboardingComplete) {
+    throw new HttpError(403, 'Complete onboarding before accessing member services');
+  }
+  next();
+});
+
 router.post(
   '/api/member/register',
   asyncHandler(async (req, res) => {
@@ -81,27 +131,23 @@ router.post(
         phone: payload.phone,
         phoneNormalized,
         district: payload.district,
-        headline: payload.headline,
+        headline: '',
         bio: '',
-        schoolUniversity: payload.schoolUniversity,
-        fieldOfStudy: payload.fieldOfStudy,
-        graduationYear: payload.graduationYear,
-        careerGoal: payload.careerGoal,
+        ageGroup: '',
+        educationLevel: '',
+        schoolUniversity: '',
+        fieldOfStudy: '',
+        graduationYear: '',
+        careerGoal: '',
         achievementsSummary: '',
+        supportNeeds: [],
         primaryPillar: 'youth-database',
         memberCategory: 'active_member',
         intellectualPropertyNote: '',
-        role: 'member',
+        role: payload.role,
         status: 'pending',
-        education: [
-          {
-            id: generateId('edu'),
-            institution: payload.schoolUniversity,
-            qualification: 'Academic / Training Cohort',
-            fieldOfStudy: payload.fieldOfStudy,
-            yearRange: payload.graduationYear,
-          },
-        ],
+        onboardingComplete: false,
+        education: [],
         skills: [],
         achievements: [],
         projects: [],
@@ -110,19 +156,20 @@ router.post(
         visibility: { ...DEFAULT_MEMBER_VISIBILITY },
         appliedOpportunityIds: [],
         passwordHash,
+        onboardingConsentAt: nowIso(),
         createdAt: nowIso(),
       });
     } else {
+      if (member.role !== payload.role) {
+        throw new HttpError(400, 'Choose the role linked to your application');
+      }
       member.set({
         fullName: payload.fullName,
         phone: payload.phone,
         phoneNormalized,
         district: payload.district,
-        headline: payload.headline,
-        schoolUniversity: payload.schoolUniversity,
-        fieldOfStudy: payload.fieldOfStudy,
-        graduationYear: payload.graduationYear,
-        careerGoal: payload.careerGoal,
+        onboardingComplete: false,
+        onboardingConsentAt: nowIso(),
         passwordHash,
         updatedAt: nowIso(),
       });
@@ -236,7 +283,17 @@ router.patch(
     }
 
     const payload = parseOrThrow(memberUpdateSchema, req.body);
-    const { achievements, phone, ...rest } = payload;
+    const { achievements, phone, onboardingConsentAccepted, ...rest } = payload;
+
+    if (rest.onboardingComplete) {
+      const mergedProfile: Partial<MemberProfile> = {
+        ...toMemberJson(member),
+        ...rest,
+      };
+      if (onboardingConsentAccepted !== true || !hasCompleteOnboarding(mergedProfile)) {
+        throw new HttpError(400, 'Complete all required onboarding fields before accessing the dashboard');
+      }
+    }
 
     if (phone) {
       const phoneNormalized = normalizePhone(phone);
@@ -254,6 +311,9 @@ router.patch(
     }
 
     member.set(rest);
+    if (rest.onboardingComplete) {
+      member.onboardingConsentAt = nowIso();
+    }
 
     if (achievements) {
       const existingMap = new Map(
@@ -284,6 +344,7 @@ router.patch(
 router.post(
   '/api/member/media/upload',
   requireAuth('member'),
+  requireCompletedOnboarding,
   memberUpload.single('file'),
   asyncHandler(async (req, res) => {
     const auth = (req as AuthedRequest).auth!;
@@ -348,6 +409,7 @@ router.post(
 router.delete(
   '/api/member/media',
   requireAuth('member'),
+  requireCompletedOnboarding,
   asyncHandler(async (req, res) => {
     const auth = (req as AuthedRequest).auth!;
     const member = await MemberModel.findOne({ id: auth.sub });
@@ -394,6 +456,7 @@ router.delete(
 router.post(
   '/api/member/opportunities/:id/apply',
   requireAuth('member'),
+  requireCompletedOnboarding,
   asyncHandler(async (req, res) => {
     const member = await MemberModel.findOne({ id: (req as AuthedRequest).auth!.sub });
     if (!member) {

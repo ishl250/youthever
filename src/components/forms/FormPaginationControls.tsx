@@ -27,7 +27,7 @@ export function FormStepHeader({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span
           data-testid="form-step-counter"
-          className="text-xs font-bold uppercase tracking-[0.14em] text-[#D97716] tabular-nums"
+          className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] tabular-nums"
         >
           {t('forms:pagination.stepCounter', {
             current: String(currentStep + 1).padStart(2, '0'),
@@ -70,17 +70,17 @@ export function FormStepHeader({
                 isCurrent
                   ? 'bg-[#174B3A] border-[#174B3A] text-white cursor-pointer'
                   : canNavigate
-                    ? 'bg-[#F7F8F4] border-[#D8E2DC] text-[#222C29] hover:border-[#174B3A] cursor-pointer'
-                    : 'bg-[#F7F8F4]/60 border-[#E6EDE9] text-[#4D5B56]/60 cursor-not-allowed'
+                    ? 'bg-[#F6F8F5] border-[#DDE7E0] text-[#0B100D] hover:border-[#174B3A] cursor-pointer'
+                    : 'bg-[#F6F8F5]/60 border-[#E6EDE9] text-[#4B5A52]/60 cursor-not-allowed'
               }`}
             >
               <span
                 className={`h-6 w-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums ${
                   isCurrent
-                    ? 'bg-[#F28C28] text-[#222C29]'
+                    ? 'bg-[#16A34A] text-[#0B100D]'
                     : isCompleted && idx < currentStep
                       ? 'bg-[#174B3A] text-white'
-                      : 'bg-white border border-[#D8E2DC] text-[#4D5B56]'
+                      : 'bg-white border border-[#DDE7E0] text-[#4B5A52]'
                 }`}
               >
                 {idx < currentStep ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : step.code}
@@ -115,7 +115,7 @@ export function FormStepActions({
 
   return (
     <div className="pt-4 border-t border-[#E6EDE9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <p className="inline-flex items-center gap-2 text-xs text-[#4D5B56] max-w-md">
+      <p className="inline-flex items-center gap-2 text-xs text-[#4B5A52] max-w-md">
         <Lock className="h-3.5 w-3.5 text-[#174B3A] shrink-0" aria-hidden="true" />
         <span>{t('forms:privacyPledge')}</span>
       </p>
@@ -187,7 +187,7 @@ export function ListPaginationBar({
 
   return (
     <div className="pt-4 border-t border-[#E6EDE9] flex flex-wrap items-center justify-between gap-3">
-      <p className="text-xs text-[#4D5B56] tabular-nums">
+      <p className="text-xs text-[#4B5A52] tabular-nums">
         {t('forms:pagination.showingRange', {
           start: startIndex,
           end: endIndex,

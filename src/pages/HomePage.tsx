@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
+  ArrowUpRight,
   Award,
   BriefcaseBusiness,
   CheckCircle2,
+  Compass,
   GraduationCap,
   Handshake,
   HeartHandshake,
   Layers,
+  Target,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -53,7 +56,7 @@ const TECH_IMG = '/src/assets/images/youth_tech_innovation_1795455207660.jpg';
 const COMMUNITY_IMG = '/src/assets/images/community_impact_rwanda_1795455207207.jpg';
 
 export function HomePage() {
-  const { t, i18n } = useTranslation(['home', 'common', 'programs', 'navigation', 'about']);
+  const { t, i18n } = useTranslation(['home', 'common', 'programs', 'navigation', 'about', 'forms']);
   const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
   const { data } = usePublicBootstrap();
 
@@ -87,10 +90,10 @@ export function HomePage() {
   const stats = data?.stats;
 
   const engagementWays = [
-    { key: 'member', icon: UserPlus, accentBg: 'bg-[#F28C28] text-[#222C29]' },
-    { key: 'mentor', icon: Users, accentBg: 'bg-[#174B3A] text-white' },
-    { key: 'volunteer', icon: HeartHandshake, accentBg: 'bg-[#F28C28] text-[#222C29]' },
-    { key: 'partner', icon: Handshake, accentBg: 'bg-[#174B3A] text-white' },
+    { key: 'member', icon: UserPlus, accent: 'green' },
+    { key: 'mentor', icon: Users, accent: 'black' },
+    { key: 'volunteer', icon: HeartHandshake, accent: 'green' },
+    { key: 'partner', icon: Handshake, accent: 'black' },
   ] as const;
 
   const verifiedStats = [
@@ -120,116 +123,118 @@ export function HomePage() {
   ];
 
   return (
-    <div>
-      {/* 1. Full-Bleed Animated 4-Scene Documentary Hero */}
+    <div className="bg-white">
       <HeroShowcase />
-      <section className="bg-[#174B3A] py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-white">Attending a YETF meeting or event?</p>
-          <Button asChild variant="accent" size="lg" className="rounded-xl">
-            <Link to="/attendance">Register attendance <ArrowRight className="h-4 w-4" /></Link>
+
+      {/* Attendance quick-action strip */}
+      <section className="bg-white px-4 pt-10 md:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 rounded-2xl bg-[#0B100D] px-6 py-5 text-center text-white sm:flex-row sm:text-left">
+          <p className="text-sm font-medium text-white/90">{t('forms:attendance.kicker')}</p>
+          <Button asChild variant="accent" className="shrink-0">
+            <Link to="/attendance">
+              {t('forms:attendance.submit')}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </Button>
         </div>
       </section>
 
-      {/* 2. About Editorial Mosaic + Vision & Mission */}
-      <section className="relative overflow-hidden bg-white py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left tall rounded portrait with anchored dark forest summary block */}
-            <div className="lg:col-span-4">
-              <div className="relative pb-6 pl-0 sm:pl-4">
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
-                  <ResponsiveImage
-                    src={LEADERSHIP_IMG}
-                    alt={t('home:whoWeAre.title')}
-                    fallbackTitle={t('home:whoWeAre.kicker')}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="mt-4 sm:mt-0 sm:absolute sm:bottom-0 sm:left-0 rounded-xl bg-[#174B3A] text-white px-5 py-4 max-w-[220px]">
-                  <div className="font-display text-base font-extrabold leading-tight">
-                    {t('home:whoWeAre.overlayPrimary')}
-                  </div>
-                  <div className="mt-1 text-xs text-white/80">
-                    {t('home:whoWeAre.overlaySecondary')}
-                  </div>
-                </div>
+      {/* About / intro — Ingazi "Get started" rhythm */}
+      <section className="page-section bg-white">
+        <div className="page-shell">
+          <SectionHeading
+            align="center"
+            kicker={t('home:whoWeAre.kicker')}
+            title={t('home:whoWeAre.title')}
+            subtitle={t('home:whoWeAre.paragraph1')}
+            className="mb-12 max-w-3xl"
+          />
+
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="relative mx-auto w-full max-w-lg">
+              <div className="dot-pattern absolute -left-6 -top-6 hidden h-28 w-28 rounded-2xl sm:block" />
+              <div className="relative overflow-hidden rounded-2xl bg-[#E3EFE7]">
+                <ResponsiveImage
+                  src={LEADERSHIP_IMG}
+                  alt={t('home:whoWeAre.title')}
+                  fallbackTitle={t('home:whoWeAre.kicker')}
+                  loading="lazy"
+                  className="aspect-[4/5] w-full object-cover"
+                />
               </div>
-              <p className="mt-2 text-xs text-[#4D5B56] italic">
-                {t('common:representativePhotoNote')}
-              </p>
-            </div>
-
-            {/* Center narrative + Vision & Mission */}
-            <div className="lg:col-span-5 space-y-5">
-              <SectionHeading
-                kicker={t('home:whoWeAre.kicker')}
-                title={t('home:whoWeAre.title')}
-              />
-              <p className="text-base text-[#4D5B56] leading-relaxed">
-                {t('home:whoWeAre.paragraph1')}
-              </p>
-              <p className="text-base text-[#4D5B56] leading-relaxed">
-                {t('home:whoWeAre.paragraph2')}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-5">
-                  <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#174B3A] mb-2">
-                    {t('home:visionMission.visionTitle')}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
-                    {t('home:visionMission.visionText')}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[#D8E2DC] bg-[#F7F8F4] p-5">
-                  <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-[#174B3A] mb-2">
-                    {t('home:visionMission.missionTitle')}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
-                    {t('home:visionMission.missionText')}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Button asChild variant="accent" size="lg" className="rounded-lg">
-                  <Link to="/about">
-                    <span>{t('home:whoWeAre.cta')}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Right editorial pull quote + documentary accent frame */}
-            <div className="lg:col-span-3 flex flex-col justify-between gap-8 lg:pt-6">
-              <blockquote className="font-display italic text-xl font-bold text-[#174B3A] leading-snug lg:text-right">
-                “{t('home:whoWeAre.pullQuote')}”
-              </blockquote>
-
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+              <div className="absolute -bottom-8 left-4 w-[58%] overflow-hidden rounded-2xl border-4 border-white bg-[#E3EFE7] shadow-xl sm:left-8">
                 <ResponsiveImage
                   src={ENTREPRENEURS_IMG}
                   alt={t('home:visionMission.title')}
                   fallbackTitle={t('home:visionMission.kicker')}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="aspect-[4/3] w-full object-cover"
                 />
+              </div>
+              <div className="absolute -right-3 top-6 rounded-2xl bg-[#174B3A] px-4 py-3 text-white shadow-lg sm:-right-6">
+                <div className="font-display text-sm font-semibold leading-tight">
+                  {t('home:whoWeAre.overlayPrimary')}
+                </div>
+                <div className="mt-0.5 text-[10px] text-white/75">
+                  {t('home:whoWeAre.overlaySecondary')}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-8 lg:pt-0">
+              <p className="text-base leading-relaxed text-[#4B5A52]">
+                {t('home:whoWeAre.paragraph2')}
+              </p>
+              <blockquote className="mt-6 border-l-4 border-[#3DDC84] pl-4 font-display text-lg font-medium italic leading-snug text-[#174B3A]">
+                “{t('home:whoWeAre.pullQuote')}”
+              </blockquote>
+
+              <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl bg-[#F1F6F2] p-5">
+                  <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#3DDC84] text-[#0B100D]">
+                    <Compass className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-sm font-semibold text-[#174B3A]">
+                    {t('home:visionMission.visionTitle')}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4B5A52] sm:text-sm">
+                    {t('home:visionMission.visionText')}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F1F6F2] p-5">
+                  <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#174B3A] text-[#3DDC84]">
+                    <Target className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-sm font-semibold text-[#174B3A]">
+                    {t('home:visionMission.missionTitle')}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4B5A52] sm:text-sm">
+                    {t('home:visionMission.missionText')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Button asChild variant="accent" size="lg">
+                  <Link to="/about">
+                    <span>{t('home:whoWeAre.cta')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <p className="text-xs italic text-[#5C6B63]">
+                  {t('common:representativePhotoNote')}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Centered bridge banner */}
-          <div className="mt-14 flex justify-center">
+          <div className="mt-16 flex justify-center">
             <Link
               to="/get-involved"
-              className="inline-flex flex-wrap items-center justify-center gap-4 rounded-full bg-[#174B3A] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#103529]"
+              className="inline-flex flex-wrap items-center justify-center gap-3 rounded-full bg-[#174B3A] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#0E3628]"
             >
               <span>{t('home:whoWeAre.bridgeBanner')}</span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F28C28]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#3DDC84]">
                 <span>{t('home:whoWeAre.bridgeCta')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -238,31 +243,25 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Five Strategic Pillars — Photographic Grid */}
-      <section className="py-20 lg:py-24 bg-[#F7F8F4] border-t border-[#D8E2DC]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-12">
-            <div className="lg:col-span-7">
-              <SectionHeading
-                kicker={t('home:pillars.kicker')}
-                title={t('home:pillars.title')}
-              />
-            </div>
-            <div className="lg:col-span-5 lg:pb-1 space-y-3">
-              <p className="text-sm sm:text-base text-[#4D5B56] leading-relaxed">
-                {t('home:pillars.subtitle')}
-              </p>
-              <Link
-                to="/what-we-do"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#D97716] hover:text-[#174B3A] transition-colors"
-              >
-                <span>{t('home:pillars.exploreAll')}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+      {/* Pillars — Ingazi "Essential courses" rhythm */}
+      <section className="page-section bg-[#F6F8F5]">
+        <div className="page-shell">
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <SectionHeading
+              kicker={t('home:pillars.kicker')}
+              title={t('home:pillars.title')}
+              subtitle={t('home:pillars.subtitle')}
+            />
+            <Link
+              to="/what-we-do"
+              aria-label={t('home:pillars.exploreAll')}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E3EFE7] text-[#174B3A] transition-colors hover:bg-[#3DDC84] sm:inline-flex"
+            >
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {PILLAR_ORDER.map((pillarId, idx) => (
               <PillarCard
                 key={pillarId}
@@ -270,30 +269,41 @@ export function HomePage() {
                 index={idx}
                 title={t(`programs:whatWeDo.pillars.${pillarId}.title`)}
                 summary={t(`programs:whatWeDo.pillars.${pillarId}.summary`)}
-                className={idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}
+                className={idx === 3 || idx === 4 ? 'sm:col-span-1 lg:col-span-1' : undefined}
               />
             ))}
+          </div>
+
+          <div className="mt-8 sm:hidden">
+            <Link
+              to="/what-we-do"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#174B3A]"
+            >
+              <span>{t('home:pillars.exploreAll')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 4. Deep Forest-Green Verified Impact Showcase */}
-      <section className="bg-[#174B3A] text-white py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
+      {/* Verified impact */}
+      <section className="relative overflow-hidden bg-[#174B3A] py-16 text-white md:py-20">
+        <div aria-hidden="true" className="hero-pattern absolute inset-0 opacity-25" />
+        <div className="page-shell relative px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
               <SectionHeading
                 tone="dark"
                 kicker={t('home:impactSection.kicker')}
                 title={t('home:impactSection.title')}
                 subtitle={t('home:impactSection.subtitle')}
               />
-              <p className="flex items-start gap-2.5 text-xs text-white/80 leading-relaxed">
-                <CheckCircle2 className="h-4 w-4 text-[#F28C28] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="mt-4 flex items-start gap-2.5 text-xs leading-relaxed text-white/70">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#86EFAC]" aria-hidden="true" />
                 <span>{t('home:impactSection.transparencyNote')}</span>
               </p>
-              <div className="pt-2">
-                <Button asChild variant="accent" size="lg" className="rounded-lg">
+              <div className="mt-7">
+                <Button asChild variant="accent" size="lg">
                   <Link to="/impact">
                     <span>{t('home:impactSection.viewImpact')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -302,19 +312,19 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
               {verifiedStats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-6 flex flex-col justify-between min-h-[144px]"
+                  className="flex min-h-[144px] flex-col justify-between rounded-2xl border border-white/15 bg-white/5 p-6"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-white/75">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/70">
                       {label}
                     </span>
-                    <Icon className="h-5 w-5 text-[#F28C28] shrink-0" aria-hidden="true" />
+                    <Icon className="h-5 w-5 shrink-0 text-[#86EFAC]" aria-hidden="true" />
                   </div>
-                  <div className="mt-4 font-display text-4xl font-extrabold tabular-nums text-white">
+                  <div className="mt-4 font-display text-4xl font-semibold tabular-nums text-white">
                     {value}
                   </div>
                 </div>
@@ -324,56 +334,58 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Featured Board-Approved Programs */}
-      <section className="py-20 lg:py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* Featured programs */}
+      <section className="page-section bg-white">
+        <div className="page-shell space-y-10">
+          <div className="flex items-end justify-between gap-6">
             <SectionHeading
               kicker={t('home:featuredPrograms.kicker')}
               title={t('home:featuredPrograms.title')}
               subtitle={t('home:featuredPrograms.subtitle')}
             />
-            <Button asChild variant="outline" className="shrink-0 rounded-lg">
-              <Link to="/programs">{t('home:featuredPrograms.viewAll')}</Link>
-            </Button>
+            <Link
+              to="/programs"
+              aria-label={t('home:featuredPrograms.viewAll')}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E3EFE7] text-[#174B3A] transition-colors hover:bg-[#3DDC84] sm:inline-flex"
+            >
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
           </div>
 
           {spotlightProgram && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-[#D8E2DC] bg-[#F7F8F4] p-6 sm:p-8 lg:p-10">
-              <div className="lg:col-span-6 space-y-5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#174B3A]">
-                  <CheckCircle2 className="h-4 w-4 text-[#F28C28]" aria-hidden="true" />
+            <div className="grid grid-cols-1 items-center gap-8 rounded-2xl bg-[#F1F6F2] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
+              <div className="space-y-5 lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#3DDC84] px-3 py-1 text-[11px] font-semibold text-[#0B100D]">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t('home:featuredPrograms.spotlightLabel')}</span>
                 </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#222C29] leading-tight">
+                <h3 className="font-display text-2xl font-semibold leading-tight text-[#0B100D] sm:text-3xl">
                   {getLocalizedText(spotlightProgram.title, lang)}
                 </h3>
-                <p className="text-base text-[#4D5B56] leading-relaxed">
+                <p className="text-sm leading-relaxed text-[#4B5A52] sm:text-base">
                   {getLocalizedText(spotlightProgram.summary, lang)}
                 </p>
-                <div className="text-xs text-[#4D5B56] flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 text-xs text-[#4B5A52]">
                   <span>{t(`programs:programs.categories.${spotlightProgram.category}`)}</span>
                   <span aria-hidden="true">·</span>
                   <span>{getLocalizedText(spotlightProgram.schedule, lang)}</span>
                 </div>
-                <div className="pt-1">
-                  <Button asChild variant="accent" size="lg" className="rounded-lg">
-                    <Link to={`/programs/${spotlightProgram.slug}`}>
-                      <span>{t('common:viewDetails')}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                </div>
+                <Button asChild variant="accent" size="lg">
+                  <Link to={`/programs/${spotlightProgram.slug}`}>
+                    <span>{t('common:viewDetails')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
 
               <div className="lg:col-span-6">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+                <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#E3EFE7]">
                   <ResponsiveImage
                     src={spotlightProgram.imageUrl || TECH_IMG}
                     alt={getLocalizedText(spotlightProgram.title, lang)}
                     fallbackTitle={getLocalizedText(spotlightProgram.title, lang)}
                     loading="lazy"
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
                 </div>
               </div>
@@ -381,18 +393,72 @@ export function HomePage() {
           )}
 
           {secondaryPrograms.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {secondaryPrograms.map((program) => (
                 <ProgramCard key={program.id} program={program} />
               ))}
             </div>
           )}
+
+          <div className="sm:hidden">
+            <Button asChild variant="outline">
+              <Link to="/programs">{t('home:featuredPrograms.viewAll')}</Link>
+            </Button>
+          </div>
         </div>
       </section>
 
-      {/* 6. Ways to Get Involved — 4-Column Interactive Cards */}
-      <section className="py-20 lg:py-24 bg-[#F7F8F4] border-y border-[#D8E2DC]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Leadership / membership split — Ingazi instructor CTA rhythm */}
+      <section className="page-section bg-[#F6F8F5]">
+        <div className="page-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative mx-auto w-full max-w-sm">
+            <div className="absolute inset-0 scale-105 rounded-full bg-[#3DDC84]/25" aria-hidden="true" />
+            <div className="relative aspect-square overflow-hidden rounded-full border-[6px] border-white shadow-xl">
+              <ResponsiveImage
+                src={COMMUNITY_IMG}
+                alt={t('home:team.title')}
+                fallbackTitle={t('home:team.kicker')}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-2 -right-2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#174B3A] font-display text-sm font-semibold text-[#3DDC84] shadow-lg"
+            >
+              <img src="/yetf-logo.svg" alt="" className="h-11 w-11 rounded-lg" />
+            </span>
+          </div>
+
+          <div>
+            <SectionHeading
+              kicker={t('home:membershipCta.kicker')}
+              title={t('home:membershipCta.title')}
+              subtitle={t('home:membershipCta.description')}
+            />
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button
+                asChild
+                variant="accent"
+                size="lg"
+                className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3 text-center leading-snug sm:px-8 sm:py-0"
+              >
+                <Link to="/get-involved">
+                  <span className="min-w-0">{t('home:membershipCta.primaryBtn')}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/contact">{t('navigation:contact')}</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Ways to engage */}
+      <section className="page-section bg-white">
+        <div className="page-shell">
           <SectionHeading
             align="center"
             kicker={t('home:waysToEngage.kicker')}
@@ -401,23 +467,27 @@ export function HomePage() {
             className="mb-12"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {engagementWays.map(({ key, icon: Icon, accentBg }) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {engagementWays.map(({ key, icon: Icon, accent }) => (
               <Link
                 key={key}
                 to={`/get-involved?track=${key}`}
-                className="group rounded-2xl border border-[#D8E2DC] bg-white p-6 flex items-start gap-4 transition-colors hover:border-[#174B3A]"
+                className="group flex items-start gap-4 rounded-2xl border border-[#E6EDE8] bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#174B3A] hover:shadow-lg"
               >
                 <div
-                  className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${accentBg}`}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
+                    accent === 'green'
+                      ? 'bg-[#3DDC84] text-[#0B100D]'
+                      : 'bg-[#174B3A] text-[#3DDC84]'
+                  }`}
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-[#222C29] group-hover:text-[#174B3A] transition-colors">
+                  <h3 className="font-display text-base font-semibold text-[#0B100D] transition-colors group-hover:text-[#174B3A]">
                     {t(`home:waysToEngage.items.${key}.title`)}
                   </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#4B5A52] sm:text-sm">
                     {t(`home:waysToEngage.items.${key}.description`)}
                   </p>
                 </div>
@@ -427,17 +497,18 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 7. Voices & Youth Perspectives */}
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Testimonials */}
+      <section className="page-section bg-[#F6F8F5]">
+        <div className="page-shell">
           <SectionHeading
+            align="center"
             kicker={t('home:stories.kicker')}
             title={t('home:stories.title')}
             subtitle={t('home:stories.subtitle')}
             className="mb-10"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {defaultQuotes.map((item, idx) => (
               <TestimonialCard
                 key={idx}
@@ -449,24 +520,28 @@ export function HomePage() {
             ))}
           </div>
 
-          <p className="mt-4 text-xs text-[#4D5B56]">{t('home:stories.consentNote')}</p>
+          <p className="mt-4 text-center text-xs text-[#5C6B63]">{t('home:stories.consentNote')}</p>
         </div>
       </section>
 
-      {/* 8. Current Opportunities */}
-      <section className="py-20 lg:py-24 bg-[#F7F8F4] border-y border-[#D8E2DC]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      {/* Opportunities */}
+      <section className="page-section bg-white">
+        <div className="page-shell">
+          <div className="mb-10 flex items-end justify-between gap-6">
             <SectionHeading
               kicker={t('home:opportunitiesSection.kicker')}
               title={t('home:opportunitiesSection.title')}
               subtitle={t('home:opportunitiesSection.subtitle')}
             />
-            <Button asChild variant="outline" className="shrink-0 rounded-lg">
-              <Link to="/opportunities">{t('home:opportunitiesSection.viewAll')}</Link>
-            </Button>
+            <Link
+              to="/opportunities"
+              aria-label={t('home:opportunitiesSection.viewAll')}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E3EFE7] text-[#174B3A] transition-colors hover:bg-[#3DDC84] sm:inline-flex"
+            >
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {openOpportunities.map((opp) => (
               <OpportunityCard key={opp.id} opportunity={opp} />
             ))}
@@ -474,43 +549,84 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 9. Dedicated Partnerships & Collaboration Ecosystem */}
-      <section id="partnerships" className="py-20 lg:py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* News */}
+      <section className="page-section bg-[#F6F8F5]">
+        <div className="page-shell">
+          <div className="mb-10 flex items-end justify-between gap-6">
             <SectionHeading
-              kicker={t('home:partnerships.kicker')}
-              title={t('home:partnerships.title')}
-              subtitle={t('home:partnerships.subtitle')}
+              kicker={t('home:newsSection.kicker')}
+              title={t('home:newsSection.title')}
+              subtitle={t('home:newsSection.subtitle')}
             />
-            <Button asChild variant="accent" className="shrink-0 rounded-lg">
-              <Link to="/get-involved?track=partner">
-                <span>{t('home:partnerships.partnerCta')}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <Link
+              to="/news"
+              aria-label={t('home:newsSection.viewAll')}
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E3EFE7] text-[#174B3A] transition-colors hover:bg-[#3DDC84] sm:inline-flex"
+            >
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {partners.map((partner) => (
-              <PartnerLogo key={partner.id} partner={partner} />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {latestNews.map((article) => (
+              <NewsCard key={article.id} article={article} />
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="rounded-2xl bg-[#174B3A] text-white p-8 sm:p-10 lg:p-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              <div className="lg:col-span-5 space-y-4">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F28C28]">
+      {/* Partners */}
+      <section id="partnerships" className="page-section bg-white">
+        <div className="page-shell space-y-10">
+          <SectionHeading
+            align="center"
+            kicker={t('home:partnerships.kicker')}
+            title={t('home:partnerships.title')}
+            subtitle={t('home:partnerships.subtitle')}
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {partners.length > 0 ? (
+              partners.map((partner) => <PartnerLogo key={partner.id} partner={partner} />)
+            ) : (
+              <div
+                role="status"
+                className="col-span-full flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-[#C9D8CE] bg-[#F6F8F5] p-8 text-center"
+              >
+                <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E3EFE7] text-[#174B3A]">
+                  <Handshake className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="font-display text-lg font-semibold text-[#0B100D]">
+                  {t('home:partnerships.emptyTitle')}
+                </h3>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#4B5A52]">
+                  {t('home:partnerships.emptySubtitle')}
+                </p>
+                <Link
+                  to="/get-involved?track=partner"
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#174B3A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0E3628] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] focus-visible:ring-offset-2"
+                >
+                  <span>{t('home:partnerships.partnerCta')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl bg-[#174B3A] p-8 text-white sm:p-10 lg:p-12">
+            <div aria-hidden="true" className="hero-pattern absolute inset-0 opacity-20" />
+            <div className="relative grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+              <div className="space-y-4 lg:col-span-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#86EFAC]">
                   {t('home:partnerships.kicker')}
                 </p>
-                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                <h3 className="font-display text-2xl font-semibold leading-tight text-white sm:text-3xl">
                   {t('home:partnerships.collaborationTitle')}
                 </h3>
-                <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                <p className="text-sm leading-relaxed text-white/80 sm:text-base">
                   {t('home:partnerships.collaborationSubtitle')}
                 </p>
-                <div className="pt-2 flex flex-wrap gap-3">
-                  <Button asChild variant="accent" className="rounded-lg">
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Button asChild variant="accent">
                     <Link to="/get-involved?track=partner">
                       <span>{t('home:partnerships.partnerCta')}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -519,27 +635,27 @@ export function HomePage() {
                   <Button
                     asChild
                     variant="outline"
-                    className="rounded-lg border-white/50 text-white hover:bg-white/15 hover:text-white"
+                    className="border-white/40 text-white hover:bg-white hover:text-[#174B3A]"
                   >
                     <Link to="/contact">{t('home:partnerships.inquireCta')}</Link>
                   </Button>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
                 {partnershipTracks.map((track, idx) => (
                   <div
                     key={track.title}
-                    className="rounded-xl border border-white/15 bg-white/5 p-5 flex flex-col justify-between"
+                    className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/5 p-5"
                   >
                     <div>
-                      <span className="font-display text-xs font-extrabold tracking-[0.14em] tabular-nums text-[#F28C28]">
+                      <span className="font-display text-xs font-semibold tabular-nums text-[#3DDC84]">
                         0{idx + 1}
                       </span>
-                      <h4 className="mt-2 font-display text-base font-extrabold text-white">
+                      <h4 className="mt-2 font-display text-base font-semibold text-white">
                         {track.title}
                       </h4>
-                      <p className="mt-1.5 text-xs sm:text-sm text-white/80 leading-relaxed">
+                      <p className="mt-1.5 text-xs leading-relaxed text-white/75 sm:text-sm">
                         {track.description}
                       </p>
                     </div>
@@ -551,46 +667,46 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 10. Taskforce Team & Operational Leadership */}
-      <section id="team" className="py-20 lg:py-24 bg-[#F7F8F4] border-y border-[#D8E2DC] scroll-mt-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
+      {/* Team */}
+      <section id="team" className="page-section scroll-mt-20 bg-[#F6F8F5]">
+        <div className="page-shell space-y-10">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-6 lg:col-span-7">
               <SectionHeading
                 kicker={t('home:team.kicker')}
                 title={t('home:team.title')}
                 subtitle={t('home:team.subtitle')}
               />
               <div className="flex flex-wrap gap-3">
-                <Button asChild variant="accent" size="lg" className="rounded-lg">
+                <Button asChild variant="accent" size="lg">
                   <Link to="/get-involved?track=mentor">
                     <span>{t('home:team.joinCta')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="rounded-lg">
+                <Button asChild variant="outline" size="lg">
                   <Link to="/about#team">{t('home:team.viewAll')}</Link>
                 </Button>
               </div>
             </div>
 
-            <div className="lg:col-span-5 space-y-2.5">
-              <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#D8E2DC] bg-[#DCE9E1]">
+            <div className="lg:col-span-5">
+              <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#E6EDE8] bg-[#E3EFE7]">
                 <ResponsiveImage
                   src={COMMUNITY_IMG}
                   alt={t('home:team.title')}
                   fallbackTitle={t('home:team.kicker')}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover"
                 />
               </div>
-              <p className="text-xs text-[#4D5B56] italic">
+              <p className="mt-2 text-xs italic text-[#5C6B63]">
                 {t('common:representativePhotoNote')}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {teamUnits.map((unit, idx) => (
               <TeamUnitCard
                 key={unit.key}
@@ -604,10 +720,10 @@ export function HomePage() {
 
           {publicMembers.length > 0 && (
             <div className="pt-4">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#174B3A] mb-4">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#15803D]">
                 {t('about:team.optedInTitle')}
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {publicMembers.map((member) => (
                   <OptedInMemberCard key={member.id} member={member} surface="white" />
                 ))}
@@ -615,32 +731,10 @@ export function HomePage() {
             </div>
           )}
 
-          <p className="text-xs text-[#4D5B56]">{t('about:team.privacyNotice')}</p>
+          <p className="text-xs text-[#5C6B63]">{t('about:team.privacyNotice')}</p>
         </div>
       </section>
 
-      {/* 11. News & Announcements */}
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <SectionHeading
-              kicker={t('home:newsSection.kicker')}
-              title={t('home:newsSection.title')}
-              subtitle={t('home:newsSection.subtitle')}
-            />
-            <Button asChild variant="outline" className="shrink-0 rounded-lg">
-              <Link to="/news">{t('home:newsSection.viewAll')}</Link>
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {latestNews.map((article) => (
-              <NewsCard key={article.id} article={article} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 10. Full-Bleed Community CTA Banner */}
       <CTASection
         kicker={t('home:membershipCta.kicker')}
         title={t('home:membershipCta.title')}

@@ -1,0 +1,372 @@
+import { useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import { Checkbox } from '@/src/components/ui/checkbox';
+import { Input, Textarea } from '@/src/components/ui/input';
+import { Label } from '@/src/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/src/components/ui/select';
+import { createMemberOnboardingSchema } from '@/src/schemas/forms';
+import { memberApi } from '@/src/services/api';
+import type { MemberProfile, PillarId, SupportNeedCode } from '@/src/types/foundation';
+import type { z } from 'zod';
+
+type OnboardingValues = z.infer<ReturnType<typeof createMemberOnboardingSchema>>;
+
+const PILLARS: PillarId[] = [
+  'youth-database',
+  'youth-development',
+  'leadership',
+  'investment',
+  'achievements',
+];
+
+const SUPPORT_NEEDS: SupportNeedCode[] = [
+  'employment',
+  'internship',
+  'capital_investors',
+  'leadership_academy',
+  'ip_legal_protection',
+  'holistic_mentorship',
+];
+
+interface OptionItem {
+  value: string;
+  label: string;
+}
+
+export function MemberOnboardingForm({
+  token,
+  member,
+  onComplete,
+}: {
+  token: string;
+  member: MemberProfile;
+  onComplete: (member: MemberProfile) => void;
+}) {
+  const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
+  const schema = useMemo(
+    () => createMemberOnboardingSchema(t, member.role),
+    [t, member.role, i18n.language]
+  );
+  const ageGroups = t('forms:options.ageGroups', { returnObjects: true }) as OptionItem[];
+  const educationLevels = t('forms:options.educationLevels', { returnObjects: true }) as OptionItem[];
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<OnboardingValues>({
+    resolver: zodResolver(schema),
+    mode: 'onTouched',
+    defaultValues: {
+      fullName: member.fullName || '',
+      phone: member.phone || '',
+      district: member.district || '',
+      ageGroup: member.ageGroup || '',
+      educationLevel: member.educationLevel || '',
+      schoolUniversity: member.schoolUniversity || '',
+      fieldOfStudy: member.fieldOfStudy || '',
+      graduationYear: member.graduationYear || '',
+      headline: member.headline || '',
+      bio: member.bio || '',
+      careerGoal: member.careerGoal || '',
+      skills: member.skills.join(', '),
+      achievementsSummary: member.achievementsSummary || '',
+      primaryPillar: member.primaryPillar || 'youth-database',
+      supportNeeds: member.supportNeeds || [],
+      motivation: member.motivation || '',
+      mentorExpertise: member.mentorExpertise || '',
+      mentorExperience: member.mentorExperience || '',
+      mentorAvailability: member.mentorAvailability || '',
+      mentorOrganization: member.mentorOrganization || '',
+      consentAccepted: false,
+    },
+  });
+
+  const submitProfile = async (values: OnboardingValues) => {
+    try {
+      const response = await memberApi.updateProfile(token, {
+        fullName: values.fullName,
+        phone: values.phone,
+        district: values.district,
+        ageGroup: values.ageGroup,
+        educationLevel: values.educationLevel,
+        schoolUniversity: values.schoolUniversity,
+        fieldOfStudy: values.fieldOfStudy,
+        graduationYear: values.graduationYear,
+        headline: values.headline,
+        bio: values.bio,
+        careerGoal: values.careerGoal,
+        skills: values.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
+        achievementsSummary: values.achievementsSummary,
+        primaryPillar: values.primaryPillar,
+        supportNeeds: values.supportNeeds,
+        motivation: values.motivation,
+        mentorExpertise: values.mentorExpertise || '',
+        mentorExperience: values.mentorExperience || '',
+        mentorAvailability: values.mentorAvailability || '',
+        mentorOrganization: values.mentorOrganization || '',
+        onboardingComplete: true,
+        onboardingConsentAccepted: true,
+      });
+      onComplete(response.member);
+      toast.success(t('forms:success.profileUpdated'));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+    }
+  };
+
+  const inputClassName =
+    'h-12 rounded-xl border-[#D8E3DB] bg-white transition-shadow focus-visible:ring-2 focus-visible:ring-[#3DDC84]/50';
+  const textareaClassName =
+    'min-h-28 rounded-xl border-[#D8E3DB] bg-white transition-shadow focus-visible:ring-2 focus-visible:ring-[#3DDC84]/50';
+
+  return (
+    <form className="form-motion-in space-y-6" onSubmit={handleSubmit(submitProfile)} noValidate>
+      <section className="form-section-card">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="form-section-number">01</span>
+          <h2 className="font-display text-lg font-bold text-[#174B3A]">
+            {t('forms:sections.onboardingBackground')}
+          </h2>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="onboarding-name">{t('forms:labels.fullName')}</Label>
+            <Input id="onboarding-name" autoComplete="name" className={inputClassName} {...register('fullName')} />
+            {errors.fullName && <p className="text-sm text-destructive">{errors.fullName.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-phone">{t('forms:labels.phone')}</Label>
+            <Input id="onboarding-phone" type="tel" autoComplete="tel" className={inputClassName} {...register('phone')} />
+            {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-district">{t('forms:labels.district')}</Label>
+            <Input id="onboarding-district" autoComplete="address-level2" className={inputClassName} {...register('district')} />
+            {errors.district && <p className="text-sm text-destructive">{errors.district.message}</p>}
+          </div>
+          <Controller
+            control={control}
+            name="ageGroup"
+            render={({ field }) => (
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-age">{t('forms:labels.ageGroup')}</Label>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="onboarding-age" className={inputClassName}>
+                    <SelectValue placeholder={t('forms:errors.ageGroupRequired')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ageGroups.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.ageGroup && <p className="text-sm text-destructive">{errors.ageGroup.message}</p>}
+              </div>
+            )}
+          />
+          <Controller
+            control={control}
+            name="educationLevel"
+            render={({ field }) => (
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-education">{t('forms:labels.educationLevel')}</Label>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="onboarding-education" className={inputClassName}>
+                    <SelectValue placeholder={t('forms:errors.educationRequired')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {educationLevels.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.educationLevel && <p className="text-sm text-destructive">{errors.educationLevel.message}</p>}
+              </div>
+            )}
+          />
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-school">{t('forms:labels.schoolUniversity')}</Label>
+            <Input id="onboarding-school" className={inputClassName} {...register('schoolUniversity')} />
+            {errors.schoolUniversity && <p className="text-sm text-destructive">{errors.schoolUniversity.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-field">{t('forms:labels.fieldOfStudy')}</Label>
+            <Input id="onboarding-field" className={inputClassName} {...register('fieldOfStudy')} />
+            {errors.fieldOfStudy && <p className="text-sm text-destructive">{errors.fieldOfStudy.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-year">{t('forms:labels.graduationYear')}</Label>
+            <Input id="onboarding-year" inputMode="numeric" placeholder={t('forms:placeholders.graduationYear')} className={inputClassName} {...register('graduationYear')} />
+            {errors.graduationYear && <p className="text-sm text-destructive">{errors.graduationYear.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-headline">{t('forms:labels.headline')}</Label>
+            <Input id="onboarding-headline" className={inputClassName} {...register('headline')} />
+            {errors.headline && <p className="text-sm text-destructive">{errors.headline.message}</p>}
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="onboarding-bio">{t('forms:labels.bio')}</Label>
+            <Textarea id="onboarding-bio" placeholder={t('forms:placeholders.bio')} className={textareaClassName} {...register('bio')} />
+            {errors.bio && <p className="text-sm text-destructive">{errors.bio.message}</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="form-section-card">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="form-section-number">02</span>
+          <h2 className="font-display text-lg font-bold text-[#174B3A]">
+            {t('forms:sections.onboardingInterests')}
+          </h2>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-career">{t('forms:labels.careerGoal')}</Label>
+            <Input id="onboarding-career" className={inputClassName} {...register('careerGoal')} />
+            {errors.careerGoal && <p className="text-sm text-destructive">{errors.careerGoal.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="onboarding-skills">{t('forms:labels.skills')}</Label>
+            <Input id="onboarding-skills" placeholder={t('forms:placeholders.skills')} className={inputClassName} {...register('skills')} />
+            {errors.skills && <p className="text-sm text-destructive">{errors.skills.message}</p>}
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="onboarding-achievements">{t('forms:labels.achievementsSummary')}</Label>
+            <Textarea id="onboarding-achievements" placeholder={t('forms:placeholders.achievementsSummary')} className={textareaClassName} {...register('achievementsSummary')} />
+            {errors.achievementsSummary && <p className="text-sm text-destructive">{errors.achievementsSummary.message}</p>}
+          </div>
+          <Controller
+            control={control}
+            name="primaryPillar"
+            render={({ field }) => (
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="onboarding-pillar">{t('forms:labels.primaryPillar')}</Label>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="onboarding-pillar" className={inputClassName}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PILLARS.map((pillar) => (
+                      <SelectItem key={pillar} value={pillar}>{t(`navigation:pillars.${pillar}`)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          />
+          <Controller
+            control={control}
+            name="supportNeeds"
+            render={({ field }) => (
+              <div className="space-y-3 sm:col-span-2">
+                <Label>{t('forms:labels.supportNeeds')}</Label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {SUPPORT_NEEDS.map((need) => {
+                    const checked = field.value.includes(need);
+                    return (
+                      <label key={need} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#DDE7E0] bg-white p-3 text-sm text-[#3D4B43] transition-colors hover:border-[#3DDC84]">
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={(value) => {
+                            field.onChange(
+                              value === true
+                                ? [...field.value, need]
+                                : field.value.filter((item) => item !== need)
+                            );
+                          }}
+                        />
+                        <span className="leading-5">{t(`forms:options.supportNeeds.${need}`)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {errors.supportNeeds && <p className="text-sm text-destructive">{errors.supportNeeds.message}</p>}
+              </div>
+            )}
+          />
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="onboarding-motivation">{t('forms:labels.motivation')}</Label>
+            <Textarea id="onboarding-motivation" placeholder={t('forms:placeholders.motivation')} className={textareaClassName} {...register('motivation')} />
+            {errors.motivation && <p className="text-sm text-destructive">{errors.motivation.message}</p>}
+          </div>
+        </div>
+      </section>
+
+      {member.role === 'mentor' && (
+        <section className="form-section-card">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="form-section-number">03</span>
+            <h2 className="font-display text-lg font-bold text-[#174B3A]">
+              {t('forms:onboarding.mentorSection')}
+            </h2>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="onboarding-mentor-expertise">{t('forms:labels.mentorExpertise')}</Label>
+              <Input id="onboarding-mentor-expertise" className={inputClassName} {...register('mentorExpertise')} />
+              {errors.mentorExpertise && <p className="text-sm text-destructive">{errors.mentorExpertise.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="onboarding-mentor-years">{t('forms:labels.mentorExperience')}</Label>
+              <Input id="onboarding-mentor-years" className={inputClassName} {...register('mentorExperience')} />
+              {errors.mentorExperience && <p className="text-sm text-destructive">{errors.mentorExperience.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="onboarding-mentor-availability">{t('forms:labels.mentorAvailability')}</Label>
+              <Input id="onboarding-mentor-availability" className={inputClassName} {...register('mentorAvailability')} />
+              {errors.mentorAvailability && <p className="text-sm text-destructive">{errors.mentorAvailability.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="onboarding-mentor-organization">{t('forms:labels.mentorOrganization')}</Label>
+              <Input id="onboarding-mentor-organization" className={inputClassName} {...register('mentorOrganization')} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="form-section-card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <Controller
+          control={control}
+          name="consentAccepted"
+          render={({ field }) => (
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="onboarding-consent"
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
+              <div className="space-y-1">
+                <Label htmlFor="onboarding-consent" className="cursor-pointer text-sm leading-6">
+                  {t('forms:onboarding.consent')}
+                </Label>
+                {errors.consentAccepted && <p className="text-sm text-destructive">{errors.consentAccepted.message}</p>}
+              </div>
+            </div>
+          )}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="min-h-12 w-full shrink-0 rounded-full bg-[#174B3A] px-7 text-white transition-all hover:-translate-y-0.5 hover:bg-[#0E3628] sm:w-auto"
+        >
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>{isSubmitting ? t('forms:onboarding.submitting') : t('forms:onboarding.submit')}</span>
+          {!isSubmitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        </Button>
+      </div>
+    </form>
+  );
+}

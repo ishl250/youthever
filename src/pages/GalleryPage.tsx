@@ -78,18 +78,18 @@ export function GalleryPage() {
         ]}
       />
 
-      <section className="py-12 lg:py-16 bg-[#F7F8F4]">
+      <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Photographic Transparency Callout */}
-          <div className="rounded-2xl border border-[#D8E2DC] bg-white p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="h-11 w-11 rounded-xl bg-[#ECF3EE] text-[#174B3A] flex items-center justify-center shrink-0">
+          <div className="rounded-2xl border border-[#DDE7E0] bg-white p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="h-11 w-11 rounded-xl bg-[#F1F6F2] text-[#174B3A] flex items-center justify-center shrink-0">
               <Info className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 className="font-display text-base font-extrabold text-[#174B3A]">
                 {t('impact:galleryPage.disclosureTitle')}
               </h2>
-              <p className="text-sm text-[#4D5B56] mt-1 leading-relaxed">
+              <p className="text-sm text-[#4B5A52] mt-1 leading-relaxed">
                 {t('impact:galleryPage.disclosureBody')}
               </p>
             </div>
@@ -112,24 +112,24 @@ export function GalleryPage() {
                     'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap',
                     category === cat
                       ? 'bg-[#174B3A] text-white border-[#174B3A]'
-                      : 'bg-white text-[#4D5B56] border-[#D8E2DC] hover:border-[#174B3A] hover:text-[#174B3A]'
+                      : 'bg-white text-[#4B5A52] border-[#DDE7E0] hover:border-[#174B3A] hover:text-[#174B3A]'
                   )}
                 >
                   {t(`impact:galleryPage.categories.${cat}`)}
                 </button>
               ))}
             </div>
-            <span className="text-xs font-semibold text-[#4D5B56] tabular-nums">
+            <span className="text-xs font-semibold text-[#4B5A52] tabular-nums">
               {t('impact:galleryPage.showingLabel', { count: filteredMedia.length })}
             </span>
           </div>
 
           {/* Gallery Photo Grid */}
           {isLoading ? (
-            <p className="text-sm text-[#4D5B56]">{t('common:loading')}</p>
+            <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
           ) : filteredMedia.length === 0 ? (
-            <div className="rounded-2xl border border-[#D8E2DC] bg-white p-10 text-center">
-              <p className="text-sm text-[#4D5B56] mb-3">{t('common:noResults')}</p>
+            <div className="rounded-2xl border border-[#DDE7E0] bg-white p-10 text-center">
+              <p className="text-sm text-[#4B5A52] mb-3">{t('common:noResults')}</p>
               <button
                 type="button"
                 onClick={() => setCategory('all')}
@@ -146,9 +146,9 @@ export function GalleryPage() {
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`${t('impact:galleryPage.inspectScene')}: ${asset.title}`}
-                  className="group text-left rounded-2xl border border-[#D8E2DC] bg-white overflow-hidden transition-colors hover:border-[#174B3A] flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A]"
+                  className="group text-left rounded-2xl border border-[#DDE7E0] bg-white overflow-hidden transition-colors hover:border-[#174B3A] flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A]"
                 >
-                  <div className="aspect-[4/3] w-full bg-[#DCE9E1] relative overflow-hidden">
+                  <div className="aspect-[4/3] w-full bg-[#E3EFE7] relative overflow-hidden">
                     <ResponsiveImage
                       src={asset.url}
                       alt={getLocalizedText(asset.altText, lang)}
@@ -164,14 +164,14 @@ export function GalleryPage() {
                     </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D97716]">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#15803D]">
                       <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{t(`impact:galleryPage.categories.${asset.category}`)}</span>
                     </div>
-                    <h3 className="font-display text-base font-extrabold text-[#222C29] group-hover:text-[#174B3A] transition-colors">
+                    <h3 className="font-display text-base font-extrabold text-[#0B100D] group-hover:text-[#174B3A] transition-colors">
                       {asset.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#4D5B56] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#4B5A52] leading-relaxed">
                       {getLocalizedText(asset.caption, lang)}
                     </p>
                   </div>
@@ -193,14 +193,14 @@ export function GalleryPage() {
           {selectedAsset && (
             <>
               <DialogHeader>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#D97716] mb-1">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#15803D] mb-1">
                   {t(`impact:galleryPage.categories.${selectedAsset.category}`)}
                 </div>
                 <DialogTitle>{selectedAsset.title}</DialogTitle>
                 <DialogDescription>{getLocalizedText(selectedAsset.caption, lang)}</DialogDescription>
               </DialogHeader>
 
-              <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#DCE9E1] border border-[#D8E2DC]">
+              <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#E3EFE7] border border-[#DDE7E0]">
                 <ResponsiveImage
                   src={selectedAsset.url}
                   alt={getLocalizedText(selectedAsset.altText, lang)}
@@ -209,7 +209,7 @@ export function GalleryPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-4 pt-1 text-xs text-[#4D5B56]">
+              <div className="flex items-center justify-between gap-4 pt-1 text-xs text-[#4B5A52]">
                 <span>{t('common:representativePhotoNote')}</span>
                 {filteredMedia.length > 1 && activeIndex !== null && (
                   <div className="flex items-center gap-2 shrink-0">
@@ -221,7 +221,7 @@ export function GalleryPage() {
                         )
                       }
                       aria-label={t('impact:galleryPage.previousPhoto')}
-                      className="h-9 w-9 rounded-full border border-[#D8E2DC] bg-white text-[#174B3A] hover:bg-[#174B3A] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                      className="h-9 w-9 rounded-full border border-[#DDE7E0] bg-white text-[#174B3A] hover:bg-[#174B3A] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -232,7 +232,7 @@ export function GalleryPage() {
                       type="button"
                       onClick={() => setActiveIndex((activeIndex + 1) % filteredMedia.length)}
                       aria-label={t('impact:galleryPage.nextPhoto')}
-                      className="h-9 w-9 rounded-full border border-[#D8E2DC] bg-white text-[#174B3A] hover:bg-[#174B3A] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                      className="h-9 w-9 rounded-full border border-[#DDE7E0] bg-white text-[#174B3A] hover:bg-[#174B3A] hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>

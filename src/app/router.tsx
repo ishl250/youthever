@@ -144,10 +144,10 @@ function AdminPermissionGate({
   }
   if (permission && !canAdmin(permission)) {
     return (
-      <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center rounded-2xl border border-[#D8E2DC] bg-white p-8 text-center">
-        <ShieldAlert className="h-10 w-10 text-[#D97716]" aria-hidden="true" />
-        <h1 className="mt-4 font-display text-xl font-extrabold text-[#222C29]">Access restricted</h1>
-        <p className="mt-2 text-sm text-[#4D5B56]">
+      <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center rounded-2xl border border-[#DDE7E0] bg-white p-8 text-center">
+        <ShieldAlert className="h-10 w-10 text-[#15803D]" aria-hidden="true" />
+        <h1 className="mt-4 font-display text-xl font-extrabold text-[#0B100D]">Access restricted</h1>
+        <p className="mt-2 text-sm text-[#4B5A52]">
           Your role does not include this permission. Ask a primary administrator to update your role.
         </p>
         <Link

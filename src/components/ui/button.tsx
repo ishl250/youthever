@@ -4,23 +4,23 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/src/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BC46F] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-[#174B3A] text-white hover:bg-[#103529]',
-        accent: 'bg-[#F28C28] text-[#222C29] hover:bg-[#D97716] hover:text-white',
-        secondary: 'bg-[#DCE9E1] text-[#174B3A] hover:bg-[#c8dcd0]',
-        outline: 'border border-[#174B3A] text-[#174B3A] bg-transparent hover:bg-[#DCE9E1]/50',
-        ghost: 'text-[#222C29] hover:bg-[#DCE9E1]/60',
+        default: 'bg-[#174B3A] text-white hover:bg-[#0E3628]',
+        accent: 'bg-[#3DDC84] text-[#0B100D] hover:bg-[#2BC46F]',
+        secondary: 'bg-[#E3EFE7] text-[#174B3A] hover:bg-[#d3e7d9]',
+        outline: 'border border-[#174B3A] text-[#174B3A] bg-transparent hover:bg-[#174B3A] hover:text-white',
+        ghost: 'text-[#0B100D] hover:bg-[#F1F6F2]',
         destructive: 'bg-red-700 text-white hover:bg-red-800',
         link: 'text-[#174B3A] underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {
-        default: 'h-10 px-5 py-2',
-        sm: 'h-9 px-3.5 text-xs',
-        lg: 'h-12 px-7 text-base',
-        icon: 'h-10 w-10',
+        default: 'h-11 px-6 py-2.5',
+        sm: 'h-9 px-4 text-xs',
+        lg: 'h-12 px-8 text-base',
+        icon: 'h-11 w-11',
       },
     },
     defaultVariants: {

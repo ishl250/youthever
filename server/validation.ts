@@ -73,34 +73,76 @@ export const applicationSchema = z.object({
   email: z.string().trim().email(),
   phone: z.string().trim().min(8),
   district: z.string().trim().min(2),
-  ageGroup: z.string().min(1),
-  educationLevel: z.string().min(1),
+  ageGroup: z.string().trim().optional(),
+  educationLevel: z.string().trim().optional(),
   track: z.enum(['member', 'mentor', 'volunteer', 'partner']),
-  memberCategory: memberCategoryEnum,
-  schoolUniversity: z.string().trim().min(2),
-  fieldOfStudy: z.string().trim().min(2),
-  graduationYear: z.string().trim().regex(/^\d{4}$/),
-  skills: z.string().trim().min(3),
-  achievementsSummary: z.string().trim().min(5),
-  careerGoal: z.string().trim().min(5),
-  primaryPillar: pillarEnum,
-  supportNeeds: z.array(supportNeedEnum).min(1),
+  memberCategory: memberCategoryEnum.default('active_member'),
+  schoolUniversity: z.string().trim().optional(),
+  fieldOfStudy: z.string().trim().optional(),
+  graduationYear: z.string().trim().optional(),
+  skills: z.string().trim().optional(),
+  achievementsSummary: z.string().trim().optional(),
+  careerGoal: z.string().trim().optional(),
+  primaryPillar: pillarEnum.default('youth-database'),
+  supportNeeds: z.array(supportNeedEnum).default([]),
   motivation: z.string().trim().min(20),
   intellectualPropertyNote: z.string().trim().optional(),
+  organization: z.string().trim().optional(),
+  representativeRole: z.string().trim().optional(),
+  partnershipInterest: z.string().trim().optional(),
+  mentorExpertise: z.string().trim().optional(),
+  mentorExperience: z.string().trim().optional(),
+  mentorAvailability: z.string().trim().optional(),
+  volunteerInterest: z.string().trim().optional(),
+  volunteerAvailability: z.string().trim().optional(),
   consentAccepted: z.literal(true),
+}).superRefine((application, ctx) => {
+  const requireText = (key: keyof typeof application, value: string | undefined, min: number) => {
+    if (!value || value.trim().length < min) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: 'This field is required for the selected application track',
+      });
+    }
+  };
+
+  if (application.track === 'member') {
+    requireText('ageGroup', application.ageGroup, 1);
+    requireText('educationLevel', application.educationLevel, 1);
+    requireText('schoolUniversity', application.schoolUniversity, 2);
+    requireText('fieldOfStudy', application.fieldOfStudy, 2);
+    if (!application.graduationYear || !/^\d{4}$/.test(application.graduationYear)) {
+      ctx.addIssue({ code: 'custom', path: ['graduationYear'], message: 'Enter a four-digit year' });
+    }
+    requireText('skills', application.skills, 3);
+    requireText('achievementsSummary', application.achievementsSummary, 5);
+    requireText('careerGoal', application.careerGoal, 5);
+    if (application.supportNeeds.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['supportNeeds'], message: 'Select at least one support area' });
+    }
+  } else if (application.track === 'mentor') {
+    requireText('mentorExpertise', application.mentorExpertise, 3);
+    requireText('mentorExperience', application.mentorExperience, 1);
+    requireText('mentorAvailability', application.mentorAvailability, 3);
+  } else if (application.track === 'volunteer') {
+    requireText('volunteerInterest', application.volunteerInterest, 3);
+    requireText('volunteerAvailability', application.volunteerAvailability, 3);
+    requireText('skills', application.skills, 3);
+  } else {
+    requireText('organization', application.organization, 2);
+    requireText('representativeRole', application.representativeRole, 2);
+    requireText('partnershipInterest', application.partnershipInterest, 15);
+  }
 });
 
 export const memberRegisterSchema = z.object({
   fullName: z.string().trim().min(2),
   email: z.string().trim().email(),
   password: z.string().min(8),
+  role: z.enum(['member', 'mentor']).default('member'),
   phone: z.string().trim().min(8),
   district: z.string().trim().min(2),
-  schoolUniversity: z.string().trim().min(2),
-  fieldOfStudy: z.string().trim().min(2),
-  graduationYear: z.string().trim().regex(/^\d{4}$/),
-  careerGoal: z.string().trim().min(5),
-  headline: z.string().trim().min(4),
   consentAccepted: z.literal(true),
 });
 
@@ -147,6 +189,8 @@ const visibilitySchema = z.object({
 
 export const memberUpdateSchema = z.object({
   fullName: z.string().trim().min(2).optional(),
+  ageGroup: z.string().trim().min(1).optional(),
+  educationLevel: z.string().trim().min(1).optional(),
   district: z.string().trim().min(2).optional(),
   phone: z.string().trim().min(8).optional(),
   headline: z.string().trim().min(2).optional(),
@@ -155,6 +199,14 @@ export const memberUpdateSchema = z.object({
   fieldOfStudy: z.string().trim().min(2).optional(),
   graduationYear: z.string().trim().max(12).optional(),
   careerGoal: z.string().trim().max(500).optional(),
+  motivation: z.string().trim().max(2000).optional(),
+  supportNeeds: z.array(supportNeedEnum).optional(),
+  mentorExpertise: z.string().trim().max(500).optional(),
+  mentorExperience: z.string().trim().max(100).optional(),
+  mentorAvailability: z.string().trim().max(500).optional(),
+  mentorOrganization: z.string().trim().max(200).optional(),
+  onboardingComplete: z.boolean().optional(),
+  onboardingConsentAccepted: z.literal(true).optional(),
   achievementsSummary: z.string().trim().max(1000).optional(),
   primaryPillar: pillarEnum.optional(),
   memberCategory: memberCategoryEnum.optional(),
