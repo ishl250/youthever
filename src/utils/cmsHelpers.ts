@@ -68,6 +68,16 @@ export function getLocalizedText(
   return text.en?.trim() || text.rw?.trim() || '';
 }
 
+export function splitArticleBody(body: string): string[] {
+  return body
+    .replace(/\r\n?/g, '\n')
+    .replace(/([.!?])(?=\p{Lu})/gu, '$1\n\n')
+    .replace(/:(?=\p{Lu})/gu, ':\n\n')
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
 export interface TranslationCompleteness {
   enComplete: boolean;
   rwComplete: boolean;

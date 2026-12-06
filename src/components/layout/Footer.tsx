@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Instagram,
   Linkedin,
+  LockKeyhole,
   Mail,
   MapPin,
   Phone,
@@ -229,8 +230,24 @@ export function Footer() {
             <Link to="/data-protection" className="hover:underline">
               {t('navigation:footer.dataProtection')}
             </Link>
+            <Link
+              to="/admin/login"
+              aria-label={t('navigation:adminPortal')}
+              title={t('navigation:adminPortal')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#174B3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174B3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3DDC84]"
+            >
+              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
           <p className="font-display text-xs font-semibold">{t('common:tagline')}</p>
+          <a
+            href="https://ishconnect.rw/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap transition-opacity hover:opacity-75"
+          >
+            Dev by Ish
+          </a>
         </div>
       </div>
     </footer>

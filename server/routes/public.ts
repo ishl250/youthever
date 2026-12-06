@@ -40,18 +40,20 @@ import { appendAuditLog, getSettings } from '../store';
 import { isAdminRegistrationOpen } from '../registration';
 import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
-import type { MemberProfile } from '../../src/types/foundation';
+import { renderNewsSharePage } from '../newsSharePage';
+import { getPublicSiteUrl } from '../siteUrl';
+import type { Language, MemberProfile, NewsArticle } from '../../src/types/foundation';
 
 const router = Router();
 
 router.get('/robots.txt', (_req, res) => {
-  const baseUrl = process.env.APP_URL || '';
+  const baseUrl = getPublicSiteUrl();
   const lines = [
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin/',
     'Disallow: /api/',
-    baseUrl ? `Sitemap: ${baseUrl.replace(/\/$/, '')}/sitemap.xml` : '',
+    `Sitemap: ${baseUrl}/sitemap.xml`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -61,13 +63,7 @@ router.get('/robots.txt', (_req, res) => {
 router.get(
   '/sitemap.xml',
   asyncHandler(async (req, res) => {
-    const origin =
-      process.env.APP_URL?.replace(/\/$/, '') ||
-      (req.get('host')?.includes('onrender.com')
-        ? 'https://youthevertaskforce.onrender.com'
-        : req.get('host')?.includes('vercel.app')
-          ? 'https://youthever.vercel.app'
-          : `${req.protocol}://${req.get('host') || 'youthevertaskforce.onrender.com'}`);
+    const origin = getPublicSiteUrl();
 
     const [programs, news, opportunities] = await Promise.all([
       ProgramModel.find({
@@ -122,6 +118,24 @@ router.get(
 router.get('/api/health', asyncHandler(async (_req, res) => {
   res.json({ status: 'ok', timestamp: nowIso() });
 }));
+
+router.get(
+  '/api/public/share/news/:slug',
+  asyncHandler(async (req, res) => {
+    const article = await NewsModel.findOne({
+      slug: req.params.slug,
+      status: 'published',
+    }).lean();
+    if (!article) throw new HttpError(404, 'News article not found');
+
+    const language: Language = req.query.lang === 'rw' ? 'rw' : 'en';
+    res
+      .set('Cache-Control', 'no-store')
+      .set('Vary', 'User-Agent')
+      .type('html')
+      .send(renderNewsSharePage(article as NewsArticle, language));
+  })
+);
 
 router.get(
   '/api/public/meetings',

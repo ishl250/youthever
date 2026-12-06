@@ -8,7 +8,7 @@ import { Button } from '@/src/components/ui/button';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
-import { filterNewsArticles, getLocalizedText } from '@/src/utils/cmsHelpers';
+import { filterNewsArticles, getLocalizedText, splitArticleBody } from '@/src/utils/cmsHelpers';
 import { formatLocalizedDate } from '@/src/utils/format';
 import type { Language } from '@/src/types/foundation';
 
@@ -23,8 +23,15 @@ export function NewsDetailPage() {
 
   const title = article ? getLocalizedText(article.title, lang) : t('navigation:news');
   const excerpt = article ? getLocalizedText(article.excerpt, lang) : '';
+  const imageCaption = article ? getLocalizedText(article.imageCaption, lang) : '';
 
-  useDocumentMeta({ title, description: excerpt });
+  useDocumentMeta({
+    title,
+    description: excerpt,
+    imageUrl: article?.imageUrl,
+    imageAlt: imageCaption || title,
+    type: article ? 'article' : 'website',
+  });
 
   if (!article) {
     return (
@@ -106,9 +113,7 @@ export function NewsDetailPage() {
 
           <div className="rounded-lg border border-[#DDE7E0] bg-white p-7 sm:p-10">
             <div className="max-w-prose space-y-5 text-base text-[#0B100D] leading-relaxed">
-              {getLocalizedText(article.body, lang)
-                .split('\n\n')
-                .map((para, idx) => (
+              {splitArticleBody(getLocalizedText(article.body, lang)).map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
             </div>

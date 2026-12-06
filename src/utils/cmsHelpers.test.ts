@@ -10,6 +10,7 @@ import {
   filterOpportunities,
   getLocalizedText,
   sanitizePublicMemberProfile,
+  splitArticleBody,
   toSafeSlug,
 } from './cmsHelpers';
 import { formatLocalizedDate } from './format';
@@ -316,6 +317,17 @@ test('formatLocalizedDate and getLocalizedText work across en and rw', () => {
   assert.equal(formatLocalizedDate('2026-11-23', 'rw'), '23 Ugushyingo 2026');
   assert.equal(getLocalizedText({ en: 'Hello', rw: 'Muraho' }, 'rw'), 'Muraho');
   assert.equal(toSafeSlug('Leadership Academy 2026!'), 'leadership-academy-2026');
+});
+
+test('splitArticleBody restores readable paragraphs from concatenated CMS copy', () => {
+  assert.deepEqual(
+    splitArticleBody('Eleven youth met.Our group discussed village outreach:Each village will select an ambassador.'),
+    [
+      'Eleven youth met.',
+      'Our group discussed village outreach:',
+      'Each village will select an ambassador.',
+    ]
+  );
 });
 
 import {

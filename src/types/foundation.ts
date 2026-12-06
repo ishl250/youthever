@@ -109,6 +109,7 @@ export interface NewsArticle {
   status: ArticleStatus;
   imageUrl: string;
   imageCaption: LocalizedText;
+  updatedAt?: string;
 }
 
 export type OpportunityCategory =
