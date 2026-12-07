@@ -20,6 +20,8 @@ import {
   Lock,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -632,6 +634,14 @@ function MemberWorkspace({
   const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
   const [activeSection, setActiveSection] = useState<MemberSection>('profile');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('yetf.memberSidebarCollapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [saving, setSaving] = useState(false);
   const [attendance, setAttendance] = useState<MemberAttendanceRecord[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(true);
@@ -723,6 +733,43 @@ function MemberWorkspace({
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    const roots = [document.documentElement, document.body];
+    roots.forEach((element) => element.classList.add('member-dashboard'));
+    return () => roots.forEach((element) => element.classList.remove('member-dashboard'));
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('yetf.memberSidebarCollapsed', String(sidebarCollapsed));
+    } catch {
+      return;
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const handleDesktopChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileNavOpen(false);
+    };
+    desktop.addEventListener('change', handleDesktopChange);
+    return () => desktop.removeEventListener('change', handleDesktopChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileNavOpen]);
 
   const sortedAttendance = useMemo(
     () =>
@@ -917,38 +964,88 @@ function MemberWorkspace({
       >
         {t('navigation:skipToContent')}
       </a>
-      <aside className="flex w-full shrink-0 flex-col border-b border-[#DDE7E0] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-72 lg:border-b-0 lg:border-r">
-        <div className="flex h-16 items-center justify-between gap-3 border-b border-[#DDE7E0] px-4 sm:px-5">
-          <Link to="/member" className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174B3A] font-display text-lg font-extrabold text-white">
+      <button
+        type="button"
+        aria-label={t('navigation:closeMenu')}
+        aria-hidden={!mobileNavOpen}
+        tabIndex={mobileNavOpen ? 0 : -1}
+        onClick={() => setMobileNavOpen(false)}
+        className={cn(
+          'fixed inset-0 z-40 bg-[#0B100D]/65 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          mobileNavOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        )}
+      />
+      <aside
+        id="member-sidebar"
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[linear-gradient(180deg,#0B2F23_0%,#174B3A_52%,#0B2F23_100%)] text-white shadow-[0_32px_100px_-28px_rgba(11,16,13,0.9)] transition-[width,transform,visibility] duration-300 ease-out',
+          mobileNavOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0',
+          sidebarCollapsed ? 'lg:w-20' : 'lg:w-72'
+        )}
+      >
+        <div
+          className={cn(
+            'flex h-16 shrink-0 items-center gap-2 border-b border-white/10 px-4',
+            sidebarCollapsed ? 'justify-between lg:justify-center lg:px-2' : 'justify-between'
+          )}
+        >
+          <Link to="/member" className="flex min-w-0 items-center gap-3" title="YETF">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3DDC84] font-display text-lg font-extrabold text-[#0B2F23] shadow-[0_10px_30px_-12px_rgba(61,220,132,0.9)]">
               Y
             </span>
-            <span className="min-w-0">
-              <span className="block truncate font-display text-sm font-extrabold uppercase tracking-[0.08em] text-[#174B3A]">
+            <span className={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
+              <span className="block truncate font-display text-sm font-extrabold uppercase tracking-[0.12em] text-white">
                 YETF
               </span>
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4B5A52]">
+              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#86EFAC]">
                 {roleLabel}
               </span>
             </span>
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DDE7E0] text-[#174B3A] lg:hidden"
-            aria-label={mobileNavOpen ? t('navigation:closeMenu') : t('navigation:openMenu')}
-            aria-expanded={mobileNavOpen}
-            aria-controls="member-navigation"
-            onClick={() => setMobileNavOpen((open) => !open)}
+            className={cn(
+              'hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white lg:inline-flex',
+              sidebarCollapsed && 'lg:hidden'
+            )}
+            aria-label={t('common:collapseSidebar')}
+            onClick={() => setSidebarCollapsed(true)}
           >
-            {mobileNavOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label={t('navigation:closeMenu')}
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className={cn('min-h-0 flex-1 flex-col', mobileNavOpen ? 'flex' : 'hidden', 'lg:flex')}>
-          <div className="border-b border-[#DDE7E0] p-3">
-            <div className="rounded-xl bg-[#F1F6F2] p-3">
-              <div className="flex items-center gap-3">
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#174B3A] text-white">
+        {sidebarCollapsed && (
+          <div className="hidden shrink-0 justify-center border-b border-white/10 py-2 lg:flex">
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"
+              aria-label={t('common:expandSidebar')}
+              onClick={() => setSidebarCollapsed(false)}
+            >
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="border-b border-white/10 p-3">
+            <div
+              className={cn(
+                'rounded-2xl border border-white/10 bg-white/[0.06] p-3',
+                sidebarCollapsed && 'lg:border-0 lg:bg-transparent lg:p-1'
+              )}
+            >
+              <div className={cn('flex items-center gap-3', sidebarCollapsed && 'lg:justify-center')}>
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-white/10 text-white ring-1 ring-white/20">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt={member.fullName} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                   ) : (
@@ -957,25 +1054,34 @@ function MemberWorkspace({
                     </span>
                   )}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-[#0B100D]">{member.fullName}</p>
-                  <p className="truncate text-xs text-[#4B5A52]">{member.email}</p>
+                <div className={cn('min-w-0 flex-1', sidebarCollapsed && 'lg:hidden')}>
+                  <p className="truncate text-sm font-bold text-white">{member.fullName}</p>
+                  <p className="truncate text-xs text-white/65">{member.email}</p>
                 </div>
               </div>
-              <div className="mt-3">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#174B3A]">
+              <div className={cn('mt-3', sidebarCollapsed && 'lg:hidden')}>
+                <div className="flex items-center justify-between text-[11px] font-semibold text-white/75">
                   <span>{t('dashboard:member.workspace.profileStrength')}</span>
-                  <span>{completion}%</span>
+                  <span className="text-[#86EFAC]">{completion}%</span>
                 </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DDE7E0]">
-                  <div className="h-full rounded-full bg-[#15803D] transition-all" style={{ width: `${completion}%` }} />
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-[#3DDC84] transition-all" style={{ width: `${completion}%` }} />
                 </div>
               </div>
             </div>
           </div>
 
-          <nav id="member-navigation" aria-label={t('navigation:memberNavigation')} className="min-h-0 flex-1 overflow-y-auto p-3">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A8A81]">
+          <nav
+            id="member-navigation"
+            aria-label={t('navigation:memberNavigation')}
+            className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3"
+          >
+            <p
+              className={cn(
+                'px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45',
+                sidebarCollapsed && 'lg:hidden'
+              )}
+            >
               {t('dashboard:member.navLabel')}
             </p>
             <div className="space-y-1">
@@ -988,17 +1094,25 @@ function MemberWorkspace({
                     type="button"
                     onClick={() => handleSectionChange(item.value)}
                     aria-current={isActive ? 'page' : undefined}
+                    title={sidebarCollapsed ? item.label : undefined}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors',
+                      'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DDC84]/70',
+                      sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#174B3A] text-white shadow-sm'
-                        : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]'
+                        ? 'bg-[#3DDC84] text-[#0B2F23] shadow-[0_12px_30px_-16px_rgba(61,220,132,0.95)]'
+                        : 'text-white/70 hover:bg-white/10 hover:text-white'
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 break-words">{item.label}</span>
+                    <span className={cn('min-w-0 flex-1 break-words', sidebarCollapsed && 'lg:hidden')}>
+                      {item.label}
+                    </span>
                     <ChevronRight
-                      className={cn('h-4 w-4 shrink-0 transition-opacity', isActive ? 'opacity-100' : 'opacity-0')}
+                      className={cn(
+                        'h-4 w-4 shrink-0 transition',
+                        isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-40',
+                        sidebarCollapsed && 'lg:hidden'
+                      )}
                       aria-hidden="true"
                     />
                   </button>
@@ -1007,37 +1121,66 @@ function MemberWorkspace({
             </div>
           </nav>
 
-          <div className="space-y-3 border-t border-[#DDE7E0] p-3">
-            <div className="flex items-start gap-2 rounded-lg bg-[#F6F8F5] p-3">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
-              <p className="text-[11px] leading-4 text-[#4B5A52]">{t('dashboard:member.privacyShort')}</p>
+          <div className="shrink-0 space-y-2 border-t border-white/10 p-3">
+            <div
+              className={cn(
+                'flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-3',
+                sidebarCollapsed && 'lg:hidden'
+              )}
+            >
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#86EFAC]" aria-hidden="true" />
+              <p className="text-[11px] leading-4 text-white/60">{t('dashboard:member.privacyShort')}</p>
             </div>
             <Link
               to="/"
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#174B3A] hover:bg-[#F1F6F2]"
+              title={sidebarCollapsed ? t('navigation:home') : undefined}
+              className={cn(
+                'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-white/70 transition hover:bg-white/10 hover:text-white',
+                sidebarCollapsed && 'lg:justify-center lg:px-0'
+              )}
             >
-              <Home className="h-4 w-4" aria-hidden="true" />
-              {t('navigation:home')}
+              <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className={cn(sidebarCollapsed && 'lg:hidden')}>{t('navigation:home')}</span>
             </Link>
-            <Button variant="outline" className="w-full justify-start" onClick={onSignOut}>
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              {t('dashboard:member.signOut')}
-            </Button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={sidebarCollapsed ? t('dashboard:member.signOut') : undefined}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-[#FCA5A5] transition hover:bg-red-500/10 hover:text-[#FECACA]',
+                sidebarCollapsed && 'lg:justify-center lg:px-0'
+              )}
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className={cn(sidebarCollapsed && 'lg:hidden')}>{t('dashboard:member.signOut')}</span>
+            </button>
           </div>
         </div>
       </aside>
 
-      <div className="min-w-0 lg:pl-72">
+      <div className={cn('min-w-0 transition-[padding] duration-300 ease-out', sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72')}>
         <header className="sticky top-0 z-30 border-b border-[#DDE7E0] bg-white/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#15803D]">{roleLabel}</p>
-              <h1 className="truncate font-display text-xl font-extrabold text-[#174B3A] sm:text-2xl">
-                {t(`dashboard:member.tabs.${activeSection}`)}
-              </h1>
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174B3A] text-white shadow-sm transition hover:bg-[#0E3628] lg:hidden"
+                aria-label={t('navigation:openMenu')}
+                aria-expanded={mobileNavOpen}
+                aria-controls="member-sidebar"
+                onClick={() => setMobileNavOpen(true)}
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#15803D]">{roleLabel}</p>
+                <h1 className="truncate font-display text-xl font-extrabold text-[#174B3A] sm:text-2xl">
+                  {t(`dashboard:member.tabs.${activeSection}`)}
+                </h1>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F6F2] px-3 py-1.5 text-xs font-semibold text-[#174B3A]">
+              <span className="hidden items-center gap-1.5 rounded-full bg-[#F1F6F2] px-3 py-1.5 text-xs font-semibold text-[#174B3A] sm:inline-flex">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(`dashboard:member.statuses.${member.status}`)}
               </span>
@@ -1046,7 +1189,7 @@ function MemberWorkspace({
                 <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden="true" />
                 <span className="hidden sm:inline">{t('common:refresh')}</span>
               </Button>
-              <Button variant="ghost" size="sm" className="h-auto min-h-9 lg:hidden" onClick={onSignOut}>
+              <Button variant="ghost" size="sm" className="h-auto min-h-9" onClick={onSignOut}>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only">{t('dashboard:member.signOut')}</span>
               </Button>
@@ -1144,7 +1287,7 @@ function MemberWorkspace({
               onValueChange={handleSectionChange}
               className="rounded-2xl border border-[#DDE7E0] bg-white p-4 sm:p-6 lg:p-8"
             >
-              <TabsList className="mb-5 flex w-full justify-start gap-1 overflow-x-auto rounded-xl bg-[#F1F6F2] p-1 lg:hidden">
+              <TabsList className="no-scrollbar mb-5 flex w-full justify-start gap-1 overflow-x-auto rounded-xl bg-[#F1F6F2] p-1 lg:hidden">
                 {navItems.map((item) => (
                   <TabsTrigger key={item.value} value={item.value} className="min-w-max px-3 py-2 text-xs sm:text-sm">
                     {item.label}

@@ -16,6 +16,8 @@
   "errorLoading": "Unable to load content. Please try again.",
   "retry": "Retry",
   "refresh": "Refresh",
+  "collapseSidebar": "Collapse sidebar",
+  "expandSidebar": "Expand sidebar",
   "noResults": "No matching records found.",
   "clearFilters": "Clear Filters",
   "representativePhotoNote": "Representative documentary scene depicting youth collaboration environments.",
