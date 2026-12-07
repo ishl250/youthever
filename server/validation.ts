@@ -69,6 +69,7 @@ export const attendanceCreateSchema = z.object({
 });
 
 export const attendanceMemberMatchSchema = z.object({
+  meetingId: z.string().trim().min(1),
   fullName: z.string().trim().min(2),
   phone: z.string().trim().min(8),
 });

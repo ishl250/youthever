@@ -80,20 +80,36 @@ test('member registration preserves the selected account role', () => {
   assert.equal(memberRegisterSchema.parse({ ...registration, role: 'mentor' }).role, 'mentor');
 });
 
-test('attendance member matching requires both a full name and phone number', () => {
+test('attendance history lookup requires a meeting, full name, and phone number', () => {
   assert.equal(
     attendanceMemberMatchSchema.safeParse({
+      meetingId: 'meeting-123',
       fullName: 'Aline Example',
       phone: '+250780000000',
     }).success,
     true
   );
   assert.equal(
-    attendanceMemberMatchSchema.safeParse({ fullName: 'Aline Example', phone: '' }).success,
+    attendanceMemberMatchSchema.safeParse({
+      meetingId: 'meeting-123',
+      fullName: 'Aline Example',
+      phone: '',
+    }).success,
     false
   );
   assert.equal(
-    attendanceMemberMatchSchema.safeParse({ fullName: 'A', phone: '+250780000000' }).success,
+    attendanceMemberMatchSchema.safeParse({
+      meetingId: 'meeting-123',
+      fullName: 'A',
+      phone: '+250780000000',
+    }).success,
+    false
+  );
+  assert.equal(
+    attendanceMemberMatchSchema.safeParse({
+      fullName: 'Aline Example',
+      phone: '+250780000000',
+    }).success,
     false
   );
 });

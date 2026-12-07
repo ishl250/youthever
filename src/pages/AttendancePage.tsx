@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -65,9 +65,10 @@ export function AttendancePage() {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
-  const [memberMatch, setMemberMatch] = useState<'idle' | 'checking' | 'matched' | 'new' | 'error'>(
-    'idle'
-  );
+  const [attendanceLookup, setAttendanceLookup] = useState<
+    'idle' | 'checking' | 'previous' | 'new' | 'already-registered' | 'error'
+  >('idle');
+  const autofilledFor = useRef<string | null>(null);
 
   useEffect(() => {
     publicApi
@@ -92,21 +93,58 @@ export function AttendancePage() {
     const fullName = form.fullName.trim();
     const phone = form.phone.trim();
     const phoneDigits = phone.replace(/\D/g, '');
-    if (fullName.length < 2 || phoneDigits.length < 8) {
-      setMemberMatch('idle');
+    const lookupKey = `${selectedMeetingId}|${fullName.toLowerCase().replace(/\s+/g, ' ')}|${phoneDigits}`;
+
+    if (autofilledFor.current && autofilledFor.current !== lookupKey) {
+      autofilledFor.current = null;
+      setForm((current) => ({
+        ...current,
+        age: '',
+        village: '',
+        education: '',
+        otherEducation: '',
+        employmentStatus: '',
+      }));
+    }
+
+    if (!selectedMeetingId || fullName.length < 2 || phoneDigits.length < 8) {
+      setAttendanceLookup('idle');
       return;
     }
 
     let active = true;
-    setMemberMatch('checking');
+    setAttendanceLookup('checking');
     const timeout = window.setTimeout(() => {
       publicApi
-        .matchAttendanceMember(fullName, phone)
-        .then(({ matched }) => {
-          if (active) setMemberMatch(matched ? 'matched' : 'new');
+        .matchAttendanceMember(selectedMeetingId, fullName, phone)
+        .then(({ alreadyRegistered, previousAttendance }) => {
+          if (!active) return;
+          if (previousAttendance) {
+            const educationLevel = EDUCATION_OPTIONS.find(
+              (level) => level === previousAttendance.education
+            );
+            autofilledFor.current = lookupKey;
+            setForm((current) => ({
+              ...current,
+              age: current.age || String(previousAttendance.age),
+              village: current.village || previousAttendance.village,
+              education: current.education || educationLevel || 'other',
+              otherEducation:
+                current.otherEducation ||
+                (educationLevel ? '' : previousAttendance.education),
+              employmentStatus: current.employmentStatus || previousAttendance.employmentStatus,
+            }));
+          }
+          setAttendanceLookup(
+            alreadyRegistered
+              ? 'already-registered'
+              : previousAttendance
+                ? 'previous'
+                : 'new'
+          );
         })
         .catch(() => {
-          if (active) setMemberMatch('error');
+          if (active) setAttendanceLookup('error');
         });
     }, 350);
 
@@ -114,7 +152,7 @@ export function AttendancePage() {
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [form.fullName, form.phone]);
+  }, [form.fullName, form.phone, selectedMeetingId]);
 
   const update = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -123,6 +161,8 @@ export function AttendancePage() {
     event.preventDefault();
     if (
       !selectedMeeting ||
+      attendanceLookup === 'checking' ||
+      attendanceLookup === 'already-registered' ||
       !form.fullName.trim() ||
       !form.age ||
       !form.village.trim() ||
@@ -149,6 +189,7 @@ export function AttendancePage() {
       });
       setCreatedId(record.id);
       setForm(initialForm);
+      autofilledFor.current = null;
       toast.success(t('attendance.submitSuccess', { id: record.id }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('attendance.submitFailed'));
@@ -261,10 +302,12 @@ export function AttendancePage() {
                   onChange={(event) => update('fullName', event.target.value)}
                 />
                 <p className="text-xs text-[#4B5A52]" aria-live="polite">
-                  {memberMatch === 'checking' && t('attendance.checkingMember')}
-                  {memberMatch === 'matched' && t('attendance.existingMemberFound')}
-                  {memberMatch === 'new' && t('attendance.newAttendee')}
-                  {memberMatch === 'error' && t('attendance.memberCheckFailed')}
+                  {attendanceLookup === 'checking' && t('attendance.checkingHistory')}
+                  {attendanceLookup === 'previous' && t('attendance.previousAttendanceFound')}
+                  {attendanceLookup === 'new' && t('attendance.noPreviousAttendance')}
+                  {attendanceLookup === 'already-registered' &&
+                    t('attendance.alreadyRegisteredForMeeting')}
+                  {attendanceLookup === 'error' && t('attendance.attendanceLookupFailed')}
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -353,7 +396,12 @@ export function AttendancePage() {
                   variant="accent"
                   size="lg"
                   className="w-full rounded-xl"
-                  disabled={submitting || !selectedMeeting}
+                  disabled={
+                    submitting ||
+                    !selectedMeeting ||
+                    attendanceLookup === 'checking' ||
+                    attendanceLookup === 'already-registered'
+                  }
                 >
                   {submitting ? t('attendance.submitting') : t('attendance.submit')}
                 </Button>

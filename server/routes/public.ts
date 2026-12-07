@@ -21,6 +21,7 @@ import {
   asyncHandler,
   generateId,
   generateAttendanceId,
+  escapeRegex,
   HttpError,
   normalizeEmail,
   normalizeKey,
@@ -232,9 +233,33 @@ router.post(
       throw new HttpError(400, 'Enter a valid phone number');
     }
 
-    const member = await MemberModel.findOne({ phoneNormalized }).select('id fullName').lean();
+    const namePattern = payload.fullName
+      .trim()
+      .split(/\s+/)
+      .map(escapeRegex)
+      .join('\\s+');
+    const [existingAttendance, previousAttendance] = await Promise.all([
+      AttendanceModel.exists({ meetingId: payload.meetingId, phoneNormalized }),
+      AttendanceModel.findOne({
+        meetingId: { $ne: payload.meetingId },
+        phoneNormalized,
+        fullName: { $regex: `^${namePattern}$`, $options: 'i' },
+      })
+        .sort({ meetingDate: -1, submittedAt: -1 })
+        .select('age village education employmentStatus')
+        .lean(),
+    ]);
+
     res.json({
-      matched: Boolean(member && normalizeKey(member.fullName) === normalizeKey(payload.fullName)),
+      alreadyRegistered: Boolean(existingAttendance),
+      previousAttendance: previousAttendance
+        ? {
+            age: previousAttendance.age,
+            village: previousAttendance.village,
+            education: previousAttendance.education,
+            employmentStatus: previousAttendance.employmentStatus,
+          }
+        : null,
     });
   })
 );

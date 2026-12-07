@@ -129,10 +129,18 @@ async function apiRequest<T>(
 export const publicApi = {
   getBootstrap: () => apiRequest<PublicBootstrapPayload>('/api/public/bootstrap'),
   getMeetings: () => apiRequest<{ meetings: Meeting[] }>('/api/public/meetings'),
-  matchAttendanceMember: (fullName: string, phone: string) =>
-    apiRequest<{ matched: boolean }>('/api/attendance/match', {
+  matchAttendanceMember: (meetingId: string, fullName: string, phone: string) =>
+    apiRequest<{
+      alreadyRegistered: boolean;
+      previousAttendance: {
+        age: number;
+        village: string;
+        education: string;
+        employmentStatus: AttendanceRecord['employmentStatus'];
+      } | null;
+    }>('/api/attendance/match', {
       method: 'POST',
-      body: JSON.stringify({ fullName, phone }),
+      body: JSON.stringify({ meetingId, fullName, phone }),
     }),
   submitAttendance: (payload: {
     meetingId: string;
