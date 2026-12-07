@@ -80,6 +80,35 @@ function requireApplicantApplication(
   return claims.applicationId;
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function sitemapLastmod(value?: string): string | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
+function absoluteImageUrl(origin: string, value?: string): string | undefined {
+  if (!value) return undefined;
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${origin}${value.startsWith('/') ? '' : '/'}${value}`;
+}
+
+interface SitemapEntry {
+  path: string;
+  changefreq: string;
+  priority: string;
+  lastmod?: string;
+  imageUrl?: string;
+}
+
 router.get('/robots.txt', (_req, res) => {
   const baseUrl = getPublicSiteUrl();
   const lines = [
@@ -104,50 +133,83 @@ router.get(
         approvedByBoard: true,
         approvalStatus: { $in: ['approved_active', 'approved_upcoming'] },
       })
-        .select('slug')
+        .select('slug updatedAt imageUrl')
         .lean(),
-      NewsModel.find({ status: 'published' }).select('slug').lean(),
-      OpportunityModel.find({ status: { $ne: 'draft' } }).select('slug').lean(),
+      NewsModel.find({ status: 'published' })
+        .select('slug publishedAt updatedAt imageUrl')
+        .lean(),
+      OpportunityModel.find({ status: { $ne: 'draft' } })
+        .select('slug updatedAt createdAt')
+        .lean(),
     ]);
 
-    const staticPaths = [
-      '/',
-      '/about',
-      '/what-we-do',
-      '/what-we-do/youth-database',
-      '/what-we-do/youth-development',
-      '/what-we-do/leadership',
-      '/what-we-do/investment',
-      '/what-we-do/achievements',
-      '/programs',
-      '/impact',
-      '/gallery',
-      '/opportunities',
-      '/news',
-      '/get-involved',
-      '/application-status',
-      '/member',
-      '/attendance',
-      '/contact',
-      '/privacy-policy',
-      '/terms-of-use',
-      '/data-protection',
+    const staticEntries: SitemapEntry[] = [
+      { path: '/', changefreq: 'weekly', priority: '1.0' },
+      { path: '/about', changefreq: 'monthly', priority: '0.8' },
+      { path: '/what-we-do', changefreq: 'monthly', priority: '0.9' },
+      { path: '/what-we-do/youth-database', changefreq: 'monthly', priority: '0.8' },
+      { path: '/what-we-do/youth-development', changefreq: 'monthly', priority: '0.8' },
+      { path: '/what-we-do/leadership', changefreq: 'monthly', priority: '0.8' },
+      { path: '/what-we-do/investment', changefreq: 'monthly', priority: '0.8' },
+      { path: '/what-we-do/achievements', changefreq: 'monthly', priority: '0.8' },
+      { path: '/programs', changefreq: 'weekly', priority: '0.9' },
+      { path: '/impact', changefreq: 'monthly', priority: '0.8' },
+      { path: '/gallery', changefreq: 'weekly', priority: '0.6' },
+      { path: '/opportunities', changefreq: 'daily', priority: '0.9' },
+      { path: '/news', changefreq: 'daily', priority: '0.9' },
+      { path: '/get-involved', changefreq: 'monthly', priority: '0.9' },
+      { path: '/application-status', changefreq: 'monthly', priority: '0.6' },
+      { path: '/member', changefreq: 'monthly', priority: '0.5' },
+      { path: '/attendance', changefreq: 'monthly', priority: '0.5' },
+      { path: '/contact', changefreq: 'yearly', priority: '0.6' },
+      { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
+      { path: '/terms-of-use', changefreq: 'yearly', priority: '0.3' },
+      { path: '/data-protection', changefreq: 'yearly', priority: '0.3' },
     ];
 
-    const dynamicPaths = [
-      ...programs.map((p) => `/programs/${p.slug}`),
-      ...news.map((n) => `/news/${n.slug}`),
-      ...opportunities.map((o) => `/opportunities/${o.slug}`),
+    const dynamicEntries: SitemapEntry[] = [
+      ...programs.map((program) => ({
+        path: `/programs/${program.slug}`,
+        changefreq: 'monthly',
+        priority: '0.7',
+        lastmod: sitemapLastmod(program.updatedAt),
+        imageUrl: absoluteImageUrl(origin, program.imageUrl),
+      })),
+      ...news.map((article) => ({
+        path: `/news/${article.slug}`,
+        changefreq: 'monthly',
+        priority: '0.7',
+        lastmod: sitemapLastmod(article.updatedAt || article.publishedAt),
+        imageUrl: absoluteImageUrl(origin, article.imageUrl),
+      })),
+      ...opportunities.map((opportunity) => ({
+        path: `/opportunities/${opportunity.slug}`,
+        changefreq: 'weekly',
+        priority: '0.7',
+        lastmod: sitemapLastmod(opportunity.updatedAt || opportunity.createdAt),
+      })),
     ];
 
-    const urls = [...staticPaths, ...dynamicPaths]
-      .map((path) => `<url><loc>${origin}${path}</loc></url>`)
+    const urls = [...staticEntries, ...dynamicEntries]
+      .map((entry) => {
+        const parts = [
+          `<loc>${escapeXml(`${origin}${entry.path}`)}</loc>`,
+          entry.lastmod ? `<lastmod>${escapeXml(entry.lastmod)}</lastmod>` : '',
+          `<changefreq>${entry.changefreq}</changefreq>`,
+          `<priority>${entry.priority}</priority>`,
+          entry.imageUrl
+            ? `<image:image><image:loc>${escapeXml(entry.imageUrl)}</image:loc></image:image>`
+            : '',
+        ];
+        return `<url>${parts.join('')}</url>`;
+      })
       .join('');
 
     res
+      .set('Cache-Control', 'public, max-age=3600, s-maxage=86400')
       .type('application/xml')
       .send(
-        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`
       );
   })
 );

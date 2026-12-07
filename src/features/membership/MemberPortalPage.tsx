@@ -7,18 +7,30 @@ import { toast } from 'sonner';
 import {
   ArrowRight,
   Award,
+  BriefcaseBusiness,
+  CalendarDays,
   Camera,
   CheckCircle2,
+  ChevronRight,
   Download,
   FileText,
+  FolderKanban,
+  GraduationCap,
+  Home,
   Lock,
+  LogOut,
+  Menu,
   Plus,
   RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
+  UserRound,
+  X,
 } from 'lucide-react';
 import { PageHero } from '@/src/components/sections/PageHero';
+import { PublicLayout } from '@/src/components/layout/PublicLayout';
+import { LanguageSwitcher } from '@/src/components/navigation/LanguageSwitcher';
 import { MemberOnboardingForm } from '@/src/components/forms/MemberOnboardingForm';
 import { Button } from '@/src/components/ui/button';
 import { Checkbox } from '@/src/components/ui/checkbox';
@@ -45,6 +57,7 @@ import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import { createLoginSchema, createMemberRegisterSchema } from '@/src/schemas/forms';
 import { ApiError, memberApi } from '@/src/services/api';
+import { cn } from '@/src/lib/utils';
 import { getLocalizedText } from '@/src/utils/cmsHelpers';
 import {
   clampStep,
@@ -79,6 +92,8 @@ interface MemberRegisterValues {
   district: string;
   consentAccepted: boolean;
 }
+
+type MemberSection = 'profile' | 'credentials' | 'portfolio' | 'privacy' | 'applications' | 'attendance';
 
 export function MemberPortalPage() {
   const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
@@ -144,7 +159,7 @@ export function MemberPortalPage() {
 
   if (restoringSession && !memberToken) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#F6F8F5]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F8F5]">
         <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
       </div>
     );
@@ -152,127 +167,82 @@ export function MemberPortalPage() {
 
   if (!memberToken || !memberProfile) {
     return (
-      <div>
-        <PageHero
-          kicker={t('dashboard:member.kicker')}
-          title={t('dashboard:member.title')}
-          subtitle={t('dashboard:member.subtitle')}
-          backgroundImage={TECH_IMG}
-          breadcrumbs={[{ label: t('navigation:memberPortal') }]}
-        />
-        <section className="py-14 lg:py-20 bg-[#F6F8F5]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <MemberAuthLayout onSuccess={(token, member) => setMemberSession(token, member)} />
-          </div>
-        </section>
-      </div>
+      <PublicLayout>
+        <div>
+          <PageHero
+            kicker={t('dashboard:member.kicker')}
+            title={t('dashboard:member.title')}
+            subtitle={t('dashboard:member.subtitle')}
+            backgroundImage={TECH_IMG}
+            breadcrumbs={[{ label: t('navigation:memberPortal') }]}
+          />
+          <section className="py-14 lg:py-20 bg-[#F6F8F5]">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <MemberAuthLayout onSuccess={(token, member) => setMemberSession(token, member)} />
+            </div>
+          </section>
+        </div>
+      </PublicLayout>
     );
   }
 
   if (!memberProfile.onboardingComplete) {
     const roleLabel = t(`forms:options.tracks.${memberProfile.role}`);
     return (
-      <div>
-        <PageHero
-          kicker={roleLabel}
-          title={t('forms:onboarding.title')}
-          subtitle={t('forms:onboarding.description')}
-          backgroundImage={TECH_IMG}
-          breadcrumbs={[{ label: t('navigation:memberPortal') }]}
-        />
-        <section className="bg-[#F6F8F5] py-10 lg:py-14">
-          <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-4 rounded-[24px] border border-[#DDE7E0] bg-white p-5 shadow-[0_24px_70px_-56px_rgba(23,75,58,0.65)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#14814A]" aria-hidden="true" />
-                <div>
-                  <p className="font-display font-bold text-[#174B3A]">
-                    {t(`dashboard:member.${memberProfile.role === 'mentor' ? 'mentorTitle' : 'title'}`)}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
-                    {t('forms:onboarding.description')}
-                  </p>
+      <PublicLayout>
+        <div>
+          <PageHero
+            kicker={roleLabel}
+            title={t('forms:onboarding.title')}
+            subtitle={t('forms:onboarding.description')}
+            backgroundImage={TECH_IMG}
+            breadcrumbs={[{ label: t('navigation:memberPortal') }]}
+          />
+          <section className="bg-[#F6F8F5] py-10 lg:py-14">
+            <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col gap-4 rounded-[24px] border border-[#DDE7E0] bg-white p-5 shadow-[0_24px_70px_-56px_rgba(23,75,58,0.65)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#14814A]" aria-hidden="true" />
+                  <div>
+                    <p className="font-display font-bold text-[#174B3A]">
+                      {t(`dashboard:member.${memberProfile.role === 'mentor' ? 'mentorTitle' : 'title'}`)}
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
+                      {t('forms:onboarding.description')}
+                    </p>
+                  </div>
                 </div>
+                <Button variant="outline" size="sm" onClick={() => void handleMemberSignOut()}>
+                  {t('dashboard:member.signOut')}
+                </Button>
               </div>
-              <Button variant="outline" size="sm" onClick={() => void handleMemberSignOut()}>
-                {t('dashboard:member.signOut')}
-              </Button>
+              <MemberOnboardingForm
+                token={memberToken}
+                member={memberProfile}
+                onComplete={(updated) => setMemberSession(memberToken, updated)}
+              />
             </div>
-            <MemberOnboardingForm
-              token={memberToken}
-              member={memberProfile}
-              onComplete={(updated) => setMemberSession(memberToken, updated)}
-            />
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
+      </PublicLayout>
     );
   }
 
   return (
-    <div>
-      <PageHero
-        kicker={t(memberProfile.role === 'mentor' ? 'dashboard:member.mentorTitle' : 'dashboard:member.kicker')}
-        title={memberProfile.fullName}
-        subtitle={t(
-          `dashboard:member.${memberProfile.role === 'mentor' ? 'mentorSubtitle' : 'portalSubtitle'}`,
-          {
-            headline: memberProfile.headline || t('dashboard:member.workspace.headlinePrompt'),
-            district: memberProfile.district,
-          }
-        )}
-        backgroundImage={TECH_IMG}
-        breadcrumbs={[{ label: t('navigation:memberPortal') }]}
-      />
-      <section className="py-10 lg:py-14 bg-[#F6F8F5]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="rounded-2xl border border-[#DDE7E0] bg-[#F1F6F2] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Lock className="h-5 w-5 text-[#174B3A] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs sm:text-sm text-[#0B100D] leading-relaxed">
-                {t('dashboard:member.privacyBanner')}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-semibold text-[#174B3A]">
-                {t('dashboard:member.statusLabel')}: {t(`dashboard:member.statuses.${memberProfile.status}`)}
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void refreshDashboard()}
-                disabled={refreshingDashboard}
-              >
-                <RefreshCw
-                  className={`h-4 w-4 ${refreshingDashboard ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                />
-                <span>{t('common:refresh')}</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void handleMemberSignOut()}
-              >
-                {t('dashboard:member.signOut')}
-              </Button>
-            </div>
-          </div>
-
-          <MemberWorkspace
-            token={memberToken}
-            member={memberProfile}
-            opportunities={bootstrapData?.opportunities || []}
-            lang={lang}
-            refreshKey={dashboardRefreshNonce}
-            onUpdated={(updated) => {
-              setMemberSession(memberToken, updated);
-              void refetchBootstrap();
-            }}
-          />
-        </div>
-      </section>
-    </div>
+    <MemberWorkspace
+      token={memberToken}
+      member={memberProfile}
+      opportunities={bootstrapData?.opportunities || []}
+      lang={lang}
+      refreshKey={dashboardRefreshNonce}
+      refreshing={refreshingDashboard}
+      onRefresh={() => void refreshDashboard()}
+      onSignOut={() => void handleMemberSignOut()}
+      onUpdated={(updated) => {
+        setMemberSession(memberToken, updated);
+        void refetchBootstrap();
+      }}
+    />
   );
 }
 
@@ -644,6 +614,9 @@ function MemberWorkspace({
   opportunities,
   lang,
   refreshKey,
+  refreshing,
+  onRefresh,
+  onSignOut,
   onUpdated,
 }: {
   token: string;
@@ -651,16 +624,20 @@ function MemberWorkspace({
   opportunities: Array<{ id: string; slug: string; title: { en: string; rw: string }; organization: string; deadline: string }>;
   lang: Language;
   refreshKey: number;
+  refreshing: boolean;
+  onRefresh: () => void;
+  onSignOut: () => void;
   onUpdated: (member: MemberProfile) => void;
 }) {
   const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
+  const [activeSection, setActiveSection] = useState<MemberSection>('profile');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [attendance, setAttendance] = useState<MemberAttendanceRecord[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(true);
   const [attendanceError, setAttendanceError] = useState('');
   const [attendanceRetry, setAttendanceRetry] = useState(0);
   const [attendanceNonce, setAttendanceNonce] = useState(0);
-  const [attendancePage, setAttendancePage] = useState(1);
 
   const [fullName, setFullName] = useState(member.fullName);
   const [district, setDistrict] = useState(member.district);
@@ -747,14 +724,33 @@ function MemberWorkspace({
     };
   }, []);
 
-  const pagedMemberAttendance = paginateItems(attendance, attendancePage, 10);
+  const sortedAttendance = useMemo(
+    () =>
+      [...attendance].sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          (b.submittedAt || '').localeCompare(a.submittedAt || '')
+      ),
+    [attendance]
+  );
+
+  const formatAttendanceDate = (date: string) => {
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return date;
+    return parsed.toLocaleDateString(lang === 'rw' ? 'rw-RW' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
   const employmentLabel = (status: MemberAttendanceRecord['employmentStatus']) => {
     const key = status === 'not-employed' ? 'notEmployed' : status === 'self-employed' ? 'selfEmployed' : status;
     return t(`forms:attendance.employmentOptions.${key}`);
   };
 
   const exportMemberAttendance = async () => {
-    if (!attendance.length) {
+    if (!sortedAttendance.length) {
       toast.error(t('dashboard:member.workspace.noAttendance'));
       return;
     }
@@ -766,27 +762,27 @@ function MemberWorkspace({
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       autoTable(pdf, {
         head: [[
-          t('forms:attendance.fullName'),
+          t('dashboard:member.workspace.attendanceDate'),
           t('forms:attendance.meeting'),
+          t('forms:attendance.fullName'),
           t('forms:attendance.employmentStatus'),
           t('forms:attendance.phone'),
           t('dashboard:member.workspace.attendanceLocation'),
-          t('dashboard:member.workspace.attendanceDate'),
         ]],
-        body: attendance.map((record) => [
-          record.fullName,
+        body: sortedAttendance.map((record) => [
+          formatAttendanceDate(record.date),
           record.meetingTitle || '',
+          record.fullName,
           employmentLabel(record.employmentStatus),
           record.phone,
           record.location,
-          record.date,
         ]),
         styles: { fontSize: 9, cellPadding: 3, overflow: 'linebreak' },
         headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255] },
         alternateRowStyles: { fillColor: [236, 243, 238] },
         margin: { left: 12, right: 12 },
       });
-      pdf.save(`YETF-member-attendance-${new Date().toISOString().slice(0, 10)}.pdf`);
+      pdf.save(`YETF-${member.role}-attendance-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
     }
@@ -889,109 +885,272 @@ function MemberWorkspace({
   const pagedCertificates = paginateItems(certificates, certPage, 3);
   const pagedApps = paginateItems(appliedOpps, appsPage, 4);
 
+  const navItems: Array<{
+    value: MemberSection;
+    label: string;
+    icon: typeof UserRound;
+  }> = [
+    { value: 'profile', label: t('dashboard:member.tabs.profile'), icon: UserRound },
+    { value: 'credentials', label: t('dashboard:member.tabs.credentials'), icon: GraduationCap },
+    { value: 'portfolio', label: t('dashboard:member.tabs.portfolio'), icon: FolderKanban },
+    { value: 'applications', label: t('dashboard:member.tabs.applications'), icon: BriefcaseBusiness },
+    { value: 'attendance', label: t('dashboard:member.tabs.attendance'), icon: CalendarDays },
+    { value: 'privacy', label: t('dashboard:member.tabs.privacy'), icon: ShieldCheck },
+  ];
+
+  const handleSectionChange = (value: string) => {
+    const section = value as MemberSection;
+    setActiveSection(section);
+    setMobileNavOpen(false);
+    if (section === 'attendance') setAttendanceNonce((current) => current + 1);
+  };
+
+  const roleLabel = t(
+    `dashboard:member.workspace.${member.role === 'mentor' ? 'mentorDashboardLabel' : 'dashboardLabel'}`
+  );
+
   return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-[28px] border border-[#DDE7E0] bg-white shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)]">
-        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_280px]">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#174B3A] text-white">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={member.fullName}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center font-display text-3xl font-extrabold">
-                  {member.fullName.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#15803D]">
-                {t(`dashboard:member.workspace.${member.role === 'mentor' ? 'mentorDashboardLabel' : 'dashboardLabel'}`)}
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-extrabold text-[#174B3A]">
-                {member.fullName}
-              </h2>
-              <p className="mt-1 text-sm text-[#4B5A52]">
-                {member.headline || t('dashboard:member.workspace.headlinePrompt')}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#174B3A] px-3 text-xs font-semibold text-white">
-                  <Camera className="h-4 w-4" />
-                  {uploadingAvatar
-                    ? t('dashboard:member.workspace.uploading')
-                    : t('dashboard:member.workspace.changePhoto')}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="sr-only"
-                    disabled={uploadingAvatar}
-                    onChange={(event) => {
-                      void uploadAvatar(event.target.files?.[0]);
-                      event.currentTarget.value = '';
-                    }}
-                  />
-                </label>
-                <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F6F8F5] px-3 text-xs font-semibold text-[#174B3A]">
-                  <ShieldCheck className="h-4 w-4" />
-                  {t(`dashboard:member.statuses.${member.status}`)}
-                </span>
+    <div className="min-h-screen bg-[#F6F8F5]">
+      <a
+        href="#member-dashboard-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-[#174B3A] focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        {t('navigation:skipToContent')}
+      </a>
+      <aside className="flex w-full shrink-0 flex-col border-b border-[#DDE7E0] bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-72 lg:border-b-0 lg:border-r">
+        <div className="flex h-16 items-center justify-between gap-3 border-b border-[#DDE7E0] px-4 sm:px-5">
+          <Link to="/member" className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174B3A] font-display text-lg font-extrabold text-white">
+              Y
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-display text-sm font-extrabold uppercase tracking-[0.08em] text-[#174B3A]">
+                YETF
+              </span>
+              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4B5A52]">
+                {roleLabel}
+              </span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DDE7E0] text-[#174B3A] lg:hidden"
+            aria-label={mobileNavOpen ? t('navigation:closeMenu') : t('navigation:openMenu')}
+            aria-expanded={mobileNavOpen}
+            aria-controls="member-navigation"
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+          </button>
+        </div>
+
+        <div className={cn('min-h-0 flex-1 flex-col', mobileNavOpen ? 'flex' : 'hidden', 'lg:flex')}>
+          <div className="border-b border-[#DDE7E0] p-3">
+            <div className="rounded-xl bg-[#F1F6F2] p-3">
+              <div className="flex items-center gap-3">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#174B3A] text-white">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt={member.fullName} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center font-display text-lg font-extrabold">
+                      {member.fullName.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-[#0B100D]">{member.fullName}</p>
+                  <p className="truncate text-xs text-[#4B5A52]">{member.email}</p>
+                </div>
+              </div>
+              <div className="mt-3">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#174B3A]">
+                  <span>{t('dashboard:member.workspace.profileStrength')}</span>
+                  <span>{completion}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DDE7E0]">
+                  <div className="h-full rounded-full bg-[#15803D] transition-all" style={{ width: `${completion}%` }} />
+                </div>
               </div>
             </div>
           </div>
-          <div className="rounded-xl bg-[#F6F8F5] p-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-semibold text-[#174B3A]">{t('dashboard:member.workspace.profileStrength')}</span>
-              <span className="font-display text-lg font-extrabold text-[#15803D]">{completion}%</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDE7E0]">
-              <div
-                className="h-full rounded-full bg-[#15803D] transition-all"
-                style={{ width: `${completion}%` }}
-              />
-            </div>
-            <p className="mt-3 text-xs text-[#4B5A52]">
-              {completion >= 80
-                ? t('dashboard:member.workspace.strongProfile')
-                : t('dashboard:member.workspace.profileTips')}
+
+          <nav id="member-navigation" aria-label={t('navigation:memberNavigation')} className="min-h-0 flex-1 overflow-y-auto p-3">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A8A81]">
+              {t('dashboard:member.navLabel')}
             </p>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <div>
-                <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.skills')}</p>
-              </div>
-              <div>
-                <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.projects')}</p>
-              </div>
-              <div>
-                <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
-                <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
-              </div>
+            <div className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => handleSectionChange(item.value)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors',
+                      isActive
+                        ? 'bg-[#174B3A] text-white shadow-sm'
+                        : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]'
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 break-words">{item.label}</span>
+                    <ChevronRight
+                      className={cn('h-4 w-4 shrink-0 transition-opacity', isActive ? 'opacity-100' : 'opacity-0')}
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
             </div>
+          </nav>
+
+          <div className="space-y-3 border-t border-[#DDE7E0] p-3">
+            <div className="flex items-start gap-2 rounded-lg bg-[#F6F8F5] p-3">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#174B3A]" aria-hidden="true" />
+              <p className="text-[11px] leading-4 text-[#4B5A52]">{t('dashboard:member.privacyShort')}</p>
+            </div>
+            <Link
+              to="/"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#174B3A] hover:bg-[#F1F6F2]"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+              {t('navigation:home')}
+            </Link>
+            <Button variant="outline" className="w-full justify-start" onClick={onSignOut}>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {t('dashboard:member.signOut')}
+            </Button>
           </div>
         </div>
-      </section>
+      </aside>
 
-      <Tabs
-        defaultValue="profile"
-        onValueChange={(value) => {
-          if (value === 'attendance') setAttendanceNonce((current) => current + 1);
-        }}
-        className="rounded-2xl border border-[#DDE7E0] bg-white p-6 sm:p-8"
-      >
-        <TabsList className="mb-6">
-        <TabsTrigger value="profile">{t('dashboard:member.tabs.profile')}</TabsTrigger>
-        <TabsTrigger value="credentials">{t('dashboard:member.tabs.credentials')}</TabsTrigger>
-        <TabsTrigger value="portfolio">{t('dashboard:member.tabs.portfolio')}</TabsTrigger>
-        <TabsTrigger value="privacy">{t('dashboard:member.tabs.privacy')}</TabsTrigger>
-        <TabsTrigger value="applications">{t('dashboard:member.tabs.applications')}</TabsTrigger>
-        <TabsTrigger value="attendance">{t('dashboard:member.tabs.attendance')}</TabsTrigger>
-      </TabsList>
+      <div className="min-w-0 lg:pl-72">
+        <header className="sticky top-0 z-30 border-b border-[#DDE7E0] bg-white/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#15803D]">{roleLabel}</p>
+              <h1 className="truncate font-display text-xl font-extrabold text-[#174B3A] sm:text-2xl">
+                {t(`dashboard:member.tabs.${activeSection}`)}
+              </h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F6F2] px-3 py-1.5 text-xs font-semibold text-[#174B3A]">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(`dashboard:member.statuses.${member.status}`)}
+              </span>
+              <LanguageSwitcher />
+              <Button variant="ghost" size="sm" className="h-auto min-h-9" onClick={onRefresh} disabled={refreshing}>
+                <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden="true" />
+                <span className="hidden sm:inline">{t('common:refresh')}</span>
+              </Button>
+              <Button variant="ghost" size="sm" className="h-auto min-h-9 lg:hidden" onClick={onSignOut}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">{t('dashboard:member.signOut')}</span>
+              </Button>
+            </div>
+          </div>
+        </header>
+
+        <main id="member-dashboard-content" className="p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <section className="overflow-hidden rounded-2xl border border-[#DDE7E0] bg-white shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)]">
+              <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_280px]">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#174B3A] text-white sm:h-24 sm:w-24">
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt={member.fullName}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center font-display text-3xl font-extrabold">
+                        {member.fullName.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#15803D]">{roleLabel}</p>
+                    <h2 className="mt-1 font-display text-2xl font-extrabold text-[#174B3A]">{member.fullName}</h2>
+                    <p className="mt-1 text-sm text-[#4B5A52]">
+                      {member.headline || t('dashboard:member.workspace.headlinePrompt')}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[#174B3A] px-3 text-xs font-semibold text-white">
+                        <Camera className="h-4 w-4" />
+                        {uploadingAvatar
+                          ? t('dashboard:member.workspace.uploading')
+                          : t('dashboard:member.workspace.changePhoto')}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          disabled={uploadingAvatar}
+                          onChange={(event) => {
+                            void uploadAvatar(event.target.files?.[0]);
+                            event.currentTarget.value = '';
+                          }}
+                        />
+                      </label>
+                      <span className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F6F8F5] px-3 text-xs font-semibold text-[#174B3A]">
+                        <ShieldCheck className="h-4 w-4" />
+                        {t(`dashboard:member.statuses.${member.status}`)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[#F6F8F5] p-4">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold text-[#174B3A]">{t('dashboard:member.workspace.profileStrength')}</span>
+                    <span className="font-display text-lg font-extrabold text-[#15803D]">{completion}%</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDE7E0]">
+                    <div className="h-full rounded-full bg-[#15803D] transition-all" style={{ width: `${completion}%` }} />
+                  </div>
+                  <p className="mt-3 text-xs text-[#4B5A52]">
+                    {completion >= 80
+                      ? t('dashboard:member.workspace.strongProfile')
+                      : t('dashboard:member.workspace.profileTips')}
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                    <div>
+                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.skills')}</p>
+                    </div>
+                    <div>
+                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.projects')}</p>
+                    </div>
+                    <div>
+                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
+                    </div>
+                    <div>
+                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{sortedAttendance.length}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.tabs.attendance')}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <Tabs
+              value={activeSection}
+              onValueChange={handleSectionChange}
+              className="rounded-2xl border border-[#DDE7E0] bg-white p-4 sm:p-6 lg:p-8"
+            >
+              <TabsList className="mb-5 flex w-full justify-start gap-1 overflow-x-auto rounded-xl bg-[#F1F6F2] p-1 lg:hidden">
+                {navItems.map((item) => (
+                  <TabsTrigger key={item.value} value={item.value} className="min-w-max px-3 py-2 text-xs sm:text-sm">
+                    {item.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
 
       <TabsContent value="profile" className="space-y-6 max-w-3xl">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1659,6 +1818,11 @@ function MemberWorkspace({
           <div>
             <h2 className="font-display text-lg font-bold text-[#174B3A]">{t('dashboard:member.tabs.attendance')}</h2>
             <p className="text-sm text-[#4B5A52]">{t('dashboard:member.workspace.attendancePrivacy')}</p>
+            {!attendanceLoading && !attendanceError && sortedAttendance.length > 0 && (
+              <p className="mt-1 text-xs font-semibold text-[#15803D]">
+                {t('dashboard:member.workspace.attendanceSummary', { count: sortedAttendance.length })}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -1679,7 +1843,7 @@ function MemberWorkspace({
               variant="outline"
               className="h-auto min-h-11 whitespace-normal"
               onClick={() => void exportMemberAttendance()}
-              disabled={attendanceLoading || attendance.length === 0}
+              disabled={attendanceLoading || sortedAttendance.length === 0}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {t('dashboard:member.workspace.downloadAttendance')}
@@ -1693,41 +1857,41 @@ function MemberWorkspace({
             <p className="text-sm text-red-800">{attendanceError}</p>
             <Button type="button" variant="outline" onClick={() => setAttendanceRetry((count) => count + 1)}>{t('common:retry')}</Button>
           </div>
-        ) : attendance.length === 0 ? (
+        ) : sortedAttendance.length === 0 ? (
           <p className="rounded-xl bg-[#F6F8F5] p-5 text-sm text-[#4B5A52]">{t('dashboard:member.workspace.noAttendance')}</p>
         ) : (
-          <>
-            <div className="overflow-x-auto rounded-xl border border-[#DDE7E0]">
-              <table className="w-full min-w-[820px] text-left text-sm">
-                <thead className="bg-[#F1F6F2] text-[#174B3A]">
-                  <tr>
-                    <th scope="col" className="p-3">{t('forms:attendance.fullName')}</th>
-                    <th scope="col" className="p-3">{t('forms:attendance.meeting')}</th>
-                    <th scope="col" className="p-3">{t('forms:attendance.employmentStatus')}</th>
-                    <th scope="col" className="p-3">{t('forms:attendance.phone')}</th>
-                    <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceLocation')}</th>
-                    <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceDate')}</th>
+          <div className="overflow-x-auto rounded-xl border border-[#DDE7E0]">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="bg-[#F1F6F2] text-[#174B3A]">
+                <tr>
+                  <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceDate')}</th>
+                  <th scope="col" className="p-3">{t('forms:attendance.meeting')}</th>
+                  <th scope="col" className="p-3">{t('forms:attendance.fullName')}</th>
+                  <th scope="col" className="p-3">{t('forms:attendance.employmentStatus')}</th>
+                  <th scope="col" className="p-3">{t('forms:attendance.phone')}</th>
+                  <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceLocation')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedAttendance.map((record, index) => (
+                  <tr key={`${record.id || record.date}-${index}`} className="border-t border-[#EFF4F0]">
+                    <td className="whitespace-nowrap p-3 font-semibold">{formatAttendanceDate(record.date)}</td>
+                    <td className="p-3">{record.meetingTitle || t('forms:attendance.meeting')}</td>
+                    <td className="p-3">{record.fullName}</td>
+                    <td className="p-3">{employmentLabel(record.employmentStatus)}</td>
+                    <td className="p-3">{record.phone}</td>
+                    <td className="p-3">{record.location}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {pagedMemberAttendance.items.map((record, index) => (
-                    <tr key={`${record.date}-${record.phone}-${index}`} className="border-t border-[#EFF4F0]">
-                      <td className="p-3 font-semibold">{record.fullName}</td>
-                      <td className="p-3">{record.meetingTitle || t('forms:attendance.meeting')}</td>
-                      <td className="p-3">{employmentLabel(record.employmentStatus)}</td>
-                      <td className="p-3">{record.phone}</td>
-                      <td className="p-3">{record.location}</td>
-                      <td className="p-3">{record.date}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ListPaginationBar {...pagedMemberAttendance} onPageChange={setAttendancePage} />
-          </>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </TabsContent>
-      </Tabs>
+            </Tabs>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

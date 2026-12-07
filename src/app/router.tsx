@@ -229,7 +229,7 @@ export function AppRouter() {
             path="/application-status"
             element={<PublicRoute><ApplicationStatusPage /></PublicRoute>}
           />
-          <Route path="/member" element={<PublicRoute><MemberPortalPage /></PublicRoute>} />
+          <Route path="/member" element={<MemberPortalPage />} />
           <Route path="/contact" element={<PublicRoute><ContactPage /></PublicRoute>} />
           <Route path="/attendance" element={<PublicRoute><AttendancePage /></PublicRoute>} />
           <Route path="/privacy-policy" element={<PublicRoute><LegalPage type="privacy" /></PublicRoute>} />

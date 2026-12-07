@@ -219,7 +219,7 @@ All responses are JSON. Errors use `{ "error": "message", "code": "OPTIONAL_CODE
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/robots.txt` | Robots policy and sitemap link. |
-| `GET` | `/sitemap.xml` | Static and dynamic public URLs. |
+| `GET` | `/sitemap.xml` | Static and dynamic public URLs with priorities, lastmod, and image metadata. |
 | `GET` | `/api/health` | Liveness check for the HTTP process. |
 | `GET` | `/api/ready` | Readiness check; returns `503` until MongoDB is connected. |
 | `GET` | `/api/public/bootstrap` | Published content, settings, public member profiles, and statistics. |
@@ -343,6 +343,7 @@ Deployment platforms should use `/api/health` for liveness and `/api/ready` for 
 - The Render backend is configured at `https://youthevertaskforce.onrender.com`.
 - The Vercel public frontend is configured at `https://youthever.vercel.app`.
 - Vercel proxies `/api/*`, `/robots.txt`, and `/sitemap.xml` to the Render backend.
+- Submit `https://youthever.vercel.app/sitemap.xml` to Google Search Console and Bing Webmaster Tools after deployment.
 - CORS and Socket.IO allow the Vercel and Render origins, including credentialed cookie/CSRF requests.
 - Set `APP_URL=https://youthevertaskforce.onrender.com` on Render.
 - Set `PUBLIC_SITE_URL=https://youthever.vercel.app` so canonical links, the sitemap, robots policy, and chat emails use the public frontend.

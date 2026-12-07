@@ -18,6 +18,8 @@
       "suspended": "Byahagaritswe"
     },
     "privacyBanner": "Kurinda Ibanga Ririho: Ibice byose by'umwirondoro wawe bihishwa ku mugaragaro keretse wowe ubwawe uhisemo kubigaragaza hasi.",
+    "privacyShort": "Ibanga rirazwe. Ni wowe ugenzura ibigaragara ku mugaragaro.",
+    "navLabel": "Ibiro by'umunyamuryango",
     "tabs": {
       "profile": "Umwirondoro",
       "credentials": "Amashuri n'Ubumenyi",
@@ -74,6 +76,7 @@
       "attendanceLocation": "Aho inama yabereye",
       "attendanceDate": "Itariki y'inama",
       "attendancePrivacy": "Ureba gusa inyandiko zawe zo kwitabira. PDF igaragaza amazina, imiterere y'akazi, telefoni, aho inama yabereye n'itariki.",
+      "attendanceSummary": "Inama {{count}} wabitabiriye, nshya mbere.",
       "noAttendance": "Nta nyandiko yo kwitabira inama ihujwe na konti yawe iraboneka.",
       "chooseFile": "Hitamo dosiye",
       "uploadDocument": "Ohereza inyandiko",

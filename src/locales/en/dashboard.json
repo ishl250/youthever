@@ -18,6 +18,8 @@
       "suspended": "Suspended"
     },
     "privacyBanner": "Privacy-by-Default Active: All profile sections remain hidden from the public directory unless you explicitly enable visibility below.",
+    "privacyShort": "Private by default. You control what appears in the public directory.",
+    "navLabel": "Member workspace",
     "tabs": {
       "profile": "Profile & Bio",
       "credentials": "Education & Skills",
@@ -74,6 +76,7 @@
       "attendanceLocation": "Location",
       "attendanceDate": "Meeting date",
       "attendancePrivacy": "Only your own attendance records are shown. The PDF contains your name, employment status, phone, location, and meeting date.",
+      "attendanceSummary": "{{count}} attended meetings, newest first.",
       "noAttendance": "No attendance records are linked to your member account yet.",
       "chooseFile": "Choose file",
       "uploadDocument": "Upload document",
