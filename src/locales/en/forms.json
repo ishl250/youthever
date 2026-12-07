@@ -4,7 +4,9 @@
     "email": "Email Address",
     "phone": "Phone / WhatsApp Number",
     "phoneOptional": "Phone / WhatsApp (Optional)",
-    "district": "Current Location (District / Sector)",
+    "district": "District",
+    "sector": "Sector",
+    "cell": "Cell",
     "ageGroup": "Age Group",
     "track": "Participation Track",
     "memberCategory": "Foundation Membership Category",
@@ -41,6 +43,9 @@
     "email": "name@example.com",
     "phone": "+250 78X XXX XXX",
     "district": "e.g., Rwamagana / Nyakaliro",
+    "districtSelect": "Select district",
+    "sectorSelect": "Select sector",
+    "cellSelect": "Select cell",
     "schoolUniversity": "e.g., University of Rwanda / IPRC Ngoma / Nyakaliro TSS",
     "fieldOfStudy": "e.g., Nursing, Software Engineering, Agribusiness, Education",
     "graduationYear": "e.g., 2026",
@@ -116,7 +121,9 @@
     "fullNameMin": "Please enter your full name (at least 2 characters).",
     "emailInvalid": "Please enter a valid email address.",
     "phoneMin": "Please enter a valid phone or WhatsApp number.",
-    "districtRequired": "Please specify your District / Sector location.",
+    "districtRequired": "Please select your district.",
+    "sectorRequired": "Please select your sector.",
+    "cellRequired": "Please select your cell.",
     "ageGroupRequired": "Please select an age group.",
     "educationRequired": "Please select your academic stage.",
     "schoolRequired": "Please enter your school, college, or university.",
@@ -133,6 +140,7 @@
     "passwordMin": "Password must be at least 8 characters.",
     "loginPasswordRequired": "Please enter your password.",
     "trackDetailsRequired": "Please complete this field for your selected application.",
+    "mentorOrganizationRequired": "Please enter your organization, institution, or professional affiliation.",
     "bioMin": "Please provide at least 20 characters about yourself.",
     "headlineMin": "Please enter a short headline (at least 4 characters)."
   },
@@ -176,9 +184,9 @@
       { "code": "03", "title": "Privacy & Consent" }
     ],
     "mentorOnboarding": [
-      { "code": "01", "title": "Profile & Education" },
-      { "code": "02", "title": "Goals & Skills" },
-      { "code": "03", "title": "Mentor Details & Consent" }
+      { "code": "01", "title": "Professional Identity" },
+      { "code": "02", "title": "Mentorship Profile" },
+      { "code": "03", "title": "Privacy & Consent" }
     ]
   },
   "sections": {
@@ -194,6 +202,8 @@
     "applicationMotivation": "03 · Your Motivation & Consent",
     "onboardingBackground": "01 · Education & Location",
     "onboardingInterests": "02 · Skills, Goals & Support",
+    "onboardingMentorIdentity": "Professional identity and contact",
+    "onboardingMentorProfile": "Mentorship expertise and availability",
     "onboardingMentor": "03 · Mentor Details",
     "accountPrivacy": "02 · Privacy & Consent"
   },

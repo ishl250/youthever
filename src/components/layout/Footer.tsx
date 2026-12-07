@@ -82,7 +82,7 @@ export function Footer() {
             </h2>
           </div>
           <Button asChild variant="accent" size="lg" className="shrink-0">
-            <Link to="/get-involved">
+            <Link to="/member?mode=register">
               {t('navigation:becomeMember')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

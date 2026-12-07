@@ -67,7 +67,7 @@ export const MEMBERSHIP_STEP_FIELDS = [
 ] as const;
 
 export const MEMBER_REGISTER_STEP_FIELDS = [
-  ['fullName', 'email', 'password', 'role', 'phone', 'district'],
+  ['fullName', 'email', 'password', 'role', 'phone', 'district', 'sector', 'cell'],
   ['consentAccepted'],
 ] as const;
 

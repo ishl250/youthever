@@ -459,7 +459,7 @@ export function HomePage() {
                 size="lg"
                 className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3 text-center leading-snug sm:px-8 sm:py-0"
               >
-                <Link to="/get-involved">
+                <Link to="/member?mode=register">
                   <span className="min-w-0">{t('home:membershipCta.primaryBtn')}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
@@ -756,7 +756,7 @@ export function HomePage() {
         title={t('home:membershipCta.title')}
         description={t('home:membershipCta.description')}
         primaryLabel={t('home:membershipCta.primaryBtn')}
-        primaryTo="/get-involved"
+        primaryTo="/member?mode=register"
         secondaryLabel={t('home:membershipCta.secondaryBtn')}
         secondaryTo="/member"
       />

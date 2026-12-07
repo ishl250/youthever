@@ -116,38 +116,76 @@ export function createMemberOnboardingSchema(t: TFunction, role: 'member' | 'men
       fullName: z.string().trim().min(2, t('forms:errors.fullNameMin')),
       phone: z.string().trim().min(8, t('forms:errors.phoneMin')),
       district: z.string().trim().min(2, t('forms:errors.districtRequired')),
-      ageGroup: z.string().min(1, t('forms:errors.ageGroupRequired')),
-      educationLevel: z.string().min(1, t('forms:errors.educationRequired')),
-      schoolUniversity: z.string().trim().min(2, t('forms:errors.schoolRequired')),
-      fieldOfStudy: z.string().trim().min(2, t('forms:errors.fieldOfStudyRequired')),
-      graduationYear: z.string().trim().regex(/^\d{4}$/, t('forms:errors.graduationYearInvalid')),
+      sector: z.string().trim().min(2, t('forms:errors.sectorRequired')),
+      cell: z.string().trim().min(2, t('forms:errors.cellRequired')),
       headline: z.string().trim().min(4, t('forms:errors.headlineMin')),
       bio: z.string().trim().min(20, t('forms:errors.bioMin')),
-      careerGoal: z.string().trim().min(5, t('forms:errors.careerGoalRequired')),
-      skills: z.string().trim().min(3, t('forms:errors.skillsMin')),
-      achievementsSummary: z.string().trim().min(5, t('forms:errors.achievementsRequired')),
-      primaryPillar: PILLAR_ENUM,
-      supportNeeds: z.array(SUPPORT_NEED_ENUM).min(1, t('forms:errors.supportNeedsRequired')),
       motivation: z.string().trim().min(20, t('forms:errors.motivationMin')),
-      mentorExpertise: z.string().trim().optional(),
-      mentorExperience: z.string().trim().optional(),
-      mentorAvailability: z.string().trim().optional(),
-      mentorOrganization: z.string().trim().optional(),
+      ageGroup: z.string().optional(),
+      educationLevel: z.string().optional(),
+      schoolUniversity: z.string().optional(),
+      fieldOfStudy: z.string().optional(),
+      graduationYear: z.string().optional(),
+      careerGoal: z.string().optional(),
+      skills: z.string().optional(),
+      achievementsSummary: z.string().optional(),
+      primaryPillar: PILLAR_ENUM.optional(),
+      supportNeeds: z.array(SUPPORT_NEED_ENUM).optional(),
+      mentorExpertise: z.string().optional(),
+      mentorExperience: z.string().optional(),
+      mentorAvailability: z.string().optional(),
+      mentorOrganization: z.string().optional(),
       consentAccepted: z.boolean().refine((value) => value, {
         message: t('forms:errors.consentRequired'),
       }),
     })
     .superRefine((values, ctx) => {
-      if (role !== 'mentor') return;
-      for (const field of ['mentorExpertise', 'mentorExperience', 'mentorAvailability'] as const) {
-        const minimumLength = field === 'mentorExperience' ? 1 : 3;
-        if (!values[field] || values[field]!.trim().length < minimumLength) {
-          ctx.addIssue({
-            code: 'custom',
-            path: [field],
-            message: t('forms:errors.trackDetailsRequired'),
-          });
+      const requireValue = (
+        field: keyof typeof values,
+        minimumLength: number,
+        message: string
+      ) => {
+        const value = values[field];
+        if (typeof value !== 'string' || value.trim().length < minimumLength) {
+          ctx.addIssue({ code: 'custom', path: [field], message });
         }
+      };
+
+      if (role === 'mentor') {
+        requireValue('mentorOrganization', 2, t('forms:errors.mentorOrganizationRequired'));
+        requireValue('mentorExpertise', 3, t('forms:errors.trackDetailsRequired'));
+        requireValue('mentorExperience', 1, t('forms:errors.trackDetailsRequired'));
+        requireValue('mentorAvailability', 3, t('forms:errors.trackDetailsRequired'));
+        return;
+      }
+
+      requireValue('ageGroup', 1, t('forms:errors.ageGroupRequired'));
+      requireValue('educationLevel', 1, t('forms:errors.educationRequired'));
+      requireValue('schoolUniversity', 2, t('forms:errors.schoolRequired'));
+      requireValue('fieldOfStudy', 2, t('forms:errors.fieldOfStudyRequired'));
+      requireValue('careerGoal', 5, t('forms:errors.careerGoalRequired'));
+      requireValue('skills', 3, t('forms:errors.skillsMin'));
+      requireValue('achievementsSummary', 5, t('forms:errors.achievementsRequired'));
+      if (!/^\d{4}$/.test(values.graduationYear ?? '')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['graduationYear'],
+          message: t('forms:errors.graduationYearInvalid'),
+        });
+      }
+      if (!values.primaryPillar) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['primaryPillar'],
+          message: t('forms:errors.trackDetailsRequired'),
+        });
+      }
+      if (!values.supportNeeds?.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['supportNeeds'],
+          message: t('forms:errors.supportNeedsRequired'),
+        });
       }
     });
 }
@@ -172,6 +210,8 @@ export function createMemberRegisterSchema(t: TFunction) {
     role: z.enum(['member', 'mentor']),
     phone: z.string().trim().min(8, t('forms:errors.phoneMin')),
     district: z.string().trim().min(2, t('forms:errors.districtRequired')),
+    sector: z.string().trim().min(2, t('forms:errors.sectorRequired')),
+    cell: z.string().trim().min(2, t('forms:errors.cellRequired')),
     consentAccepted: z.boolean().refine((v) => v === true, {
       message: t('forms:errors.consentRequired'),
     }),

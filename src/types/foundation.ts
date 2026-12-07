@@ -268,6 +268,8 @@ export interface MemberProfile {
   avatarPublicId?: string;
   email: string;
   district: string;
+  sector?: string;
+  cell?: string;
   phone: string;
   headline: string;
   bio: string;

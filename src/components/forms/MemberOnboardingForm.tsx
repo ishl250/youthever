@@ -15,6 +15,12 @@ import {
   SelectValue,
 } from '@/src/components/ui/select';
 import { createMemberOnboardingSchema } from '@/src/schemas/forms';
+import {
+  getRwandaCells,
+  getRwandaSectors,
+  resolveRwandaLocation,
+  RWANDA_DISTRICTS,
+} from '@/src/data/rwandaLocations';
 import { FormStepActions, FormStepHeader, type FormStepMeta } from '@/src/components/forms/FormPaginationControls';
 import { clampStep } from '@/src/utils/formPagination';
 import { memberApi } from '@/src/services/api';
@@ -67,22 +73,29 @@ export function MemberOnboardingForm({
   ) as FormStepMeta[];
   const fieldsByStep = member.role === 'mentor'
     ? [
-        ['fullName', 'phone', 'district', 'ageGroup', 'educationLevel', 'schoolUniversity', 'fieldOfStudy', 'graduationYear', 'headline', 'bio'],
-        ['careerGoal', 'skills', 'achievementsSummary', 'primaryPillar', 'supportNeeds', 'motivation'],
-        ['mentorExpertise', 'mentorExperience', 'mentorAvailability', 'mentorOrganization', 'consentAccepted'],
+        ['fullName', 'phone', 'district', 'sector', 'cell', 'headline', 'bio', 'mentorOrganization'],
+        ['mentorExpertise', 'mentorExperience', 'mentorAvailability', 'motivation'],
+        ['consentAccepted'],
       ] as const
     : [
-        ['fullName', 'phone', 'district', 'ageGroup', 'educationLevel', 'schoolUniversity', 'fieldOfStudy', 'graduationYear', 'headline', 'bio'],
+        ['fullName', 'phone', 'district', 'sector', 'cell', 'ageGroup', 'educationLevel', 'schoolUniversity', 'fieldOfStudy', 'graduationYear', 'headline', 'bio'],
         ['careerGoal', 'skills', 'achievementsSummary', 'primaryPillar', 'supportNeeds', 'motivation'],
         ['consentAccepted'],
       ] as const;
   const [step, setStep] = useState(0);
   const [highestStep, setHighestStep] = useState(0);
+  const initialLocation = resolveRwandaLocation(
+    member.district,
+    member.sector,
+    member.cell
+  );
   const {
     register,
     control,
     handleSubmit,
     trigger,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<OnboardingValues>({
     resolver: zodResolver(schema),
@@ -91,7 +104,9 @@ export function MemberOnboardingForm({
     defaultValues: {
       fullName: member.fullName || '',
       phone: member.phone || '',
-      district: member.district || '',
+      district: initialLocation.district,
+      sector: initialLocation.sector,
+      cell: initialLocation.cell,
       ageGroup: member.ageGroup || '',
       educationLevel: member.educationLevel || '',
       schoolUniversity: member.schoolUniversity || '',
@@ -112,6 +127,16 @@ export function MemberOnboardingForm({
       consentAccepted: false,
     },
   });
+  const selectedDistrict = watch('district');
+  const selectedSector = watch('sector');
+  const sectorOptions = useMemo(
+    () => getRwandaSectors(selectedDistrict),
+    [selectedDistrict]
+  );
+  const cellOptions = useMemo(
+    () => getRwandaCells(selectedDistrict, selectedSector),
+    [selectedDistrict, selectedSector]
+  );
   const totalSteps = steps.length || fieldsByStep.length;
   const handleNext = async () => {
     const fields = [...fieldsByStep[step]] as Array<keyof OnboardingValues>;
@@ -137,27 +162,40 @@ export function MemberOnboardingForm({
 
   const submitProfile = async (values: OnboardingValues) => {
     try {
+      const roleDetails =
+        member.role === 'mentor'
+          ? {
+              mentorExpertise: values.mentorExpertise?.trim() || '',
+              mentorExperience: values.mentorExperience?.trim() || '',
+              mentorAvailability: values.mentorAvailability?.trim() || '',
+              mentorOrganization: values.mentorOrganization?.trim() || '',
+            }
+          : {
+              ageGroup: values.ageGroup || '',
+              educationLevel: values.educationLevel || '',
+              schoolUniversity: values.schoolUniversity?.trim() || '',
+              fieldOfStudy: values.fieldOfStudy?.trim() || '',
+              graduationYear: values.graduationYear?.trim() || '',
+              careerGoal: values.careerGoal?.trim() || '',
+              skills: (values.skills || '')
+                .split(',')
+                .map((skill) => skill.trim())
+                .filter(Boolean),
+              achievementsSummary: values.achievementsSummary?.trim() || '',
+              primaryPillar: values.primaryPillar || 'youth-database',
+              supportNeeds: values.supportNeeds || [],
+            };
+
       const response = await memberApi.updateProfile(token, {
         fullName: values.fullName,
         phone: values.phone,
         district: values.district,
-        ageGroup: values.ageGroup,
-        educationLevel: values.educationLevel,
-        schoolUniversity: values.schoolUniversity,
-        fieldOfStudy: values.fieldOfStudy,
-        graduationYear: values.graduationYear,
+        sector: values.sector,
+        cell: values.cell,
         headline: values.headline,
         bio: values.bio,
-        careerGoal: values.careerGoal,
-        skills: values.skills.split(',').map((skill) => skill.trim()).filter(Boolean),
-        achievementsSummary: values.achievementsSummary,
-        primaryPillar: values.primaryPillar,
-        supportNeeds: values.supportNeeds,
         motivation: values.motivation,
-        mentorExpertise: values.mentorExpertise || '',
-        mentorExperience: values.mentorExperience || '',
-        mentorAvailability: values.mentorAvailability || '',
-        mentorOrganization: values.mentorOrganization || '',
+        ...roleDetails,
         onboardingComplete: true,
         onboardingConsentAccepted: true,
       });
@@ -185,7 +223,9 @@ export function MemberOnboardingForm({
         <div className="mb-5 flex items-center gap-3">
           <span className="form-section-number">01</span>
           <h2 className="font-display text-lg font-bold text-[#174B3A]">
-            {t('forms:sections.onboardingBackground')}
+            {member.role === 'mentor'
+              ? t('forms:sections.onboardingMentorIdentity')
+              : t('forms:sections.onboardingBackground')}
           </h2>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -199,11 +239,92 @@ export function MemberOnboardingForm({
             <Input id="onboarding-phone" type="tel" autoComplete="tel" className={inputClassName} {...register('phone')} />
             {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="onboarding-district">{t('forms:labels.district')}</Label>
-            <Input id="onboarding-district" autoComplete="address-level2" className={inputClassName} {...register('district')} />
-            {errors.district && <p className="text-sm text-destructive">{errors.district.message}</p>}
-          </div>
+          <Controller
+            control={control}
+            name="district"
+            render={({ field }) => (
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-district">{t('forms:labels.district')}</Label>
+                <Select
+                  value={field.value}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    setValue('sector', '');
+                    setValue('cell', '');
+                  }}
+                >
+                  <SelectTrigger id="onboarding-district" className={inputClassName}>
+                    <SelectValue placeholder={t('forms:placeholders.districtSelect')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RWANDA_DISTRICTS.map((district) => (
+                      <SelectItem key={district} value={district}>
+                        {district}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.district && <p className="text-sm text-destructive">{errors.district.message}</p>}
+              </div>
+            )}
+          />
+          <Controller
+            control={control}
+            name="sector"
+            render={({ field }) => (
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-sector">{t('forms:labels.sector')}</Label>
+                <Select
+                  value={field.value}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    setValue('cell', '');
+                  }}
+                  disabled={!selectedDistrict}
+                >
+                  <SelectTrigger id="onboarding-sector" className={inputClassName}>
+                    <SelectValue placeholder={t('forms:placeholders.sectorSelect')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sectorOptions.map((sector) => (
+                      <SelectItem key={sector} value={sector}>
+                        {sector}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.sector && <p className="text-sm text-destructive">{errors.sector.message}</p>}
+              </div>
+            )}
+          />
+          <Controller
+            control={control}
+            name="cell"
+            render={({ field }) => (
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-cell">{t('forms:labels.cell')}</Label>
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={!selectedSector}
+                >
+                  <SelectTrigger id="onboarding-cell" className={inputClassName}>
+                    <SelectValue placeholder={t('forms:placeholders.cellSelect')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cellOptions.map((cell) => (
+                      <SelectItem key={cell} value={cell}>
+                        {cell}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.cell && <p className="text-sm text-destructive">{errors.cell.message}</p>}
+              </div>
+            )}
+          />
+          {member.role === 'member' && (
+            <>
           <Controller
             control={control}
             name="ageGroup"
@@ -259,6 +380,15 @@ export function MemberOnboardingForm({
             <Input id="onboarding-year" inputMode="numeric" placeholder={t('forms:placeholders.graduationYear')} className={inputClassName} {...register('graduationYear')} />
             {errors.graduationYear && <p className="text-sm text-destructive">{errors.graduationYear.message}</p>}
           </div>
+            </>
+          )}
+          {member.role === 'mentor' && (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="onboarding-mentor-organization">{t('forms:labels.mentorOrganization')}</Label>
+              <Input id="onboarding-mentor-organization" className={inputClassName} {...register('mentorOrganization')} />
+              {errors.mentorOrganization && <p className="text-sm text-destructive">{errors.mentorOrganization.message}</p>}
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="onboarding-headline">{t('forms:labels.headline')}</Label>
             <Input id="onboarding-headline" className={inputClassName} {...register('headline')} />
@@ -276,10 +406,14 @@ export function MemberOnboardingForm({
         <div className="mb-5 flex items-center gap-3">
           <span className="form-section-number">02</span>
           <h2 className="font-display text-lg font-bold text-[#174B3A]">
-            {t('forms:sections.onboardingInterests')}
+            {member.role === 'mentor'
+              ? t('forms:sections.onboardingMentorProfile')
+              : t('forms:sections.onboardingInterests')}
           </h2>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
+          {member.role === 'member' && (
+            <>
           <div className="space-y-2">
             <Label htmlFor="onboarding-career">{t('forms:labels.careerGoal')}</Label>
             <Input id="onboarding-career" className={inputClassName} {...register('careerGoal')} />
@@ -322,7 +456,8 @@ export function MemberOnboardingForm({
                 <Label>{t('forms:labels.supportNeeds')}</Label>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {SUPPORT_NEEDS.map((need) => {
-                    const checked = field.value.includes(need);
+                    const selectedNeeds = field.value || [];
+                    const checked = selectedNeeds.includes(need);
                     return (
                       <label key={need} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#DDE7E0] bg-white p-3 text-sm text-[#3D4B43] transition-colors hover:border-[#3DDC84]">
                         <Checkbox
@@ -330,8 +465,8 @@ export function MemberOnboardingForm({
                           onCheckedChange={(value) => {
                             field.onChange(
                               value === true
-                                ? [...field.value, need]
-                                : field.value.filter((item) => item !== need)
+                                ? [...selectedNeeds, need]
+                                : selectedNeeds.filter((item) => item !== need)
                             );
                           }}
                         />
@@ -346,6 +481,27 @@ export function MemberOnboardingForm({
               </div>
             )}
           />
+            </>
+          )}
+          {member.role === 'mentor' && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-mentor-expertise">{t('forms:labels.mentorExpertise')}</Label>
+                <Input id="onboarding-mentor-expertise" className={inputClassName} {...register('mentorExpertise')} />
+                {errors.mentorExpertise && <p className="text-sm text-destructive">{errors.mentorExpertise.message}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="onboarding-mentor-years">{t('forms:labels.mentorExperience')}</Label>
+                <Input id="onboarding-mentor-years" className={inputClassName} {...register('mentorExperience')} />
+                {errors.mentorExperience && <p className="text-sm text-destructive">{errors.mentorExperience.message}</p>}
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="onboarding-mentor-availability">{t('forms:labels.mentorAvailability')}</Label>
+                <Input id="onboarding-mentor-availability" className={inputClassName} {...register('mentorAvailability')} />
+                {errors.mentorAvailability && <p className="text-sm text-destructive">{errors.mentorAvailability.message}</p>}
+              </div>
+            </>
+          )}
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="onboarding-motivation">{t('forms:labels.motivation')}</Label>
             <Textarea id="onboarding-motivation" placeholder={t('forms:placeholders.motivation')} className={textareaClassName} {...register('motivation')} />
@@ -353,38 +509,6 @@ export function MemberOnboardingForm({
           </div>
         </div>
       </section>}
-
-      {member.role === 'mentor' && step === 2 && (
-        <section className="form-section-card">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="form-section-number">03</span>
-            <h2 className="font-display text-lg font-bold text-[#174B3A]">
-              {t('forms:onboarding.mentorSection')}
-            </h2>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="onboarding-mentor-expertise">{t('forms:labels.mentorExpertise')}</Label>
-              <Input id="onboarding-mentor-expertise" className={inputClassName} {...register('mentorExpertise')} />
-              {errors.mentorExpertise && <p className="text-sm text-destructive">{errors.mentorExpertise.message}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="onboarding-mentor-years">{t('forms:labels.mentorExperience')}</Label>
-              <Input id="onboarding-mentor-years" className={inputClassName} {...register('mentorExperience')} />
-              {errors.mentorExperience && <p className="text-sm text-destructive">{errors.mentorExperience.message}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="onboarding-mentor-availability">{t('forms:labels.mentorAvailability')}</Label>
-              <Input id="onboarding-mentor-availability" className={inputClassName} {...register('mentorAvailability')} />
-              {errors.mentorAvailability && <p className="text-sm text-destructive">{errors.mentorAvailability.message}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="onboarding-mentor-organization">{t('forms:labels.mentorOrganization')}</Label>
-              <Input id="onboarding-mentor-organization" className={inputClassName} {...register('mentorOrganization')} />
-            </div>
-          </div>
-        </section>
-      )}
 
       {step === totalSteps - 1 && <div className="form-section-card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <Controller

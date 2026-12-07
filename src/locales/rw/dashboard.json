@@ -18,13 +18,13 @@
       "suspended": "Byahagaritswe"
     },
     "privacyBanner": "Kurinda Ibanga Ririho: Ibice byose by'umwirondoro wawe bihishwa ku mugaragaro keretse wowe ubwawe uhisemo kubigaragaza hasi.",
-    "privacyShort": "Ibanga rirazwe. Ni wowe ugenzura ibigaragara ku mugaragaro.",
+    "privacyShort": "Ibanga rirazwe. Genzura ibigaragara ku mugaragaro n'ibiri mu biro byawe.",
     "navLabel": "Ibiro by'umunyamuryango",
     "tabs": {
       "profile": "Umwirondoro",
       "credentials": "Amashuri n'Ubumenyi",
       "portfolio": "Ibyagezweho n'Imishinga",
-      "privacy": "Igenzura ry'Ibanga",
+      "privacy": "Ibanga n'Ibigaragara",
       "applications": "Amahirwe Nasabye",
       "attendance": "Kwitabira Inama"
     },
@@ -36,6 +36,14 @@
       "showProjects": "Garagaza Imishinga Yanjye",
       "showCertificates": "Garagaza Impamyabushobozi",
       "showRecommendations": "Garagaza Ubuhamya bw'Abajyanama"
+    },
+    "displaySettings": {
+      "title": "Ibigaragara mu biro",
+      "description": "Hitamo amakuru y'umwirondoro ugaragaza mu biro byawe. Ibi ntibihindura ibigaragara ku mugaragaro.",
+      "showEmail": "Garagaza email mu biro",
+      "showProfileStrength": "Garagaza urugero umwirondoro wuzuye",
+      "showActivityStats": "Garagaza imibare y'ibikorwa",
+      "activitySnapshot": "Incamake y'ibikorwa"
     },
     "addEducation": "Ongeraho Amashuri",
     "addProject": "Ongeraho Umushinga",

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Handshake, HeartHandshake, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Handshake, HeartHandshake, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { PageHero } from '@/src/components/sections/PageHero';
 import { SectionHeading } from '@/src/components/sections/SectionHeading';
 import { DirectInvolvementApplicationForm } from '@/src/components/forms/DirectInvolvementApplicationForm';
-import { MembershipApplicationForm } from '@/src/components/forms/MembershipApplicationForm';
 import { Button } from '@/src/components/ui/button';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import {
@@ -63,8 +62,8 @@ export function GetInvolvedPage() {
   const applicationTitle = t(`contact:getInvolved.tracks.${activeTrack}.title`);
   const applicationDescription = t(`contact:getInvolved.tracks.${activeTrack}.description`);
   const applicationForm =
-    activeTrack === 'member' ? (
-      <MembershipApplicationForm defaultTrack={activeTrack} />
+    activeTrack === 'member' || activeTrack === 'mentor' ? (
+      <PortalRegistrationCard role={activeTrack} />
     ) : (
       <DirectInvolvementApplicationForm track={activeTrack} />
     );
@@ -221,6 +220,53 @@ export function GetInvolvedPage() {
           </Dialog>
         </div>
       </section>
+    </div>
+  );
+}
+
+function PortalRegistrationCard({ role }: { role: 'member' | 'mentor' }) {
+  const { t } = useTranslation(['contact', 'forms']);
+  const roleLabel = t(`forms:options.tracks.${role}`);
+
+  return (
+    <div className="rounded-[24px] border border-[#CFE3D7] bg-[#F7FBF8] p-6 sm:p-8">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#174B3A] text-[#3DDC84]">
+        <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h3 className="mt-5 font-display text-xl font-extrabold leading-tight text-[#0B100D] sm:text-2xl">
+        {t('contact:getInvolved.portalRegistration.title', { role: roleLabel })}
+      </h3>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#4B5A52]">
+        {t('contact:getInvolved.portalRegistration.description')}
+      </p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Button asChild variant="accent" size="lg" className="rounded-xl">
+          <Link to={`/member?mode=register&role=${role}`}>
+            <span>{t('contact:getInvolved.portalRegistration.createAccount')}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="lg" className="rounded-xl">
+          <Link to="/member?mode=signin">
+            {t('contact:getInvolved.portalRegistration.signIn')}
+          </Link>
+        </Button>
+      </div>
+      <p className="mt-4 text-xs leading-5 text-[#5F6F65]">
+        {t('contact:getInvolved.portalRegistration.profileNote')}
+      </p>
+      <div className="mt-6 border-t border-[#DDE7E0] pt-4">
+        <p className="text-xs text-[#5F6F65]">
+          {t('contact:getInvolved.portalRegistration.alreadyApplied')}
+        </p>
+        <Link
+          to="/application-status"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#174B3A] underline-offset-4 hover:underline"
+        >
+          {t('contact:getInvolved.portalRegistration.checkStatus')}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

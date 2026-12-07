@@ -205,6 +205,8 @@ export const memberApi = {
     role: 'member' | 'mentor';
     phone: string;
     district: string;
+    sector: string;
+    cell: string;
     consentAccepted: boolean;
   }) =>
     apiRequest<{ token: string; csrfToken: string; member: MemberProfile }>(

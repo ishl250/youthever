@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +59,12 @@ import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import { createLoginSchema, createMemberRegisterSchema } from '@/src/schemas/forms';
 import { ApiError, memberApi } from '@/src/services/api';
+import {
+  getRwandaCells,
+  getRwandaSectors,
+  resolveRwandaLocation,
+  RWANDA_DISTRICTS,
+} from '@/src/data/rwandaLocations';
 import { cn } from '@/src/lib/utils';
 import { getLocalizedText } from '@/src/utils/cmsHelpers';
 import {
@@ -92,6 +98,8 @@ interface MemberRegisterValues {
   role: 'member' | 'mentor';
   phone: string;
   district: string;
+  sector: string;
+  cell: string;
   consentAccepted: boolean;
 }
 
@@ -254,11 +262,18 @@ function MemberAuthLayout({
   onSuccess: (token: string, member: MemberProfile) => void;
 }) {
   const { t, i18n } = useTranslation(['dashboard', 'forms', 'common']);
+  const [searchParams] = useSearchParams();
   const loginSchema = useMemo(() => createLoginSchema(t), [t, i18n.language]);
   const registerSchema = useMemo(() => createMemberRegisterSchema(t), [t, i18n.language]);
   const pledgeItems = t('dashboard:member.portalPledgeItems', { returnObjects: true }) as string[];
   const registerSteps = t('forms:steps.memberRegister', { returnObjects: true }) as FormStepMeta[];
+  const roleParam = searchParams.get('role');
+  const requestedRole: 'member' | 'mentor' = roleParam === 'mentor' ? 'mentor' : 'member';
+  const modeParam = searchParams.get('mode');
+  const requestedTab: 'signin' | 'register' =
+    modeParam === 'signin' ? 'signin' : modeParam === 'register' || roleParam ? 'register' : 'signin';
 
+  const [authTab, setAuthTab] = useState<'signin' | 'register'>(requestedTab);
   const [regStep, setRegStep] = useState(0);
   const [regHighestStep, setRegHighestStep] = useState(0);
 
@@ -274,12 +289,30 @@ function MemberAuthLayout({
       fullName: '',
       email: '',
       password: '',
-      role: 'member',
+      role: requestedRole,
       phone: '',
       district: '',
+      sector: '',
+      cell: '',
       consentAccepted: false,
     },
   });
+
+  useEffect(() => {
+    setAuthTab(requestedTab);
+    registerForm.setValue('role', requestedRole);
+  }, [registerForm, requestedRole, requestedTab]);
+
+  const selectedDistrict = registerForm.watch('district');
+  const selectedSector = registerForm.watch('sector');
+  const registerSectors = useMemo(
+    () => getRwandaSectors(selectedDistrict),
+    [selectedDistrict]
+  );
+  const registerCells = useMemo(
+    () => getRwandaCells(selectedDistrict, selectedSector),
+    [selectedDistrict, selectedSector]
+  );
 
   const totalRegSteps = registerSteps.length || 2;
 
@@ -352,17 +385,17 @@ function MemberAuthLayout({
             variant="outline"
             className="w-full rounded-xl border-white/50 text-white hover:bg-white/15 hover:text-white"
           >
-            <Link to="/get-involved">
+            <button type="button" onClick={() => setAuthTab('register')}>
               <span>{t('dashboard:member.applyHere')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </button>
           </Button>
         </div>
       </aside>
 
       {/* Right Sign In / Register Card */}
       <div className="form-panel relative overflow-hidden lg:col-span-7 rounded-[28px] border border-[#DDE7E0] bg-white p-5 shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)] sm:p-8 lg:p-10">
-        <Tabs defaultValue="signin">
+        <Tabs value={authTab} onValueChange={(value) => setAuthTab(value as 'signin' | 'register')}>
           <TabsList className="w-full grid grid-cols-2 mb-8 rounded-xl bg-[#F6F8F5] p-1.5 border border-[#DDE7E0]">
             <TabsTrigger value="signin" className="rounded-lg">
               {t('dashboard:member.signInTab')}
@@ -535,20 +568,102 @@ function MemberAuthLayout({
                         </p>
                       )}
                     </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="m-reg-dist">{t('forms:labels.district')}</Label>
-                      <Input
-                        id="m-reg-dist"
-                        placeholder={t('forms:placeholders.district')}
-                        aria-invalid={Boolean(registerForm.formState.errors.district)}
-                        {...registerForm.register('district')}
-                      />
-                      {registerForm.formState.errors.district && (
-                        <p role="alert" className="text-xs text-red-700 font-medium">
-                          {registerForm.formState.errors.district.message}
-                        </p>
+                    <Controller
+                      control={registerForm.control}
+                      name="district"
+                      render={({ field }) => (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="m-reg-dist">{t('forms:labels.district')}</Label>
+                          <Select
+                            value={field.value}
+                            onValueChange={(value) => {
+                              field.onChange(value);
+                              registerForm.setValue('sector', '');
+                              registerForm.setValue('cell', '');
+                            }}
+                          >
+                            <SelectTrigger id="m-reg-dist">
+                              <SelectValue placeholder={t('forms:placeholders.districtSelect')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {RWANDA_DISTRICTS.map((district) => (
+                                <SelectItem key={district} value={district}>
+                                  {district}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {registerForm.formState.errors.district && (
+                            <p role="alert" className="text-xs text-red-700 font-medium">
+                              {registerForm.formState.errors.district.message}
+                            </p>
+                          )}
+                        </div>
                       )}
-                    </div>
+                    />
+                    <Controller
+                      control={registerForm.control}
+                      name="sector"
+                      render={({ field }) => (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="m-reg-sector">{t('forms:labels.sector')}</Label>
+                          <Select
+                            value={field.value}
+                            onValueChange={(value) => {
+                              field.onChange(value);
+                              registerForm.setValue('cell', '');
+                            }}
+                            disabled={!selectedDistrict}
+                          >
+                            <SelectTrigger id="m-reg-sector">
+                              <SelectValue placeholder={t('forms:placeholders.sectorSelect')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {registerSectors.map((sector) => (
+                                <SelectItem key={sector} value={sector}>
+                                  {sector}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {registerForm.formState.errors.sector && (
+                            <p role="alert" className="text-xs text-red-700 font-medium">
+                              {registerForm.formState.errors.sector.message}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    />
+                    <Controller
+                      control={registerForm.control}
+                      name="cell"
+                      render={({ field }) => (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="m-reg-cell">{t('forms:labels.cell')}</Label>
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={!selectedSector}
+                          >
+                            <SelectTrigger id="m-reg-cell">
+                              <SelectValue placeholder={t('forms:placeholders.cellSelect')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {registerCells.map((cell) => (
+                                <SelectItem key={cell} value={cell}>
+                                  {cell}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {registerForm.formState.errors.cell && (
+                            <p role="alert" className="text-xs text-red-700 font-medium">
+                              {registerForm.formState.errors.cell.message}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    />
                   </div>
                 </div>
               )}
@@ -649,8 +764,20 @@ function MemberWorkspace({
   const [attendanceRetry, setAttendanceRetry] = useState(0);
   const [attendanceNonce, setAttendanceNonce] = useState(0);
 
+  const initialLocation = resolveRwandaLocation(
+    member.district,
+    member.sector,
+    member.cell
+  );
   const [fullName, setFullName] = useState(member.fullName);
-  const [district, setDistrict] = useState(member.district);
+  const [district, setDistrict] = useState(initialLocation.district);
+  const [sector, setSector] = useState(initialLocation.sector);
+  const [cell, setCell] = useState(initialLocation.cell);
+  const sectorOptions = useMemo(() => getRwandaSectors(district), [district]);
+  const cellOptions = useMemo(
+    () => getRwandaCells(district, sector),
+    [district, sector]
+  );
   const [phone, setPhone] = useState(member.phone);
   const [headline, setHeadline] = useState(member.headline);
   const [bio, setBio] = useState(member.bio);
@@ -694,6 +821,27 @@ function MemberWorkspace({
 
   const [appsPage, setAppsPage] = useState(1);
   const [visibility, setVisibility] = useState<MemberVisibility>(member.visibility);
+  const [displaySettings, setDisplaySettings] = useState(() => {
+    if (typeof window === 'undefined') {
+      return { showEmail: true, showProfileStrength: true, showActivityStats: true };
+    }
+    try {
+      const stored = window.localStorage.getItem('yetf.memberDashboardDisplay');
+      if (!stored) return { showEmail: true, showProfileStrength: true, showActivityStats: true };
+      const parsed = JSON.parse(stored) as Partial<{
+        showEmail: boolean;
+        showProfileStrength: boolean;
+        showActivityStats: boolean;
+      }>;
+      return {
+        showEmail: parsed.showEmail ?? true,
+        showProfileStrength: parsed.showProfileStrength ?? true,
+        showActivityStats: parsed.showActivityStats ?? true,
+      };
+    } catch {
+      return { showEmail: true, showProfileStrength: true, showActivityStats: true };
+    }
+  });
   const [avatarUrl, setAvatarUrl] = useState(member.avatarUrl || '');
   const [documents, setDocuments] = useState<MemberDocument[]>(member.documents || []);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -733,6 +881,12 @@ function MemberWorkspace({
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('yetf.memberDashboardDisplay', JSON.stringify(displaySettings));
+    } catch {}
+  }, [displaySettings]);
 
   useEffect(() => {
     const roots = [document.documentElement, document.body];
@@ -855,6 +1009,13 @@ function MemberWorkspace({
     void saveChanges({ visibility: next });
   };
 
+  const toggleDisplaySetting = (
+    key: keyof typeof displaySettings,
+    val: boolean
+  ) => {
+    setDisplaySettings((current) => ({ ...current, [key]: val }));
+  };
+
   const uploadAvatar = async (file?: File) => {
     if (!file) return;
     setUploadingAvatar(true);
@@ -905,23 +1066,41 @@ function MemberWorkspace({
     }
   };
 
-  const completionFields = [
-    fullName,
-    district,
-    phone,
-    headline,
-    bio,
-    schoolUniversity,
-    fieldOfStudy,
-    graduationYear,
-    careerGoal,
-    achievementsSummary,
-    skills.length > 0,
-    education.length > 0,
-    projects.length > 0,
-    documents.length > 0,
-    Boolean(avatarUrl),
-  ];
+  const completionFields =
+    member.role === 'mentor'
+      ? [
+          fullName,
+          district,
+          sector,
+          cell,
+          phone,
+          headline,
+          bio,
+          mentorOrganization,
+          mentorExpertise,
+          mentorExperience,
+          mentorAvailability,
+          Boolean(avatarUrl),
+        ]
+      : [
+          fullName,
+          district,
+          sector,
+          cell,
+          phone,
+          headline,
+          bio,
+          schoolUniversity,
+          fieldOfStudy,
+          graduationYear,
+          careerGoal,
+          achievementsSummary,
+          skills.length > 0,
+          education.length > 0,
+          projects.length > 0,
+          documents.length > 0,
+          Boolean(avatarUrl),
+        ];
   const completion = Math.round(
     (completionFields.filter((value) => Boolean(value)).length / completionFields.length) * 100
   );
@@ -1056,18 +1235,22 @@ function MemberWorkspace({
                 </div>
                 <div className={cn('min-w-0 flex-1', sidebarCollapsed && 'lg:hidden')}>
                   <p className="truncate text-sm font-bold text-white">{member.fullName}</p>
-                  <p className="truncate text-xs text-white/65">{member.email}</p>
+                  {displaySettings.showEmail && (
+                    <p className="truncate text-xs text-white/65">{member.email}</p>
+                  )}
                 </div>
               </div>
-              <div className={cn('mt-3', sidebarCollapsed && 'lg:hidden')}>
-                <div className="flex items-center justify-between text-[11px] font-semibold text-white/75">
-                  <span>{t('dashboard:member.workspace.profileStrength')}</span>
-                  <span className="text-[#86EFAC]">{completion}%</span>
+              {displaySettings.showProfileStrength && (
+                <div className={cn('mt-3', sidebarCollapsed && 'lg:hidden')}>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-white/75">
+                    <span>{t('dashboard:member.workspace.profileStrength')}</span>
+                    <span className="text-[#86EFAC]">{completion}%</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-[#3DDC84] transition-all" style={{ width: `${completion}%` }} />
+                  </div>
                 </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-[#3DDC84] transition-all" style={{ width: `${completion}%` }} />
-                </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -1200,7 +1383,13 @@ function MemberWorkspace({
         <main id="member-dashboard-content" className="p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl space-y-6">
             <section className="overflow-hidden rounded-2xl border border-[#DDE7E0] bg-white shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)]">
-              <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_280px]">
+              <div
+                className={cn(
+                  'grid gap-6 p-5 sm:p-6',
+                  (displaySettings.showProfileStrength || displaySettings.showActivityStats) &&
+                    'lg:grid-cols-[1fr_280px]'
+                )}
+              >
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#174B3A] text-white sm:h-24 sm:w-24">
                     {avatarUrl ? (
@@ -1247,38 +1436,58 @@ function MemberWorkspace({
                     </div>
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F6F8F5] p-4">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-[#174B3A]">{t('dashboard:member.workspace.profileStrength')}</span>
-                    <span className="font-display text-lg font-extrabold text-[#15803D]">{completion}%</span>
+                {(displaySettings.showProfileStrength || displaySettings.showActivityStats) && (
+                  <div className="rounded-xl bg-[#F6F8F5] p-4">
+                    {displaySettings.showProfileStrength && (
+                      <>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-semibold text-[#174B3A]">{t('dashboard:member.workspace.profileStrength')}</span>
+                          <span className="font-display text-lg font-extrabold text-[#15803D]">{completion}%</span>
+                        </div>
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDE7E0]">
+                          <div className="h-full rounded-full bg-[#15803D] transition-all" style={{ width: `${completion}%` }} />
+                        </div>
+                        <p className="mt-3 text-xs text-[#4B5A52]">
+                          {completion >= 80
+                            ? t('dashboard:member.workspace.strongProfile')
+                            : t('dashboard:member.workspace.profileTips')}
+                        </p>
+                      </>
+                    )}
+                    {displaySettings.showActivityStats && (
+                      <>
+                        {!displaySettings.showProfileStrength && (
+                          <p className="text-sm font-semibold text-[#174B3A]">
+                            {t('dashboard:member.displaySettings.activitySnapshot')}
+                          </p>
+                        )}
+                        <div
+                          className={cn(
+                            'grid grid-cols-2 gap-2 text-center sm:grid-cols-4',
+                            displaySettings.showProfileStrength && 'mt-4'
+                          )}
+                        >
+                          <div>
+                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
+                            <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.skills')}</p>
+                          </div>
+                          <div>
+                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
+                            <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.projects')}</p>
+                          </div>
+                          <div>
+                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
+                            <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
+                          </div>
+                          <div>
+                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{sortedAttendance.length}</p>
+                            <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.tabs.attendance')}</p>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#DDE7E0]">
-                    <div className="h-full rounded-full bg-[#15803D] transition-all" style={{ width: `${completion}%` }} />
-                  </div>
-                  <p className="mt-3 text-xs text-[#4B5A52]">
-                    {completion >= 80
-                      ? t('dashboard:member.workspace.strongProfile')
-                      : t('dashboard:member.workspace.profileTips')}
-                  </p>
-                  <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                    <div>
-                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{skills.length}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.skills')}</p>
-                    </div>
-                    <div>
-                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{projects.length}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.projects')}</p>
-                    </div>
-                    <div>
-                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
-                    </div>
-                    <div>
-                      <p className="font-display text-lg font-extrabold text-[#174B3A]">{sortedAttendance.length}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.tabs.attendance')}</p>
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
             </section>
 
@@ -1303,7 +1512,66 @@ function MemberWorkspace({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="prof-dist">{t('forms:labels.district')}</Label>
-            <Input id="prof-dist" value={district} onChange={(e) => setDistrict(e.target.value)} />
+            <Select
+              value={district}
+              onValueChange={(value) => {
+                setDistrict(value);
+                setSector('');
+                setCell('');
+              }}
+            >
+              <SelectTrigger id="prof-dist">
+                <SelectValue placeholder={t('forms:placeholders.districtSelect')} />
+              </SelectTrigger>
+              <SelectContent>
+                {RWANDA_DISTRICTS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-sector">{t('forms:labels.sector')}</Label>
+            <Select
+              value={sector}
+              onValueChange={(value) => {
+                setSector(value);
+                setCell('');
+              }}
+              disabled={!district}
+            >
+              <SelectTrigger id="prof-sector">
+                <SelectValue placeholder={t('forms:placeholders.sectorSelect')} />
+              </SelectTrigger>
+              <SelectContent>
+                {sectorOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prof-cell">{t('forms:labels.cell')}</Label>
+            <Select
+              value={cell}
+              onValueChange={setCell}
+              disabled={!sector}
+            >
+              <SelectTrigger id="prof-cell">
+                <SelectValue placeholder={t('forms:placeholders.cellSelect')} />
+              </SelectTrigger>
+              <SelectContent>
+                {cellOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="prof-phone">{t('forms:labels.phone')}</Label>
@@ -1440,6 +1708,8 @@ function MemberWorkspace({
             void saveChanges({
               fullName,
               district,
+              sector: sector.trim() || undefined,
+              cell: cell.trim() || undefined,
               phone,
               headline,
               bio,
@@ -1902,22 +2172,60 @@ function MemberWorkspace({
         </div>
       </TabsContent>
 
-      <TabsContent value="privacy" className="space-y-4 max-w-xl">
-        {(Object.keys(visibility) as Array<keyof MemberVisibility>).map((key) => (
-          <div
-            key={key}
-            className="flex items-center justify-between gap-4 rounded-md border border-[#DDE7E0] p-4"
-          >
-            <Label htmlFor={`vis-${key}`} className="cursor-pointer font-medium">
-              {t(`dashboard:member.visibilityToggles.${key}`)}
-            </Label>
-            <Switch
-              id={`vis-${key}`}
-              checked={visibility[key]}
-              onCheckedChange={(val) => toggleVisibility(key, val)}
-            />
+      <TabsContent value="privacy" className="max-w-xl space-y-5">
+        <div className="space-y-4">
+          <div>
+            <h3 className="font-display text-lg font-bold text-[#174B3A]">
+              {t('dashboard:member.tabs.privacy')}
+            </h3>
+            <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
+              {t('dashboard:member.privacyBanner')}
+            </p>
           </div>
-        ))}
+          {(Object.keys(visibility) as Array<keyof MemberVisibility>).map((key) => (
+            <div
+              key={key}
+              className="flex items-center justify-between gap-4 rounded-md border border-[#DDE7E0] p-4"
+            >
+              <Label htmlFor={`vis-${key}`} className="cursor-pointer font-medium">
+                {t(`dashboard:member.visibilityToggles.${key}`)}
+              </Label>
+              <Switch
+                id={`vis-${key}`}
+                checked={visibility[key]}
+                onCheckedChange={(val) => toggleVisibility(key, val)}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-4 rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] p-4 sm:p-5">
+          <div>
+            <h3 className="font-display text-lg font-bold text-[#174B3A]">
+              {t('dashboard:member.displaySettings.title')}
+            </h3>
+            <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
+              {t('dashboard:member.displaySettings.description')}
+            </p>
+          </div>
+          <div className="space-y-3">
+            {(['showEmail', 'showProfileStrength', 'showActivityStats'] as const).map((key) => (
+              <div
+                key={key}
+                className="flex items-center justify-between gap-4 rounded-lg border border-[#DDE7E0] bg-white p-4"
+              >
+                <Label htmlFor={`display-${key}`} className="cursor-pointer font-medium">
+                  {t(`dashboard:member.displaySettings.${key}`)}
+                </Label>
+                <Switch
+                  id={`display-${key}`}
+                  checked={displaySettings[key]}
+                  onCheckedChange={(val) => toggleDisplaySetting(key, val)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       </TabsContent>
 
       <TabsContent value="applications" className="space-y-4">

@@ -628,7 +628,7 @@ export function ImpactPage() {
         title={t('home:membershipCta.title')}
         description={t('home:membershipCta.description')}
         primaryLabel={t('home:membershipCta.primaryBtn')}
-        primaryTo="/get-involved"
+        primaryTo="/member?mode=register"
         secondaryLabel={t('navigation:programs')}
         secondaryTo="/programs"
       />

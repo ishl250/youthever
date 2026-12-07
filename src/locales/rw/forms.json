@@ -4,7 +4,9 @@
     "email": "Imeyili",
     "phone": "Telefoni / WhatsApp",
     "phoneOptional": "Telefoni / WhatsApp (Bitari itegeko)",
-    "district": "Aho Aherereye (Akarere / Umurenge)",
+    "district": "Akarere",
+    "sector": "Umurenge",
+    "cell": "Akagari",
     "ageGroup": "Ikigero cy'Imyaka",
     "track": "Uburyo bwo Kugira Uruhare",
     "memberCategory": "Icyiciro cy'Umunyamuryango mu Kigo",
@@ -41,6 +43,9 @@
     "email": "izina@urugero.rw",
     "phone": "+250 78X XXX XXX",
     "district": "Urugero: Rwamagana / Nyakaliro",
+    "districtSelect": "Hitamo akarere",
+    "sectorSelect": "Hitamo umurenge",
+    "cellSelect": "Hitamo akagari",
     "schoolUniversity": "Urugero: Kaminuza y'u Rwanda / IPRC Ngoma / Nyakaliro TSS",
     "fieldOfStudy": "Urugero: Ubuforomo (Nursing), Ikoranabuhanga, Ubuhinzi, Uburezi",
     "graduationYear": "Urugero: 2026",
@@ -116,7 +121,9 @@
     "fullNameMin": "Nyamuneka andika amazina yawe yose (nibura inyuguti 2).",
     "emailInvalid": "Nyamuneka andika imeyili ikora neza.",
     "phoneMin": "Nyamuneka andika nimero ya telefoni cyangwa WhatsApp ikora.",
-    "districtRequired": "Nyamuneka garagaza aho uherereye (Akarere / Umurenge).",
+    "districtRequired": "Nyamuneka hitamo akarere.",
+    "sectorRequired": "Nyamuneka hitamo umurenge.",
+    "cellRequired": "Nyamuneka hitamo akagari.",
     "ageGroupRequired": "Nyamuneka hitamo ikigero cy'imyaka.",
     "educationRequired": "Nyamuneka hitamo icyiciro cy'amasomo.",
     "schoolRequired": "Nyamuneka andika ishuri cyangwa kaminuza wizeho.",
@@ -134,6 +141,7 @@
     "loginPasswordRequired": "Nyamuneka andika ijambo ry'ibanga ryawe.",
     "headlineMin": "Nyamuneka andika incamake ngufi (nibura inyuguti 4).",
     "trackDetailsRequired": "Nyamuneka uzuza iki gice kijyanye n'ubusabe wahisemo.",
+    "mentorOrganizationRequired": "Nyamuneka andika umuryango, ikigo cyangwa umwuga uhagarariye.",
     "bioMin": "Andika nibura inyuguti 20 zivuga kuri wowe."
   },
   "pagination": {
@@ -176,9 +184,9 @@
       { "code": "03", "title": "Ibanga n'Uburenganzira" }
     ],
     "mentorOnboarding": [
-      { "code": "01", "title": "Umwirondoro n'Amashuri" },
-      { "code": "02", "title": "Intego n'Ubumenyi" },
-      { "code": "03", "title": "Ibisobanuro by'Umujyanama" }
+      { "code": "01", "title": "Umwirondoro w'Umwuga" },
+      { "code": "02", "title": "Ubumenyi n'Igihe cy'Ubujyanama" },
+      { "code": "03", "title": "Ibanga n'Uburenganzira" }
     ]
   },
   "sections": {
@@ -194,6 +202,8 @@
     "applicationMotivation": "03 · Impamvu n'Uburenganzira",
     "onboardingBackground": "01 · Amashuri n'Aho Ubarizwa",
     "onboardingInterests": "02 · Ubumenyi, Intego n'Ubufasha",
+    "onboardingMentorIdentity": "Umwirondoro w'umwuga n'aho twakubona",
+    "onboardingMentorProfile": "Ubumenyi n'igihe cy'ubujyanama",
     "onboardingMentor": "03 · Ibisobanuro by'Umujyanama",
     "accountPrivacy": "02 · Ibanga n'Uburenganzira"
   },

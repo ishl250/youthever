@@ -75,7 +75,7 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <LanguageSwitcher />
           <Button asChild variant="accent" size="sm" className="hidden h-10 sm:inline-flex">
-            <Link to="/get-involved">{t('becomeMember')}</Link>
+            <Link to="/member?mode=register">{t('becomeMember')}</Link>
           </Button>
           <button
             type="button"

@@ -73,6 +73,8 @@ test('member registration preserves the selected account role', () => {
     password: 'secure-password',
     phone: '+250780000000',
     district: 'Gasabo',
+    sector: 'Remera',
+    cell: 'Nyabisindu',
     consentAccepted: true,
   };
 

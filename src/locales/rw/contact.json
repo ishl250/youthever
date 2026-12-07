@@ -33,6 +33,15 @@
         "description": "Fatanya natwe mu gutanga buruse, imenyerezamwuga, ibikoresho cyangwa amahugurwa."
       }
     },
+    "portalRegistration": {
+      "title": "Iyandikishe nka {{role}} mu Biro by'Abanyamuryango",
+      "description": "Gukora konti, kwinjira mu mutekano, no kuzuza umwirondoro bikorwa mu biro by'abanyamuryango. Umwirondoro wawe numara kuzura, ujyana mu biro byawe.",
+      "createAccount": "Fungura konti ifite umutekano",
+      "signIn": "Injira",
+      "profileNote": "Usanzwe ufite konti? Injira uzuze umwirondoro wawe kandi ufungure ibiro byawe.",
+      "alreadyApplied": "Wigeze kohereza ubusabe bw'ubunyamuryango cyangwa ubujyanama?",
+      "checkStatus": "Reba uko ubusabe buhagaze"
+    },
     "supportTitle": "Shyigikira Ikigo",
     "supportDescription": "Twakira inkunga z'inzego zikorera mu mucyo, ibitabo by'isomero, amasaha y'ubujyanama n'ibikoresho by'ikoranabuhanga. Vugana n'ubuyobozi kugira ngo dushyireho amasezerano y'ubufatanye.",
     "supportBtn": "Tangira Ibiganiro by'Ubufatanye"

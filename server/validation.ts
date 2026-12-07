@@ -157,6 +157,8 @@ export const memberRegisterSchema = z.object({
   role: z.enum(['member', 'mentor']).default('member'),
   phone: z.string().trim().min(8),
   district: z.string().trim().min(2),
+  sector: z.string().trim().min(2),
+  cell: z.string().trim().min(2),
   consentAccepted: z.literal(true),
 });
 
@@ -206,6 +208,8 @@ export const memberUpdateSchema = z.object({
   ageGroup: z.string().trim().min(1).optional(),
   educationLevel: z.string().trim().min(1).optional(),
   district: z.string().trim().min(2).optional(),
+  sector: z.string().trim().min(2).optional(),
+  cell: z.string().trim().min(2).optional(),
   phone: z.string().trim().min(8).optional(),
   headline: z.string().trim().min(2).optional(),
   bio: z.string().max(1200).optional(),

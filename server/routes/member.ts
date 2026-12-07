@@ -48,41 +48,47 @@ function toMemberJson(member: InstanceType<typeof MemberModel>): MemberProfile {
 }
 
 function hasCompleteOnboarding(profile: Partial<MemberProfile>): boolean {
-  const requiredProfileFields = [
+  const commonFields = [
     profile.fullName,
     profile.phone,
     profile.district,
-    profile.ageGroup,
-    profile.educationLevel,
-    profile.schoolUniversity,
-    profile.fieldOfStudy,
-    profile.graduationYear,
+    profile.sector,
+    profile.cell,
     profile.headline,
     profile.bio,
-    profile.careerGoal,
-    profile.achievementsSummary,
     profile.motivation,
   ];
 
   if (
-    requiredProfileFields.some((value) => !value?.trim()) ||
+    commonFields.some((value) => !value?.trim()) ||
+    (profile.headline?.trim().length ?? 0) < 4 ||
     (profile.bio?.trim().length ?? 0) < 20 ||
-    (profile.achievementsSummary?.trim().length ?? 0) < 5 ||
-    (profile.motivation?.trim().length ?? 0) < 20 ||
-    !/^\d{4}$/.test(profile.graduationYear ?? '') ||
-    !profile.skills?.some((skill) => skill.trim()) ||
-    !profile.supportNeeds?.length
+    (profile.motivation?.trim().length ?? 0) < 20
   ) {
     return false;
   }
 
-  return (
-    profile.role !== 'mentor' ||
-    Boolean(
-      profile.mentorExpertise?.trim() &&
-        profile.mentorExperience?.trim() &&
-        profile.mentorAvailability?.trim()
-    )
+  if (profile.role === 'mentor') {
+    return (
+      (profile.mentorOrganization?.trim().length ?? 0) >= 2 &&
+      (profile.mentorExpertise?.trim().length ?? 0) >= 3 &&
+      Boolean(profile.mentorExperience?.trim()) &&
+      (profile.mentorAvailability?.trim().length ?? 0) >= 3
+    );
+  }
+
+  return Boolean(
+    profile.ageGroup?.trim() &&
+      profile.educationLevel?.trim() &&
+      profile.schoolUniversity?.trim() &&
+      profile.fieldOfStudy?.trim() &&
+      profile.careerGoal?.trim() &&
+      profile.achievementsSummary?.trim() &&
+      profile.achievementsSummary.trim().length >= 5 &&
+      /^\d{4}$/.test(profile.graduationYear ?? '') &&
+      profile.primaryPillar &&
+      profile.skills?.some((skill) => skill.trim()) &&
+      profile.supportNeeds?.length
   );
 }
 
@@ -136,6 +142,8 @@ router.post(
         phone: payload.phone,
         phoneNormalized,
         district: payload.district,
+        sector: payload.sector,
+        cell: payload.cell,
         headline: '',
         bio: '',
         ageGroup: '',
@@ -174,6 +182,8 @@ router.post(
         phone: payload.phone,
         phoneNormalized,
         district: payload.district,
+        sector: payload.sector,
+        cell: payload.cell,
         onboardingComplete: false,
         onboardingConsentAt: nowIso(),
         registeredAt: nowIso(),

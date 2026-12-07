@@ -159,6 +159,8 @@ const memberSchema = new Schema(
     phone: { type: String, required: true, trim: true },
     phoneNormalized: { type: String, unique: true, sparse: true, index: true, select: false },
     district: { type: String, required: true, trim: true },
+    sector: { type: String, default: '', trim: true },
+    cell: { type: String, default: '', trim: true },
     headline: { type: String, default: '', trim: true },
     bio: { type: String, default: '' },
     schoolUniversity: { type: String, default: '' },

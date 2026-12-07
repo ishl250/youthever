@@ -86,7 +86,7 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
             <LanguageSwitcher />
           </div>
           <Button asChild variant="accent" className="w-full" onClick={onClose}>
-            <Link to="/get-involved">{t('becomeMember')}</Link>
+            <Link to="/member?mode=register">{t('becomeMember')}</Link>
           </Button>
         </div>
       </div>

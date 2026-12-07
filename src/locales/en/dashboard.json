@@ -18,13 +18,13 @@
       "suspended": "Suspended"
     },
     "privacyBanner": "Privacy-by-Default Active: All profile sections remain hidden from the public directory unless you explicitly enable visibility below.",
-    "privacyShort": "Private by default. You control what appears in the public directory.",
+    "privacyShort": "Private by default. Control public visibility and what appears in your dashboard.",
     "navLabel": "Member workspace",
     "tabs": {
       "profile": "Profile & Bio",
       "credentials": "Education & Skills",
       "portfolio": "Achievements & Projects",
-      "privacy": "Visibility Controls",
+      "privacy": "Privacy & Display",
       "applications": "Opportunity Applications",
       "attendance": "Attendance"
     },
@@ -36,6 +36,14 @@
       "showProjects": "Show Member Projects",
       "showCertificates": "Show Earned Certificates",
       "showRecommendations": "Show Mentor Recommendations"
+    },
+    "displaySettings": {
+      "title": "Dashboard display",
+      "description": "Choose which profile details appear inside your workspace. These settings do not change what the public can see.",
+      "showEmail": "Show email in the dashboard",
+      "showProfileStrength": "Show profile strength",
+      "showActivityStats": "Show activity counts",
+      "activitySnapshot": "Activity snapshot"
     },
     "addEducation": "Add Education Record",
     "addProject": "Add Project",

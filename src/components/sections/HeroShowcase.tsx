@@ -98,7 +98,7 @@ export function HeroShowcase({ pageContent }: { pageContent?: CmsPage }) {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <Button asChild variant="accent" size="lg">
-              <Link to="/get-involved">{t('home:hero.secondaryCta')}</Link>
+              <Link to="/member?mode=register">{t('home:hero.secondaryCta')}</Link>
             </Button>
             <Button
               asChild

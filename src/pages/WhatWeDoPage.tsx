@@ -88,7 +88,7 @@ export function WhatWeDoPage() {
                 size="lg"
                 className="rounded-lg border-white/60 text-white hover:bg-white/15 hover:text-white"
               >
-                <Link to="/get-involved">{t('programs:whatWeDo.progression.secondaryCta')}</Link>
+                <Link to="/member?mode=register">{t('programs:whatWeDo.progression.secondaryCta')}</Link>
               </Button>
             </div>
           </div>
@@ -121,7 +121,7 @@ export function WhatWeDoPage() {
         title={t('home:membershipCta.title')}
         description={t('home:membershipCta.description')}
         primaryLabel={t('home:membershipCta.primaryBtn')}
-        primaryTo="/get-involved"
+        primaryTo="/member?mode=register"
         secondaryLabel={t('navigation:programs')}
         secondaryTo="/programs"
       />
