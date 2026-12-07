@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,6 +13,7 @@ import {
   FileText,
   Lock,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
@@ -43,7 +44,7 @@ import { useAuth } from '@/src/app/authContext';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import { createLoginSchema, createMemberRegisterSchema } from '@/src/schemas/forms';
-import { memberApi } from '@/src/services/api';
+import { ApiError, memberApi } from '@/src/services/api';
 import { getLocalizedText } from '@/src/utils/cmsHelpers';
 import {
   clampStep,
@@ -53,6 +54,7 @@ import {
 import type {
   Language,
   MemberDocument,
+  MemberAttendanceRecord,
   MemberProfile,
   MemberVisibility,
   PillarId,
@@ -84,11 +86,51 @@ export function MemberPortalPage() {
   const { memberToken, memberProfile, memberRestoring, setMemberSession } = useAuth();
   const { data: bootstrapData, refetch: refetchBootstrap } = usePublicBootstrap();
   const restoringSession = memberRestoring;
+  const [refreshingDashboard, setRefreshingDashboard] = useState(false);
+  const [dashboardRefreshNonce, setDashboardRefreshNonce] = useState(0);
 
   useDocumentMeta({
     title: t('dashboard:member.title'),
     description: t('dashboard:member.subtitle'),
   });
+
+  useEffect(() => {
+    if (!memberToken) return;
+    let active = true;
+    memberApi
+      .getMe(memberToken)
+      .then((result) => {
+        if (!active) return;
+        setMemberSession(memberToken, result.member);
+      })
+      .catch((error: unknown) => {
+        if (active && error instanceof ApiError && error.status === 401) {
+          setMemberSession(null, null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [memberToken]);
+
+  const refreshDashboard = async () => {
+    if (!memberToken || refreshingDashboard) return;
+    setRefreshingDashboard(true);
+    try {
+      const result = await memberApi.getMe(memberToken);
+      setMemberSession(memberToken, result.member);
+      setDashboardRefreshNonce((value) => value + 1);
+      void refetchBootstrap();
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setMemberSession(null, null);
+      } else {
+        toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+      }
+    } finally {
+      setRefreshingDashboard(false);
+    }
+  };
 
   const handleMemberSignOut = async () => {
     try {
@@ -191,10 +233,22 @@ export function MemberPortalPage() {
                 {t('dashboard:member.privacyBanner')}
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs font-semibold text-[#174B3A]">
                 {t('dashboard:member.statusLabel')}: {t(`dashboard:member.statuses.${memberProfile.status}`)}
               </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => void refreshDashboard()}
+                disabled={refreshingDashboard}
+              >
+                <RefreshCw
+                  className={`h-4 w-4 ${refreshingDashboard ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{t('common:refresh')}</span>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -210,6 +264,7 @@ export function MemberPortalPage() {
             member={memberProfile}
             opportunities={bootstrapData?.opportunities || []}
             lang={lang}
+            refreshKey={dashboardRefreshNonce}
             onUpdated={(updated) => {
               setMemberSession(memberToken, updated);
               void refetchBootstrap();
@@ -588,16 +643,24 @@ function MemberWorkspace({
   member,
   opportunities,
   lang,
+  refreshKey,
   onUpdated,
 }: {
   token: string;
   member: MemberProfile;
   opportunities: Array<{ id: string; slug: string; title: { en: string; rw: string }; organization: string; deadline: string }>;
   lang: Language;
+  refreshKey: number;
   onUpdated: (member: MemberProfile) => void;
 }) {
   const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
   const [saving, setSaving] = useState(false);
+  const [attendance, setAttendance] = useState<MemberAttendanceRecord[]>([]);
+  const [attendanceLoading, setAttendanceLoading] = useState(true);
+  const [attendanceError, setAttendanceError] = useState('');
+  const [attendanceRetry, setAttendanceRetry] = useState(0);
+  const [attendanceNonce, setAttendanceNonce] = useState(0);
+  const [attendancePage, setAttendancePage] = useState(1);
 
   const [fullName, setFullName] = useState(member.fullName);
   const [district, setDistrict] = useState(member.district);
@@ -652,11 +715,89 @@ function MemberWorkspace({
   const [docType, setDocType] = useState<MemberDocument['type']>('license');
   const [docFile, setDocFile] = useState<File | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    setAttendanceLoading(true);
+    setAttendanceError('');
+    memberApi.getAttendance(token)
+      .then((response) => {
+        if (active) setAttendance(response.attendance);
+      })
+      .catch((error: unknown) => {
+        if (active) setAttendanceError(error instanceof Error ? error.message : t('common:errorLoading'));
+      })
+      .finally(() => {
+        if (active) setAttendanceLoading(false);
+      });
+    return () => { active = false; };
+  }, [token, attendanceRetry, attendanceNonce, refreshKey, t]);
+
+  useEffect(() => {
+    const refreshAttendance = () => {
+      setAttendanceNonce((value) => value + 1);
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshAttendance();
+    };
+    window.addEventListener('focus', refreshAttendance);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', refreshAttendance);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  const pagedMemberAttendance = paginateItems(attendance, attendancePage, 10);
+  const employmentLabel = (status: MemberAttendanceRecord['employmentStatus']) => {
+    const key = status === 'not-employed' ? 'notEmployed' : status === 'self-employed' ? 'selfEmployed' : status;
+    return t(`forms:attendance.employmentOptions.${key}`);
+  };
+
+  const exportMemberAttendance = async () => {
+    if (!attendance.length) {
+      toast.error(t('dashboard:member.workspace.noAttendance'));
+      return;
+    }
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      autoTable(pdf, {
+        head: [[
+          t('forms:attendance.fullName'),
+          t('forms:attendance.meeting'),
+          t('forms:attendance.employmentStatus'),
+          t('forms:attendance.phone'),
+          t('dashboard:member.workspace.attendanceLocation'),
+          t('dashboard:member.workspace.attendanceDate'),
+        ]],
+        body: attendance.map((record) => [
+          record.fullName,
+          record.meetingTitle || '',
+          employmentLabel(record.employmentStatus),
+          record.phone,
+          record.location,
+          record.date,
+        ]),
+        styles: { fontSize: 9, cellPadding: 3, overflow: 'linebreak' },
+        headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [236, 243, 238] },
+        margin: { left: 12, right: 12 },
+      });
+      pdf.save(`YETF-member-attendance-${new Date().toISOString().slice(0, 10)}.pdf`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+    }
+  };
+
   const saveChanges = async (patch: Partial<MemberProfile>) => {
     setSaving(true);
     try {
       const res = await memberApi.updateProfile(token, patch);
       onUpdated(res.member);
+      if (patch.phone) setAttendanceNonce((current) => current + 1);
       toast.success(t('forms:success.profileUpdated'));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
@@ -836,13 +977,20 @@ function MemberWorkspace({
         </div>
       </section>
 
-      <Tabs defaultValue="profile" className="rounded-2xl border border-[#DDE7E0] bg-white p-6 sm:p-8">
+      <Tabs
+        defaultValue="profile"
+        onValueChange={(value) => {
+          if (value === 'attendance') setAttendanceNonce((current) => current + 1);
+        }}
+        className="rounded-2xl border border-[#DDE7E0] bg-white p-6 sm:p-8"
+      >
         <TabsList className="mb-6">
         <TabsTrigger value="profile">{t('dashboard:member.tabs.profile')}</TabsTrigger>
         <TabsTrigger value="credentials">{t('dashboard:member.tabs.credentials')}</TabsTrigger>
         <TabsTrigger value="portfolio">{t('dashboard:member.tabs.portfolio')}</TabsTrigger>
         <TabsTrigger value="privacy">{t('dashboard:member.tabs.privacy')}</TabsTrigger>
         <TabsTrigger value="applications">{t('dashboard:member.tabs.applications')}</TabsTrigger>
+        <TabsTrigger value="attendance">{t('dashboard:member.tabs.attendance')}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="profile" className="space-y-6 max-w-3xl">
@@ -1503,6 +1651,80 @@ function MemberWorkspace({
             ))}
             <ListPaginationBar {...pagedApps} onPageChange={setAppsPage} />
           </div>
+        )}
+      </TabsContent>
+
+      <TabsContent value="attendance" className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#174B3A]">{t('dashboard:member.tabs.attendance')}</h2>
+            <p className="text-sm text-[#4B5A52]">{t('dashboard:member.workspace.attendancePrivacy')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-auto min-h-11 whitespace-normal"
+              onClick={() => setAttendanceNonce((current) => current + 1)}
+              disabled={attendanceLoading}
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${attendanceLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              {t('common:refresh')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-auto min-h-11 whitespace-normal"
+              onClick={() => void exportMemberAttendance()}
+              disabled={attendanceLoading || attendance.length === 0}
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {t('dashboard:member.workspace.downloadAttendance')}
+            </Button>
+          </div>
+        </div>
+        {attendanceLoading ? (
+          <p role="status" className="rounded-xl bg-[#F6F8F5] p-5 text-sm text-[#4B5A52]">{t('common:loading')}</p>
+        ) : attendanceError ? (
+          <div role="alert" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-5">
+            <p className="text-sm text-red-800">{attendanceError}</p>
+            <Button type="button" variant="outline" onClick={() => setAttendanceRetry((count) => count + 1)}>{t('common:retry')}</Button>
+          </div>
+        ) : attendance.length === 0 ? (
+          <p className="rounded-xl bg-[#F6F8F5] p-5 text-sm text-[#4B5A52]">{t('dashboard:member.workspace.noAttendance')}</p>
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-xl border border-[#DDE7E0]">
+              <table className="w-full min-w-[820px] text-left text-sm">
+                <thead className="bg-[#F1F6F2] text-[#174B3A]">
+                  <tr>
+                    <th scope="col" className="p-3">{t('forms:attendance.fullName')}</th>
+                    <th scope="col" className="p-3">{t('forms:attendance.meeting')}</th>
+                    <th scope="col" className="p-3">{t('forms:attendance.employmentStatus')}</th>
+                    <th scope="col" className="p-3">{t('forms:attendance.phone')}</th>
+                    <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceLocation')}</th>
+                    <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceDate')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedMemberAttendance.items.map((record, index) => (
+                    <tr key={`${record.date}-${record.phone}-${index}`} className="border-t border-[#EFF4F0]">
+                      <td className="p-3 font-semibold">{record.fullName}</td>
+                      <td className="p-3">{record.meetingTitle || t('forms:attendance.meeting')}</td>
+                      <td className="p-3">{employmentLabel(record.employmentStatus)}</td>
+                      <td className="p-3">{record.phone}</td>
+                      <td className="p-3">{record.location}</td>
+                      <td className="p-3">{record.date}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ListPaginationBar {...pagedMemberAttendance} onPageChange={setAttendancePage} />
+          </>
         )}
       </TabsContent>
       </Tabs>

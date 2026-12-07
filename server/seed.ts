@@ -14,6 +14,7 @@ import {
   ProgramModel,
   ProjectModel,
   SettingModel,
+  TeamUnitModel,
 } from './models';
 import { hashPassword } from './auth';
 import { generateId } from './http';
@@ -80,8 +81,76 @@ async function seedAdminFromEnvironment(): Promise<void> {
   console.log(`Seeded initial administrator account for ${email}`);
 }
 
+async function seedDefaultTeamUnits(): Promise<void> {
+  if ((await TeamUnitModel.estimatedDocumentCount()) > 0) return;
+  const now = new Date().toISOString();
+  await TeamUnitModel.insertMany([
+    {
+      id: 'team-executive',
+      key: 'executive',
+      role: { en: 'Governance & Strategy', rw: 'Imiyoborere n’Icyerekezo' },
+      title: { en: 'Founding Executive Taskforce', rw: 'Komite Nyobozi y’Urubyiruko' },
+      description: {
+        en: 'Sets institutional priorities, authorizes program curricula, and upholds transparent accountability across all five strategic pillars.',
+        rw: 'Ishyiraho umurongo ngenderwaho w’ikigo, yemeza imiterere ya gahunda zose kandi ikagenzura imikorere mu nkingi eshanu.',
+      },
+      focus: { en: 'Board review · Institutional partnerships', rw: 'Kwemeza gahunda · Ubufatanye' },
+      targetRoute: '/contact?type=partnership',
+      sortOrder: 0,
+      active: true,
+      createdAt: now,
+    },
+    {
+      id: 'team-programs',
+      key: 'programs',
+      role: { en: 'Inzozi Library Hub', rw: 'Icyicaro cya Inzozi Library' },
+      title: { en: 'Programs & Mentorship Coordinators', rw: 'Abahuzabikorwa ba Gahunda n’Ubujyanama' },
+      description: {
+        en: 'Facilitates weekly Leadership Academy seminars, peer wellness circles, financial literacy sessions, and study hub schedules in Nyakaliro.',
+        rw: 'Bayobora amasomo y’Ishuri ry’Ubuyobozi, ibiganiro ku buzima, ubumenyi bw’imari n’amatsinda yo gusoma i Nyakaliro.',
+      },
+      focus: { en: 'Nyakaliro cohorts · Mentor pairing', rw: 'Ibyiciro by’i Nyakaliro · Ubujyanama' },
+      targetRoute: '/get-involved?track=mentor',
+      sortOrder: 1,
+      active: true,
+      createdAt: now,
+    },
+    {
+      id: 'team-registry',
+      key: 'registry',
+      role: { en: 'Data Protection & Careers', rw: 'Kurinda Amakuru n’Imirimo' },
+      title: { en: 'Youth Database & Career Stewardship', rw: 'Abashinzwe Ububiko bw’Urubyiruko' },
+      description: {
+        en: 'Manages verified member onboarding, opportunity vetting, and privacy-by-default portfolio and achievement verification.',
+        rw: 'Bagenzura iyandikwa ry’abanyamuryango, basuzuma amahirwe y’akazi na buruse kandi bakarinda umwirondoro w’abanyamuryango.',
+      },
+      focus: { en: 'Member privacy · Verified credentials', rw: 'Ibanga ry’amakuru · Ibyemezo byizewe' },
+      targetRoute: '/member',
+      sortOrder: 2,
+      active: true,
+      createdAt: now,
+    },
+    {
+      id: 'team-ventures',
+      key: 'ventures',
+      role: { en: 'Enterprise Readiness', rw: 'Kwihangira Imirimo' },
+      title: { en: 'Entrepreneurship & Community Advisory', rw: 'Inama y’Imishinga n’Abaturage' },
+      description: {
+        en: 'Guides youth founders on financial recordkeeping, market validation, cooperative governance, and community outreach initiatives.',
+        rw: 'Ifasha ba rwiyemezamirimo bato mu kubara umutungo, gusuzuma isoko, imiyoborere y’amakoperative n’ibikorwa by’abaturage.',
+      },
+      focus: { en: 'Venture clinics · Civic impact', rw: 'Gutegura imishinga · Impinduka' },
+      targetRoute: '/contact?type=mentorship',
+      sortOrder: 3,
+      active: true,
+      createdAt: now,
+    },
+  ]);
+}
+
 export async function seedDatabase(): Promise<void> {
   await ensureDefaultAdminRoles();
+  await seedDefaultTeamUnits();
   const force = process.env.SEED_DATABASE === 'true';
 
   if (force) {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
@@ -65,39 +66,64 @@ export function AdminPagesManager() {
   const [subRw, setSubRw] = useState('');
   const [bodyEn, setBodyEn] = useState('');
   const [bodyRw, setBodyRw] = useState('');
+  const [slug, setSlug] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
   const [status, setStatus] = useState<ArticleStatus>('draft');
+  const [saving, setSaving] = useState(false);
 
-  const openEditor = (page?: CmsPage) => {
+  const openEditor = (page?: CmsPage, presetSlug = '') => {
     setEditing(page || null);
+    setSlug(page?.slug || presetSlug);
     setTitleEn(page?.title.en || '');
     setTitleRw(page?.title.rw || '');
     setSubEn(page?.subtitle.en || '');
     setSubRw(page?.subtitle.rw || '');
     setBodyEn(page?.body.en || '');
     setBodyRw(page?.body.rw || '');
-    setStatus(page?.status || 'draft');
+    setImageUrl(page?.imageUrl || '');
+    setStatus(page?.status || (presetSlug ? 'published' : 'draft'));
     setOpen(true);
   };
 
   const handleSave = async () => {
-    if (!adminToken || !titleEn.trim()) return;
+    if (saving || imageUploading) return;
+    if (!adminToken) {
+      toast.error(t('common:errorLoading'));
+      return;
+    }
+    if (!titleEn.trim()) {
+      toast.error(t('dashboard:admin.englishTitleRequired'));
+      return;
+    }
     const payload = {
+      slug: slug.trim() || undefined,
       title: { en: titleEn, rw: titleRw },
       subtitle: { en: subEn, rw: subRw },
       body: { en: bodyEn, rw: bodyRw },
       seoDescription: { en: subEn, rw: subRw },
+      imageUrl,
       status,
     };
+    setSaving(true);
     try {
       if (editing) await adminApi.updatePage(adminToken, editing.id, payload);
       else await adminApi.createPage(adminToken, payload);
-      toast.success(t('common:save'));
+      toast.success(
+        editing ? t('dashboard:admin.pageUpdated') : t('dashboard:admin.pageCreated')
+      );
       setOpen(false);
       await refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSaving(false);
     }
   };
+
+  const homeHeroPage = data?.pages.find((page) => page.slug === 'home-hero');
+  const aboutPage = data?.pages.find((page) => page.slug === 'about');
+  const impactPage = data?.pages.find((page) => page.slug === 'impact');
 
   return (
     <div className="space-y-6">
@@ -109,6 +135,65 @@ export function AdminPagesManager() {
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>{t('dashboard:admin.createNew')}</span>
         </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-[#DDE7E0] bg-white p-5">
+          <h2 className="font-display font-bold text-[#174B3A]">
+            {t('dashboard:admin.homeHeroContent')}
+          </h2>
+          <p className="mt-1 text-sm text-[#4B5A52]">
+            {t('dashboard:admin.homeHeroContentDescription')}
+          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => openEditor(homeHeroPage, 'home-hero')}
+          >
+            {homeHeroPage ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}
+          </Button>
+        </div>
+        <div className="rounded-xl border border-[#DDE7E0] bg-white p-5">
+          <h2 className="font-display font-bold text-[#174B3A]">
+            {t('dashboard:admin.aboutPageContent')}
+          </h2>
+          <p className="mt-1 text-sm text-[#4B5A52]">
+            {t('dashboard:admin.aboutPageContentDescription')}
+          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => openEditor(aboutPage, 'about')}
+          >
+            {aboutPage ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}
+          </Button>
+        </div>
+        <div className="rounded-xl border border-[#DDE7E0] bg-white p-5">
+          <h2 className="font-display font-bold text-[#174B3A]">
+            {t('dashboard:admin.impactPageContent')}
+          </h2>
+          <p className="mt-1 text-sm text-[#4B5A52]">
+            {t('dashboard:admin.impactPageContentDescription')}
+          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => openEditor(impactPage, 'impact')}
+          >
+            {impactPage ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}
+          </Button>
+        </div>
+        <div className="rounded-xl border border-[#DDE7E0] bg-white p-5">
+          <h2 className="font-display font-bold text-[#174B3A]">
+            {t('dashboard:admin.teamPageContent')}
+          </h2>
+          <p className="mt-1 text-sm text-[#4B5A52]">
+            {t('dashboard:admin.teamPageContentDescription')}
+          </p>
+          <Button asChild className="mt-4" variant="outline">
+            <Link to="/admin/team">{t('dashboard:admin.edit')}</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-lg border border-[#DDE7E0] bg-white divide-y divide-[#EFF4F0]">
@@ -162,12 +247,15 @@ export function AdminPagesManager() {
           <DialogHeader>
             <DialogTitle>{editing ? t('dashboard:admin.edit') : t('dashboard:admin.createNew')}</DialogTitle>
           </DialogHeader>
+          <p className="text-sm text-[#4B5A52]">{t('dashboard:admin.pageContentHint')}</p>
           <Tabs defaultValue="en">
             <TabsList className="mb-4">
               <TabsTrigger value="en">English (EN)</TabsTrigger>
               <TabsTrigger value="rw">Kinyarwanda (RW)</TabsTrigger>
             </TabsList>
             <TabsContent value="en" className="space-y-3">
+              <Label>{t('dashboard:admin.pageSlug')}</Label>
+              <Input value={slug} onChange={(e) => setSlug(e.target.value)} />
               <Label>Title (EN)</Label>
               <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Subtitle (EN)</Label>
@@ -184,6 +272,13 @@ export function AdminPagesManager() {
               <Textarea rows={5} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
             </TabsContent>
           </Tabs>
+          <CloudinaryImageInput
+            token={adminToken}
+            value={imageUrl}
+            onChange={setImageUrl}
+            onUploadingChange={setImageUploading}
+            label={t('dashboard:admin.imageUpload.page')}
+          />
           <div className="flex items-center justify-between pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as ArticleStatus)}>
               <SelectTrigger className="w-40">
@@ -195,7 +290,9 @@ export function AdminPagesManager() {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSave}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={saving || imageUploading}>
+              {saving ? t('dashboard:admin.saving') : t('common:save')}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -576,6 +673,7 @@ export function AdminNewsManager() {
   const [status, setStatus] = useState<ArticleStatus>('published');
   const [imageUrl, setImageUrl] = useState('');
   const [imageUploading, setImageUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const openEditor = (item?: NewsArticle) => {
     setEditing(item || null);
@@ -592,7 +690,15 @@ export function AdminNewsManager() {
   };
 
   const handleSave = async () => {
-    if (!adminToken || !titleEn.trim()) return;
+    if (saving || imageUploading) return;
+    if (!adminToken) {
+      toast.error(t('common:errorLoading'));
+      return;
+    }
+    if (!titleEn.trim()) {
+      toast.error(t('dashboard:admin.englishTitleRequired'));
+      return;
+    }
     const payload = {
       title: { en: titleEn, rw: titleRw },
       excerpt: { en: excerptEn, rw: excerptRw },
@@ -602,11 +708,20 @@ export function AdminNewsManager() {
       category,
       status,
     };
-    if (editing) await adminApi.updateNews(adminToken, editing.id, payload);
-    else await adminApi.createNews(adminToken, payload);
-    toast.success(t('common:save'));
-    setOpen(false);
-    await refetch();
+    setSaving(true);
+    try {
+      if (editing) await adminApi.updateNews(adminToken, editing.id, payload);
+      else await adminApi.createNews(adminToken, payload);
+      toast.success(
+        editing ? t('dashboard:admin.articleUpdated') : t('dashboard:admin.articleCreated')
+      );
+      setOpen(false);
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -719,7 +834,9 @@ export function AdminNewsManager() {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSave} disabled={imageUploading}>{t('common:save')}</Button>
+            <Button onClick={handleSave} disabled={saving || imageUploading}>
+              {saving ? t('dashboard:admin.saving') : t('common:save')}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -2,12 +2,15 @@ import type {
   AdminPermission,
   AdminRole,
   AdminUser,
+  ApplicationChatMessage,
+  ApplicationChatSummary,
   AuditLogEntry,
   CmsPage,
   ContactInquiry,
   MediaAsset,
   MembershipApplication,
   MemberDocument,
+  MemberAttendanceRecord,
   MemberProfile,
   NewsArticle,
   Opportunity,
@@ -16,6 +19,7 @@ import type {
   Project,
   PublicBootstrapPayload,
   SiteSettings,
+  TeamUnit,
   Meeting,
   AttendanceRecord,
 } from '../types/foundation';
@@ -127,6 +131,11 @@ async function apiRequest<T>(
 export const publicApi = {
   getBootstrap: () => apiRequest<PublicBootstrapPayload>('/api/public/bootstrap'),
   getMeetings: () => apiRequest<{ meetings: Meeting[] }>('/api/public/meetings'),
+  matchAttendanceMember: (fullName: string, phone: string) =>
+    apiRequest<{ matched: boolean }>('/api/attendance/match', {
+      method: 'POST',
+      body: JSON.stringify({ fullName, phone }),
+    }),
   submitAttendance: (payload: {
     meetingId: string;
     fullName: string;
@@ -162,10 +171,30 @@ export const publicApi = {
       'id' | 'status' | 'submittedAt' | 'reviewNotes' | 'reviewedAt'
     >
   ) =>
-    apiRequest<{ id: string; status: string }>('/api/membership/apply', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    apiRequest<{ id: string; status: string; applicantToken: string }>(
+      '/api/membership/apply',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+  accessApplicationChat: (payload: { id: string; email: string }) =>
+    apiRequest<{ applicantToken: string; application: ApplicationChatSummary }>(
+      '/api/public/applications/access',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+  getApplicationMessages: (applicationId: string, applicantToken: string) =>
+    apiRequest<{ messages: ApplicationChatMessage[]; application: ApplicationChatSummary }>(
+      `/api/public/applications/${encodeURIComponent(applicationId)}/messages`,
+      {},
+      applicantToken
+    ),
+  sendApplicationMessage: (applicationId: string, applicantToken: string, body: string) =>
+    apiRequest<ApplicationChatMessage>(
+      `/api/public/applications/${encodeURIComponent(applicationId)}/messages`,
+      { method: 'POST', body: JSON.stringify({ body }) },
+      applicantToken
+    ),
 };
 
 export const memberApi = {
@@ -195,8 +224,18 @@ export const memberApi = {
     ),
   logout: () =>
     apiRequest<{ loggedOut: boolean }>('/api/member/logout', { method: 'POST' }),
+  getSession: () =>
+    apiRequest<{ authenticated: boolean; member?: MemberProfile }>('/api/member/session', {
+      cache: 'no-store',
+    }),
   getMe: (token?: string | null) =>
-    apiRequest<{ member: MemberProfile }>('/api/member/me', {}, token),
+    apiRequest<{ member: MemberProfile }>('/api/member/me', { cache: 'no-store' }, token),
+  getAttendance: (token: string | null) =>
+    apiRequest<{ attendance: MemberAttendanceRecord[] }>(
+      '/api/member/attendance',
+      { cache: 'no-store' },
+      token
+    ),
   updateProfile: (
     token: string | null,
     payload: Partial<MemberProfile> & { onboardingConsentAccepted?: true }
@@ -261,6 +300,7 @@ export interface AdminOverviewPayload {
   opportunities: Opportunity[];
   partners: Partner[];
   media: MediaAsset[];
+  teamUnits: TeamUnit[];
   members: MemberProfile[];
   applications: MembershipApplication[];
   inquiries: ContactInquiry[];
@@ -363,6 +403,18 @@ export const adminApi = {
       { method: 'PATCH', body: JSON.stringify(payload) },
       token
     ),
+  getApplicationMessages: (token: string | null, id: string) =>
+    apiRequest<{ messages: ApplicationChatMessage[] }>(
+      `/api/admin/applications/${encodeURIComponent(id)}/messages`,
+      {},
+      token
+    ),
+  sendApplicationMessage: (token: string | null, id: string, body: string) =>
+    apiRequest<ApplicationChatMessage>(
+      `/api/admin/applications/${encodeURIComponent(id)}/messages`,
+      { method: 'POST', body: JSON.stringify({ body }) },
+      token
+    ),
   updateMemberAdmin: (
     token: string | null,
     id: string,
@@ -373,6 +425,31 @@ export const adminApi = {
       { method: 'PATCH', body: JSON.stringify(payload) },
       token
     ),
+  createMemberAdmin: (
+    token: string | null,
+    payload: {
+      fullName: string;
+      email: string;
+      password: string;
+      role: 'member' | 'mentor';
+      phone: string;
+      district: string;
+      status?: 'pending' | 'approved';
+    }
+  ) =>
+    apiRequest<MemberProfile>(
+      '/api/admin/members',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
+  deleteMemberAdmin: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/members/${id}`, { method: 'DELETE' }, token),
+  createTeamUnit: (token: string | null, payload: Partial<TeamUnit>) =>
+    apiRequest<TeamUnit>('/api/admin/team-units', { method: 'POST', body: JSON.stringify(payload) }, token),
+  updateTeamUnit: (token: string | null, id: string, payload: Partial<TeamUnit>) =>
+    apiRequest<TeamUnit>(`/api/admin/team-units/${id}`, { method: 'PUT', body: JSON.stringify(payload) }, token),
+  deleteTeamUnit: (token: string | null, id: string) =>
+    apiRequest<{ deleted: boolean }>(`/api/admin/team-units/${id}`, { method: 'DELETE' }, token),
   createPartner: (token: string | null, payload: Partial<Partner>) =>
     apiRequest<Partner>('/api/admin/partners', { method: 'POST', body: JSON.stringify(payload) }, token),
   updatePartner: (token: string | null, id: string, payload: Partial<Partner>) =>

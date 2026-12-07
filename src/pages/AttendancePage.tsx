@@ -65,6 +65,9 @@ export function AttendancePage() {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const [memberMatch, setMemberMatch] = useState<'idle' | 'checking' | 'matched' | 'new' | 'error'>(
+    'idle'
+  );
 
   useEffect(() => {
     publicApi
@@ -84,6 +87,34 @@ export function AttendancePage() {
     () => meetings.find((meeting) => meeting.id === selectedMeetingId),
     [meetings, selectedMeetingId]
   );
+
+  useEffect(() => {
+    const fullName = form.fullName.trim();
+    const phone = form.phone.trim();
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (fullName.length < 2 || phoneDigits.length < 8) {
+      setMemberMatch('idle');
+      return;
+    }
+
+    let active = true;
+    setMemberMatch('checking');
+    const timeout = window.setTimeout(() => {
+      publicApi
+        .matchAttendanceMember(fullName, phone)
+        .then(({ matched }) => {
+          if (active) setMemberMatch(matched ? 'matched' : 'new');
+        })
+        .catch(() => {
+          if (active) setMemberMatch('error');
+        });
+    }, 350);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [form.fullName, form.phone]);
 
   const update = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -229,6 +260,12 @@ export function AttendancePage() {
                   value={form.fullName}
                   onChange={(event) => update('fullName', event.target.value)}
                 />
+                <p className="text-xs text-[#4B5A52]" aria-live="polite">
+                  {memberMatch === 'checking' && t('attendance.checkingMember')}
+                  {memberMatch === 'matched' && t('attendance.existingMemberFound')}
+                  {memberMatch === 'new' && t('attendance.newAttendee')}
+                  {memberMatch === 'error' && t('attendance.memberCheckFailed')}
+                </p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="age">{t('attendance.age')} *</Label>

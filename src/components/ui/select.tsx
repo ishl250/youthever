@@ -14,7 +14,7 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-11 w-full items-center justify-between rounded-xl border border-[#DDE7E0] bg-[#F6F8F5]/70 px-4 py-2 text-sm text-[#0B100D] placeholder:text-[#5C6B63] transition-colors hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#174B3A] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
+      'flex min-h-11 h-auto w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-[#DDE7E0] bg-[#F6F8F5]/70 px-4 py-2.5 text-left text-sm text-[#0B100D] placeholder:text-[#5C6B63] transition-colors hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#174B3A] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer [&>span]:min-w-0 [&>span]:break-words',
       className
     )}
     {...props}
@@ -35,7 +35,7 @@ export const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        'relative z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-xl border border-[#DDE7E0] bg-white text-[#0B100D] shadow-lg',
+        'relative z-50 max-h-80 min-w-[8rem] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#DDE7E0] bg-white text-[#0B100D] shadow-lg',
         position === 'popper' && 'translate-y-1',
         className
       )}
@@ -55,7 +55,7 @@ export const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 text-sm outline-none focus:bg-[#E3EFE7]/60 focus:text-[#174B3A] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex w-full min-w-0 cursor-pointer select-none items-start rounded-sm py-2 pl-8 pr-3 text-left text-sm leading-snug outline-none focus:bg-[#E3EFE7]/60 focus:text-[#174B3A] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>span]:min-w-0 [&>span]:break-words',
       className
     )}
     {...props}

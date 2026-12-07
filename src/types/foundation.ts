@@ -146,6 +146,7 @@ export interface CmsPage {
   subtitle: LocalizedText;
   body: LocalizedText;
   seoDescription: LocalizedText;
+  imageUrl?: string;
   status: ArticleStatus;
   updatedAt: string;
 }
@@ -170,6 +171,20 @@ export interface MediaAsset {
   category: 'library' | 'leadership' | 'entrepreneurship' | 'technology' | 'community';
   isRepresentative: boolean;
   createdAt: string;
+}
+
+export interface TeamUnit {
+  id: string;
+  key: string;
+  role: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  focus: LocalizedText;
+  targetRoute: string;
+  sortOrder: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export interface MemberVisibility {
@@ -276,6 +291,8 @@ export interface MemberProfile {
   onboardingConsentAt?: string;
   role: 'member' | 'mentor';
   status: 'pending' | 'approved' | 'suspended';
+  accountRegistered?: boolean;
+  registeredAt?: string;
   education: MemberEducation[];
   skills: string[];
   achievements: MemberAchievement[];
@@ -324,6 +341,38 @@ export interface MembershipApplication {
   reviewNotes?: string;
   submittedAt: string;
   reviewedAt?: string;
+  reviewedBy?: string;
+  linkedMemberId?: string;
+}
+
+export interface ApplicationChatMessage {
+  id: string;
+  applicationId: string;
+  sender: 'applicant' | 'admin';
+  senderName: string;
+  body: string;
+  createdAt: string;
+  readByApplicantAt?: string;
+  readByAdminAt?: string;
+}
+
+export interface ApplicationChatSummary {
+  id: string;
+  fullName: string;
+  track: InvolvementTrack;
+  status: ApplicationStatus;
+  submittedAt: string;
+}
+
+export interface MemberAttendanceRecord {
+  id?: string;
+  meetingTitle?: string;
+  fullName: string;
+  employmentStatus: AttendanceRecord['employmentStatus'];
+  phone: string;
+  location: string;
+  date: string;
+  submittedAt?: string;
 }
 
 export interface Meeting {
@@ -395,6 +444,7 @@ export interface SiteSettings {
     x?: string;
     instagram?: string;
     youtube?: string;
+    facebook?: string;
   };
   updatedAt: string;
 }
@@ -407,6 +457,7 @@ export interface PublicBootstrapPayload {
   opportunities: Opportunity[];
   partners: Partner[];
   media: MediaAsset[];
+  teamUnits: TeamUnit[];
   settings: SiteSettings;
   publicMembers: Array<{
     id: string;

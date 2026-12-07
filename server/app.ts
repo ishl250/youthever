@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { createServer as createViteServer } from 'vite';
 import { errorHandler } from './http';
+import { getAllowedOrigins } from './origins';
 import publicRoutes from './routes/public';
 import memberRoutes from './routes/member';
 import adminRoutes from './routes/admin';
@@ -22,6 +23,7 @@ function buildRateLimiters() {
   const formLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     limit: 20,
+    skip: (req) => req.originalUrl.split('?')[0] === '/api/attendance/match',
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { error: 'Too many submissions from this address. Please try again later.' },
@@ -44,14 +46,7 @@ export async function createApp(): Promise<Express> {
   const isProd = process.env.NODE_ENV === 'production';
   const { apiLimiter, formLimiter, authLimiter } = buildRateLimiters();
 
-  const allowedOrigins = new Set(
-    [
-      'https://youthever.vercel.app',
-      'https://youthevertaskforce.onrender.com',
-      process.env.APP_URL?.trim(),
-      ...(process.env.ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()) || []),
-    ].filter((origin): origin is string => Boolean(origin)).map((origin) => origin.replace(/\/$/, ''))
-  );
+  const allowedOrigins = getAllowedOrigins();
 
   app.use((req, res, next) => {
     const origin = req.headers.origin?.replace(/\/$/, '');
@@ -87,7 +82,12 @@ export async function createApp(): Promise<Express> {
   app.use('/api', apiLimiter);
   app.use(['/api/contact', '/api/membership/apply', '/api/attendance'], formLimiter);
   app.use(
-    ['/api/auth', '/api/member/login', '/api/member/register'],
+    [
+      '/api/auth',
+      '/api/member/login',
+      '/api/member/register',
+      '/api/public/applications/access',
+    ],
     authLimiter
   );
 

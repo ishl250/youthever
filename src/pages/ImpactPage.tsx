@@ -56,10 +56,19 @@ export function ImpactPage() {
   const { t, i18n } = useTranslation(['impact', 'navigation', 'programs', 'home', 'common']);
   const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
   const { data } = usePublicBootstrap();
+  const impactPage = data?.pages.find(
+    (page) => page.slug === 'impact' && page.status === 'published'
+  );
+  const localizedImpactText = (value: { en: string; rw: string } | undefined) =>
+    value?.[lang]?.trim() || '';
+  const impactStory = localizedImpactText(impactPage?.body);
 
   useDocumentMeta({
-    title: t('navigation:impact'),
-    description: t('impact:subtitle'),
+    title: localizedImpactText(impactPage?.title) || t('navigation:impact'),
+    description:
+      localizedImpactText(impactPage?.seoDescription) ||
+      localizedImpactText(impactPage?.subtitle) ||
+      t('impact:subtitle'),
   });
 
   const stats = data?.stats;
@@ -144,9 +153,9 @@ export function ImpactPage() {
     <div>
       <PageHero
         kicker={t('impact:kicker')}
-        title={t('impact:title')}
-        subtitle={t('impact:subtitle')}
-        backgroundImage={COMMUNITY_HERO_IMG}
+        title={localizedImpactText(impactPage?.title) || t('impact:title')}
+        subtitle={localizedImpactText(impactPage?.subtitle) || t('impact:subtitle')}
+        backgroundImage={impactPage?.imageUrl || COMMUNITY_HERO_IMG}
         breadcrumbs={[{ label: t('navigation:impact') }]}
       />
 
@@ -193,7 +202,9 @@ export function ImpactPage() {
 
             <div className="lg:col-span-3 space-y-3">
               <p className="text-sm text-[#4B5A52] leading-relaxed">
-                {t('impact:showcase.blurb')}
+                <span className="whitespace-pre-line">
+                  {impactStory || t('impact:showcase.blurb')}
+                </span>
               </p>
               <Link
                 to="/programs"

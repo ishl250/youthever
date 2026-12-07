@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import {
   AdminModel,
+  ApplicationMessageModel,
   ApplicationModel,
   InquiryModel,
   MediaModel,
@@ -14,6 +16,7 @@ import {
   ProgramModel,
   ProjectModel,
   SettingModel,
+  TeamUnitModel,
 } from '../models';
 import {
   asyncHandler,
@@ -27,16 +30,29 @@ import {
   parseOrThrow,
   sha256,
 } from '../http';
-import { createSession, hashPassword, resolveSession, verifyConstantTime, verifyPassword } from '../auth';
 import {
+  createSession,
+  hashPassword,
+  resolveSession,
+  signApplicantChatToken,
+  verifyApplicantChatToken,
+  verifyConstantTime,
+  verifyPassword,
+} from '../auth';
+import {
+  applicationAccessSchema,
+  applicationChatMessageSchema,
   applicationSchema,
   attendanceCreateSchema,
+  attendanceMemberMatchSchema,
   bootstrapAdminSchema,
   contactSchema,
   adminLoginSchema,
   adminRegisterSchema,
 } from '../validation';
 import { appendAuditLog, getSettings } from '../store';
+import { getAdminNotificationEmail, sendApplicationReceivedEmail, sendNewChatMessageEmail } from '../email';
+import { publishApplicationMessage } from '../realtime';
 import { isAdminRegistrationOpen } from '../registration';
 import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
@@ -45,6 +61,24 @@ import { getPublicSiteUrl } from '../siteUrl';
 import type { Language, MemberProfile, NewsArticle } from '../../src/types/foundation';
 
 const router = Router();
+
+function applicantTokenFromRequest(req: { get: (name: string) => string | undefined }): string | null {
+  const header = req.get('authorization');
+  if (!header?.startsWith('Bearer ')) return null;
+  return header.slice('Bearer '.length).trim() || null;
+}
+
+function requireApplicantApplication(
+  req: { get: (name: string) => string | undefined },
+  applicationId: string
+): string {
+  const token = applicantTokenFromRequest(req);
+  const claims = token ? verifyApplicantChatToken(token) : null;
+  if (!claims || claims.applicationId !== applicationId) {
+    throw new HttpError(401, 'Application chat access is missing or expired');
+  }
+  return claims.applicationId;
+}
 
 router.get('/robots.txt', (_req, res) => {
   const baseUrl = getPublicSiteUrl();
@@ -91,6 +125,9 @@ router.get(
       '/opportunities',
       '/news',
       '/get-involved',
+      '/application-status',
+      '/member',
+      '/attendance',
       '/contact',
       '/privacy-policy',
       '/terms-of-use',
@@ -119,6 +156,18 @@ router.get('/api/health', asyncHandler(async (_req, res) => {
   res.json({ status: 'ok', timestamp: nowIso() });
 }));
 
+router.get('/api/ready', asyncHandler(async (_req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res
+    .status(databaseReady ? 200 : 503)
+    .set('Cache-Control', 'no-store')
+    .json({
+      status: databaseReady ? 'ready' : 'not_ready',
+      database: databaseReady ? 'connected' : 'disconnected',
+      timestamp: nowIso(),
+    });
+}));
+
 router.get(
   '/api/public/share/news/:slug',
   asyncHandler(async (req, res) => {
@@ -134,6 +183,22 @@ router.get(
       .set('Vary', 'User-Agent')
       .type('html')
       .send(renderNewsSharePage(article as NewsArticle, language));
+  })
+);
+
+router.post(
+  '/api/attendance/match',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(attendanceMemberMatchSchema, req.body);
+    const phoneNormalized = normalizePhone(payload.phone);
+    if (phoneNormalized.length < 8) {
+      throw new HttpError(400, 'Enter a valid phone number');
+    }
+
+    const member = await MemberModel.findOne({ phoneNormalized }).select('id fullName').lean();
+    res.json({
+      matched: Boolean(member && normalizeKey(member.fullName) === normalizeKey(payload.fullName)),
+    });
   })
 );
 
@@ -162,6 +227,9 @@ router.post(
       throw new HttpError(400, 'Enter a valid phone number');
     }
 
+    const member = await MemberModel.findOne({ phoneNormalized }).select('id fullName');
+    const matchingMember =
+      member && normalizeKey(member.fullName) === normalizeKey(payload.fullName) ? member : null;
     const existing = await AttendanceModel.findOne({
       meetingId: meeting.id,
       phoneNormalized,
@@ -174,6 +242,7 @@ router.post(
       const attendance = await AttendanceModel.create({
         ...payload,
         id: generateAttendanceId(),
+        ...(matchingMember ? { memberId: matchingMember.id } : {}),
         meetingId: meeting.id,
         meetingTitle: meeting.title,
         meetingDate: meeting.meetingDate,
@@ -203,6 +272,7 @@ router.get(
       media,
       settings,
       publicMemberDocs,
+      teamUnits,
     ] = await Promise.all([
       PageModel.find({ status: 'published' }).sort({ updatedAt: -1 }),
       ProgramModel.find({
@@ -218,6 +288,7 @@ router.get(
       MemberModel.find({ status: 'approved', 'visibility.profilePublic': true }).sort({
         createdAt: -1,
       }),
+      TeamUnitModel.find({ active: true }).sort({ sortOrder: 1, createdAt: 1 }),
     ]);
 
     const publicMembers = publicMemberDocs
@@ -234,6 +305,7 @@ router.get(
       media,
       settings,
       publicMembers,
+      teamUnits,
       stats: {
         approvedActiveProgramsCount: programs.filter(
           (program) => program.approvalStatus === 'approved_active'
@@ -355,7 +427,106 @@ router.post(
       `New ${payload.memberCategory} (${payload.track}) application from ${payload.fullName}`
     );
 
-    res.status(201).json({ id: application.id, status: application.status });
+    void sendApplicationReceivedEmail(application);
+
+    res.status(201).json({
+      id: application.id,
+      status: application.status,
+      applicantToken: signApplicantChatToken(application.id),
+    });
+  })
+);
+
+router.post(
+  '/api/public/applications/access',
+  asyncHandler(async (req, res) => {
+    const payload = parseOrThrow(applicationAccessSchema, req.body);
+    const email = normalizeEmail(payload.email);
+    const application = await ApplicationModel.findOne({ id: payload.id.trim(), email });
+    if (!application) {
+      throw new HttpError(404, 'No application matches that reference and email address');
+    }
+
+    res.json({
+      applicantToken: signApplicantChatToken(application.id),
+      application: {
+        id: application.id,
+        fullName: application.fullName,
+        track: application.track,
+        status: application.status,
+        submittedAt: application.submittedAt,
+      },
+    });
+  })
+);
+
+router.get(
+  '/api/public/applications/:id/messages',
+  asyncHandler(async (req, res) => {
+    const applicationId = requireApplicantApplication(req, req.params.id);
+    const application = await ApplicationModel.findOne({ id: applicationId });
+    if (!application) throw new HttpError(404, 'Application not found');
+
+    const messages = await ApplicationMessageModel.find({ applicationId })
+      .sort({ createdAt: 1 })
+      .limit(300);
+
+    await ApplicationMessageModel.updateMany(
+      { applicationId, sender: 'admin', readByApplicantAt: { $exists: false } },
+      { $set: { readByApplicantAt: nowIso() } }
+    );
+
+    res.json({
+      messages,
+      application: {
+        id: application.id,
+        fullName: application.fullName,
+        track: application.track,
+        status: application.status,
+        submittedAt: application.submittedAt,
+      },
+    });
+  })
+);
+
+router.post(
+  '/api/public/applications/:id/messages',
+  asyncHandler(async (req, res) => {
+    const applicationId = requireApplicantApplication(req, req.params.id);
+    const payload = parseOrThrow(applicationChatMessageSchema, req.body);
+    const application = await ApplicationModel.findOne({ id: applicationId });
+    if (!application) throw new HttpError(404, 'Application not found');
+
+    const message = await ApplicationMessageModel.create({
+      id: generateId('msg'),
+      applicationId,
+      sender: 'applicant',
+      senderName: application.fullName,
+      body: payload.body,
+      createdAt: nowIso(),
+    });
+
+    const realtimeMessage = {
+      id: message.id,
+      applicationId,
+      sender: message.sender as 'applicant' | 'admin',
+      senderName: message.senderName,
+      body: message.body,
+      createdAt: message.createdAt,
+    };
+    publishApplicationMessage(realtimeMessage);
+
+    const adminEmail = getAdminNotificationEmail();
+    if (adminEmail) {
+      void sendNewChatMessageEmail({
+        to: adminEmail,
+        recipientName: 'Foundation team',
+        application,
+        message: realtimeMessage,
+      });
+    }
+
+    res.status(201).json(message);
   })
 );
 

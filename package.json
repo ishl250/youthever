@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "tsx watch server.ts",
@@ -47,12 +47,15 @@
     "mongoose": "^9.13.0",
     "motion": "^12.23.24",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-hook-form": "^7.92.0",
     "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.6",
     "recharts": "^3.11.0",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
     "vite": "^8.3.0",
@@ -66,6 +69,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^22.14.0",
+    "@types/nodemailer": "^7.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",

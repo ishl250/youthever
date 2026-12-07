@@ -23,7 +23,7 @@ const COMMUNITY_IMG = '/src/assets/images/community_impact_rwanda_1795455207207.
 const LEADERSHIP_IMG = '/src/assets/images/leadership_workshop_rwanda_1795455207600.jpg';
 
 export function GetInvolvedPage() {
-  const { t } = useTranslation(['contact', 'navigation', 'home', 'common']);
+  const { t } = useTranslation(['contact', 'navigation', 'home', 'common', 'forms']);
   const [searchParams, setSearchParams] = useSearchParams();
   const [isMobile, setIsMobile] = useState(() =>
     window.matchMedia('(max-width: 767px)').matches
@@ -184,6 +184,20 @@ export function GetInvolvedPage() {
                 <div className="pt-1">
                   <Button asChild variant="outline" className="w-full rounded-xl">
                     <Link to="/member">{t('navigation:memberPortal')}</Link>
+                  </Button>
+                </div>
+              </div>
+
+              <div className="rounded-[24px] border border-[#DDE7E0] bg-white p-6 shadow-[0_20px_60px_-50px_rgba(23,75,58,0.5)] sm:p-7 space-y-3">
+                <h3 className="font-display text-lg font-extrabold text-[#0B100D]">
+                  {t('navigation:applicationStatus')}
+                </h3>
+                <p className="text-sm text-[#4B5A52] leading-relaxed">
+                  {t('forms:applicationStatus.subtitle')}
+                </p>
+                <div className="pt-1">
+                  <Button asChild variant="outline" className="w-full rounded-xl">
+                    <Link to="/application-status">{t('forms:applicationStatus.open')}</Link>
                   </Button>
                 </div>
               </div>

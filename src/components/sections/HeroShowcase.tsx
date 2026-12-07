@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
+import type { CmsPage, Language } from '@/src/types/foundation';
 import {
   getHeroLayerZIndex,
   getNextHeroIndex,
@@ -23,8 +24,9 @@ interface HeroSlideMeta {
   alt: string;
 }
 
-export function HeroShowcase() {
-  const { t } = useTranslation(['home', 'common']);
+export function HeroShowcase({ pageContent }: { pageContent?: CmsPage }) {
+  const { t, i18n } = useTranslation(['home', 'common']);
+  const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [slideState, setSlideState] = useState<{ active: number; prev: number | null }>({
     active: 0,
@@ -35,7 +37,12 @@ export function HeroShowcase() {
   const activeIndex = slideState.active;
   const prevIndex = slideState.prev;
   const slidesMeta = t('home:hero.slides', { returnObjects: true }) as HeroSlideMeta[];
-  const slideCount = HERO_IMAGES.length;
+  const heroImages = pageContent?.imageUrl
+    ? [pageContent.imageUrl, ...HERO_IMAGES.slice(1)]
+    : HERO_IMAGES;
+  const slideCount = heroImages.length;
+  const localizedHeroText = (value: { en: string; rw: string } | undefined, fallback: string) =>
+    value?.[lang]?.trim() || fallback;
 
   useEffect(() => {
     if (isPaused || prefersReducedMotion) return undefined;
@@ -78,15 +85,15 @@ export function HeroShowcase() {
         >
           <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/85 ring-1 ring-white/15">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3DDC84]" />
-            {t('home:hero.eyebrow')}
+            {localizedHeroText(pageContent?.body, t('home:hero.eyebrow'))}
           </p>
 
           <h1 className="font-display text-4xl font-semibold leading-[1.12] text-white text-balance sm:text-5xl lg:text-6xl">
-            {t('home:hero.title')}
+            {localizedHeroText(pageContent?.title, t('home:hero.title'))}
           </h1>
 
           <p className="mx-auto mt-5 max-w-lg text-sm font-light leading-7 text-white/80 sm:text-base md:mx-0">
-            {t('home:hero.description')}
+            {localizedHeroText(pageContent?.subtitle, t('home:hero.description'))}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
@@ -137,7 +144,7 @@ export function HeroShowcase() {
             />
             <div className="relative h-full w-full overflow-hidden rounded-2xl border-[6px] border-white/20 bg-[#0E3628] shadow-2xl">
               <div aria-hidden="true" className="absolute inset-0 z-[1] overflow-hidden rounded-2xl">
-                {HERO_IMAGES.map((src, idx) => {
+                {heroImages.map((src, idx) => {
                   const isActive = idx === activeIndex;
                   const isPrev = prevIndex !== null && idx === prevIndex;
                   const isVisible = isActive || isPrev;
@@ -194,7 +201,7 @@ export function HeroShowcase() {
               role="tablist"
               aria-label={t('home:hero.eyebrow')}
             >
-              {HERO_IMAGES.map((src, idx) => {
+              {heroImages.map((src, idx) => {
                 const isActive = idx === activeIndex;
                 const slideMeta = slidesMeta[idx];
                 return (

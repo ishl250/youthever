@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Mail, Pencil, Phone, Trash2 } from 'lucide-react';
+import { ExternalLink, FileText, Mail, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -17,11 +17,12 @@ import {
   SelectValue,
 } from '@/src/components/ui/select';
 import { ListPaginationBar } from '@/src/components/forms/FormPaginationControls';
+import { AdminApplicationChat } from '@/src/components/chat/ApplicationChat';
 import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
 import { paginateItems } from '@/src/utils/formPagination';
-import type { AdminPermission, AdminRole, MediaAsset, Partner } from '@/src/types/foundation';
+import type { AdminPermission, AdminRole, MediaAsset, Partner, TeamUnit } from '@/src/types/foundation';
 import { ADMIN_PERMISSIONS, ALL_ADMIN_PERMISSIONS } from '@/src/lib/adminPermissions';
 
 export function AdminMembersManager() {
@@ -30,6 +31,14 @@ export function AdminMembersManager() {
   const { data, refetch } = useAdminOverview();
   const [appsPage, setAppsPage] = useState(1);
   const [membersPage, setMembersPage] = useState(1);
+  const [memberSearch, setMemberSearch] = useState('');
+  const [memberDrafts, setMemberDrafts] = useState<Record<string, {
+    fullName: string;
+    email: string;
+    phone: string;
+    district: string;
+    role: 'member' | 'mentor';
+  }>>({});
 
   const reviewApp = async (id: string, status: 'approved' | 'needs_info' | 'declined') => {
     if (!adminToken) return;
@@ -53,8 +62,64 @@ export function AdminMembersManager() {
     }
   };
 
-  const pagedApps = paginateItems(data?.applications || [], appsPage, 5);
-  const pagedMembers = paginateItems(data?.members || [], membersPage, 5);
+  const pagedApps = paginateItems(data?.applications || [], appsPage, 10);
+  const filteredMembers = (data?.members || []).filter((member) =>
+    [member.fullName, member.email, member.phone, member.district]
+      .join(' ')
+      .toLowerCase()
+      .includes(memberSearch.trim().toLowerCase())
+  );
+  const pagedMembers = paginateItems(filteredMembers, membersPage, 10);
+
+  const saveMember = async (id: string) => {
+    if (!adminToken || !memberDrafts[id]) return;
+    try {
+      await adminApi.updateMemberAdmin(adminToken, id, memberDrafts[id]);
+      toast.success(t('dashboard:admin.memberUpdated'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const deleteMember = async (id: string) => {
+    const member = data?.members.find((item) => item.id === id);
+    if (!adminToken || !member || !window.confirm(t('dashboard:admin.confirmDeleteMember', { name: member.fullName }))) return;
+    try {
+      await adminApi.deleteMemberAdmin(adminToken, id);
+      toast.success(t('dashboard:admin.memberDeleted'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
+
+  const createMember = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!adminToken) return;
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const role = String(formData.get('role') || 'member');
+    if (role !== 'member' && role !== 'mentor') {
+      toast.error(t('common:errorLoading'));
+      return;
+    }
+    try {
+      await adminApi.createMemberAdmin(adminToken, {
+        fullName: String(formData.get('fullName') || ''),
+        email: String(formData.get('email') || ''),
+        password: String(formData.get('password') || ''),
+        role,
+        phone: String(formData.get('phone') || ''),
+        district: String(formData.get('district') || ''),
+      });
+      form.reset();
+      toast.success(t('dashboard:admin.memberCreated'));
+      await refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -77,10 +142,25 @@ export function AdminMembersManager() {
                   className="py-5 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-start justify-between gap-4"
                 >
                   <div className="space-y-1.5">
+                    {(() => {
+                      const linkedMember = app.linkedMemberId
+                        ? data?.members.find((member) => member.id === app.linkedMemberId)
+                        : undefined;
+                      return (
+                        <>
                     <div className="font-display font-bold text-[#0B100D]">
                       {app.fullName} ·{' '}
                       <span className="text-[#174B3A]">
                         {t(`forms:options.tracks.${app.track}`)}
+                      </span>
+                      <span className={`ml-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        app.status === 'approved'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : app.status === 'declined'
+                            ? 'bg-red-100 text-red-800'
+                            : 'bg-amber-100 text-amber-900'
+                      }`}>
+                        {t(`dashboard:admin.applicationStatuses.${app.status}`)}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4B5A52]">
@@ -93,7 +173,6 @@ export function AdminMembersManager() {
                         {app.phone}
                       </a>
                       <span>{app.district}</span>
-                      <span>{t('dashboard:admin.applicationStatus')}: <strong>{t(`dashboard:admin.applicationStatuses.${app.status}`)}</strong></span>
                     </div>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <a className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#DDE7E0] bg-[#F6F8F5] px-3 text-xs font-bold text-[#174B3A] transition-colors hover:border-[#3DDC84] hover:bg-[#E8F6ED]" href={`mailto:${app.email}`}>
@@ -171,17 +250,85 @@ export function AdminMembersManager() {
                       </p>
                     )}
                     <p className="text-xs text-[#4B5A52] pt-0.5">{app.motivation}</p>
+                    <details className="group rounded-xl border border-[#DDE7E0] bg-[#F8FAF8] p-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-[#174B3A]">
+                        {t('dashboard:admin.applicationDetails')}
+                      </summary>
+                      <div className="mt-3 grid gap-2 text-xs text-[#34443B] sm:grid-cols-2">
+                        <p><strong>{t('forms:labels.memberCategory')}:</strong> {t(`forms:options.memberCategories.${app.memberCategory}`)}</p>
+                        <p><strong>{t('forms:labels.ageGroup')}:</strong> {app.ageGroup || '—'}</p>
+                        <p><strong>{t('forms:labels.educationLevel')}:</strong> {app.educationLevel || '—'}</p>
+                        <p><strong>{t('forms:labels.schoolUniversity')}:</strong> {app.schoolUniversity || '—'}</p>
+                        <p><strong>{t('forms:labels.fieldOfStudy')}:</strong> {app.fieldOfStudy || '—'}</p>
+                        <p><strong>{t('forms:labels.graduationYear')}:</strong> {app.graduationYear || '—'}</p>
+                        <p><strong>{t('forms:labels.primaryPillar')}:</strong> {app.primaryPillar ? t(`forms:options.pillars.${app.primaryPillar}`) : '—'}</p>
+                        <p><strong>{t('forms:labels.skills')}:</strong> {app.skills || '—'}</p>
+                        <p><strong>{t('forms:labels.careerGoal')}:</strong> {app.careerGoal || '—'}</p>
+                        <p><strong>{t('forms:labels.achievementsSummary')}:</strong> {app.achievementsSummary || '—'}</p>
+                        <p><strong>{t('forms:labels.supportNeeds')}:</strong> {app.supportNeeds.map((need) => t(`forms:options.supportNeeds.${need}`)).join(', ') || '—'}</p>
+                        <p><strong>{t('forms:labels.organization')}:</strong> {app.organization || '—'}</p>
+                        <p><strong>{t('forms:labels.representativeRole')}:</strong> {app.representativeRole || '—'}</p>
+                        <p><strong>{t('forms:labels.partnershipInterest')}:</strong> {app.partnershipInterest || '—'}</p>
+                        <p><strong>{t('forms:labels.mentorExpertise')}:</strong> {app.mentorExpertise || '—'}</p>
+                        <p><strong>{t('forms:labels.mentorExperience')}:</strong> {app.mentorExperience || '—'}</p>
+                        <p><strong>{t('forms:labels.mentorAvailability')}:</strong> {app.mentorAvailability || '—'}</p>
+                        <p><strong>{t('forms:labels.volunteerInterest')}:</strong> {app.volunteerInterest || '—'}</p>
+                        <p><strong>{t('forms:labels.volunteerAvailability')}:</strong> {app.volunteerAvailability || '—'}</p>
+                        <p><strong>{t('forms:labels.intellectualPropertyNote')}:</strong> {app.intellectualPropertyNote || '—'}</p>
+                        <p><strong>{t('forms:labels.consent')}:</strong> {app.consentAccepted ? t('dashboard:admin.consentAccepted') : t('dashboard:admin.consentNotAccepted')}</p>
+                        <p><strong>{t('dashboard:admin.submittedAt')}:</strong> {new Date(app.submittedAt).toLocaleString()}</p>
+                        {app.reviewedAt && <p><strong>{t('dashboard:admin.reviewedAt')}:</strong> {new Date(app.reviewedAt).toLocaleString()} {app.reviewedBy ? `· ${app.reviewedBy}` : ''}</p>}
+                        {app.reviewNotes && <p className="sm:col-span-2"><strong>{t('dashboard:admin.reviewNotes')}:</strong> {app.reviewNotes}</p>}
+                      </div>
+                      {linkedMember?.documents.length ? (
+                        <div className="mt-4 border-t border-[#DDE7E0] pt-3">
+                          <h3 className="text-xs font-bold text-[#174B3A]">
+                            {t('dashboard:admin.applicantDocuments')} ({linkedMember.documents.length})
+                          </h3>
+                          <ul className="mt-2 space-y-2">
+                            {linkedMember.documents.map((document) => (
+                              <li key={document.id}>
+                                <a
+                                  href={document.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#174B3A] underline-offset-2 hover:underline"
+                                >
+                                  <FileText className="h-4 w-4" aria-hidden="true" />
+                                  {document.title} · {document.type} · {new Date(document.uploadedAt).toLocaleDateString()}
+                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-[#4B5A52]">{t('dashboard:admin.noApplicantDocuments')}</p>
+                      )}
+                    </details>
+                        </>
+                      );
+                    })()}
                   </div>
                   <div className="flex flex-wrap gap-2 shrink-0">
-                    <Button size="sm" onClick={() => reviewApp(app.id, 'approved')}>
-                      {t('dashboard:admin.approve')}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => reviewApp(app.id, 'needs_info')}>
-                      {t('dashboard:admin.requestInfo')}
-                    </Button>
-                    <Button size="sm" variant="destructive" onClick={() => reviewApp(app.id, 'declined')}>
-                      {t('dashboard:admin.decline')}
-                    </Button>
+                    <AdminApplicationChat
+                      applicationId={app.id}
+                      applicantName={app.fullName}
+                      onUpdated={() => void refetch()}
+                    />
+                    {app.status === 'pending' || app.status === 'needs_info' ? (
+                      <>
+                        <Button size="sm" onClick={() => reviewApp(app.id, 'approved')}>
+                          {t('dashboard:admin.approve')}
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => reviewApp(app.id, 'needs_info')}>
+                          {t('dashboard:admin.requestInfo')}
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => reviewApp(app.id, 'declined')}>
+                          {t('dashboard:admin.decline')}
+                        </Button>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -195,20 +342,43 @@ export function AdminMembersManager() {
         <h2 className="font-display text-lg font-bold text-[#174B3A]">
           Registered Member Accounts ({data?.members.length || 0})
         </h2>
+        <details className="rounded-2xl border border-[#DDE7E0] bg-white p-5 shadow-sm">
+          <summary className="cursor-pointer font-semibold text-[#174B3A]">
+            {t('dashboard:admin.addMember')}
+          </summary>
+          <form onSubmit={createMember} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Input name="fullName" placeholder={t('dashboard:admin.fullName')} required minLength={2} />
+            <Input name="email" type="email" placeholder={t('dashboard:admin.email')} required />
+            <Input name="phone" placeholder={t('dashboard:admin.phone')} required minLength={8} />
+            <Input name="district" placeholder={t('dashboard:admin.district')} required minLength={2} />
+            <Input name="password" type="password" placeholder={t('dashboard:admin.temporaryPassword')} required minLength={8} autoComplete="new-password" />
+            <select name="role" className="h-10 rounded-md border border-[#DDE7E0] bg-white px-3 text-sm text-[#174B3A]" defaultValue="member">
+              <option value="member">{t('dashboard:member.title')}</option>
+              <option value="mentor">{t('dashboard:member.mentorTitle')}</option>
+            </select>
+            <Button type="submit" className="sm:col-span-2 lg:col-span-3">{t('dashboard:admin.createMember')}</Button>
+          </form>
+        </details>
         <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-4">
+          <Input
+            value={memberSearch}
+            onChange={(event) => {
+              setMemberSearch(event.target.value);
+              setMembersPage(1);
+            }}
+            placeholder={t('dashboard:admin.searchMembers')}
+            aria-label={t('dashboard:admin.searchMembers')}
+          />
           {pagedMembers.totalItems === 0 ? (
             <p className="text-sm text-[#4B5A52]">{t('common:noResults')}</p>
           ) : (
             <div className="divide-y divide-[#EFF4F0]">
               {pagedMembers.items.map((m) => (
-                <div
-                  key={m.id}
-                  className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
+                <div key={m.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
                   <div>
                     <div className="font-display font-bold text-[#0B100D]">{m.fullName}</div>
                     <div className="text-xs text-[#4B5A52]">
-                      {m.email} Â· {m.district} Â· Status: <strong>{m.status}</strong> Â· Public:{' '}
+                      {m.email} · {m.phone} · {m.district} · {t(`dashboard:member.statuses.${m.status}`)} · {t(`dashboard:member.${m.role === 'mentor' ? 'mentorTitle' : 'title'}`)} · {m.onboardingComplete ? t('dashboard:admin.onboardingComplete') : t('dashboard:admin.onboardingPending')} · {t('dashboard:admin.publicProfile')}:{' '}
                       {m.visibility.profilePublic ? 'Opted In' : 'Private'}
                     </div>
                     {m.schoolUniversity && (
@@ -216,13 +386,78 @@ export function AdminMembersManager() {
                         {m.schoolUniversity} Â· {m.fieldOfStudy} ({m.graduationYear})
                       </div>
                     )}
+                    {m.documents.length > 0 && (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer text-xs font-semibold text-[#174B3A]">
+                          {t('dashboard:admin.applicantDocuments')} ({m.documents.length})
+                        </summary>
+                        <ul className="mt-2 space-y-1">
+                          {m.documents.map((document) => (
+                            <li key={document.id}>
+                              <a
+                                href={document.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs text-[#174B3A] hover:underline"
+                              >
+                                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                                {document.title}
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => approveMember(m.id, 'approved')}>
+                  <details className="rounded-xl border border-[#DDE7E0] bg-[#F8FAF8] p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-[#174B3A]">
+                      {t('dashboard:admin.editMember')}
+                    </summary>
+                    {(() => {
+                      const draft = memberDrafts[m.id] || {
+                        fullName: m.fullName,
+                        email: m.email,
+                        phone: m.phone,
+                        district: m.district,
+                        role: m.role,
+                      };
+                      const updateDraft = (field: keyof typeof draft, value: string) =>
+                        setMemberDrafts((current) => ({
+                          ...current,
+                          [m.id]: {
+                            ...(current[m.id] || draft),
+                            [field]: value,
+                          },
+                        }));
+                      return (
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                          <Input aria-label={t('dashboard:admin.fullName')} value={draft.fullName} onChange={(event) => updateDraft('fullName', event.target.value)} />
+                          <Input aria-label={t('dashboard:admin.email')} type="email" value={draft.email} onChange={(event) => updateDraft('email', event.target.value)} />
+                          <Input aria-label={t('dashboard:admin.phone')} value={draft.phone} onChange={(event) => updateDraft('phone', event.target.value)} />
+                          <Input aria-label={t('dashboard:admin.district')} value={draft.district} onChange={(event) => updateDraft('district', event.target.value)} />
+                          <select aria-label={t('dashboard:admin.memberRole')} value={draft.role} onChange={(event) => updateDraft('role', event.target.value)} className="h-10 rounded-md border border-[#DDE7E0] bg-white px-3 text-sm text-[#174B3A]">
+                            <option value="member">{t('dashboard:member.title')}</option>
+                            <option value="mentor">{t('dashboard:member.mentorTitle')}</option>
+                          </select>
+                          <Button type="button" onClick={() => saveMember(m.id)}>{t('common:save')}</Button>
+                        </div>
+                      );
+                    })()}
+                  </details>
+                  <div className="flex flex-wrap gap-2">
+                    {m.status !== 'approved' && (
+                      <Button size="sm" onClick={() => approveMember(m.id, 'approved')}>
                       {t('dashboard:admin.approve')}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => approveMember(m.id, 'suspended')}>
-                      Suspend
+                      </Button>
+                    )}
+                    {m.status !== 'suspended' && (
+                      <Button size="sm" variant="outline" onClick={() => approveMember(m.id, 'suspended')}>
+                        {t('dashboard:member.statuses.suspended')}
+                      </Button>
+                    )}
+                    <Button size="sm" variant="destructive" onClick={() => deleteMember(m.id)}>
+                      {t('dashboard:admin.deleteMember')}
                     </Button>
                   </div>
                 </div>
@@ -325,6 +560,143 @@ export function AdminMentorshipInquiriesManager() {
           )}
           <ListPaginationBar {...pagedInquiries} onPageChange={setInquiriesPage} />
         </div>
+      </div>
+    </div>
+  );
+}
+
+type TeamUnitDraft = Pick<TeamUnit, 'key' | 'role' | 'title' | 'description' | 'focus' | 'targetRoute' | 'sortOrder' | 'active'>;
+
+const EMPTY_TEAM_UNIT: TeamUnitDraft = {
+  key: '',
+  role: { en: '', rw: '' },
+  title: { en: '', rw: '' },
+  description: { en: '', rw: '' },
+  focus: { en: '', rw: '' },
+  targetRoute: '/contact',
+  sortOrder: 0,
+  active: true,
+};
+
+export function AdminTeamManager() {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const { adminToken } = useAuth();
+  const { data, refetch } = useAdminOverview();
+  const [draft, setDraft] = useState<TeamUnitDraft>(EMPTY_TEAM_UNIT);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!adminToken) return;
+    try {
+      if (editingId) {
+        await adminApi.updateTeamUnit(adminToken, editingId, draft);
+      } else {
+        await adminApi.createTeamUnit(adminToken, draft);
+      }
+      setDraft(EMPTY_TEAM_UNIT);
+      setEditingId(null);
+      toast.success(t('dashboard:admin.teamSaved'));
+      await refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+    }
+  };
+
+  const remove = async (unit: TeamUnit) => {
+    if (!adminToken || !window.confirm(t('dashboard:admin.confirmDeleteTeamUnit', { name: unit.title.en }))) return;
+    try {
+      await adminApi.deleteTeamUnit(adminToken, unit.id);
+      toast.success(t('dashboard:admin.teamDeleted'));
+      await refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+    }
+  };
+
+  const localizedField = (
+    field: 'role' | 'title' | 'description' | 'focus',
+    language: 'en' | 'rw',
+    label: string,
+    multiline = false
+  ) => {
+    const value = draft[field][language];
+    const update = (nextValue: string) =>
+      setDraft((current) => ({
+        ...current,
+        [field]: { ...current[field], [language]: nextValue },
+      }));
+    return multiline ? (
+      <label className="grid gap-1 text-xs font-semibold text-[#4B5A52]">
+        {label}
+        <textarea required value={value} onChange={(event) => update(event.target.value)} rows={3} className="rounded-lg border border-[#DDE7E0] bg-white p-3 text-sm text-[#0B100D]" />
+      </label>
+    ) : (
+      <label className="grid gap-1 text-xs font-semibold text-[#4B5A52]">
+        {label}
+        <Input required value={value} onChange={(event) => update(event.target.value)} />
+      </label>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold text-[#0B100D]">{t('dashboard:admin.nav.team')}</h1>
+      <form onSubmit={save} className="space-y-4 rounded-2xl border border-[#DDE7E0] bg-white p-5 shadow-sm">
+        <h2 className="font-display text-lg font-bold text-[#174B3A]">
+          {editingId ? t('dashboard:admin.editTeamUnit') : t('dashboard:admin.addTeamUnit')}
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="grid gap-1 text-xs font-semibold text-[#4B5A52]">
+            {t('dashboard:admin.teamKey')}
+            <Input required pattern="[a-z0-9-]+" value={draft.key} onChange={(event) => setDraft((current) => ({ ...current, key: event.target.value }))} />
+          </label>
+          <label className="grid gap-1 text-xs font-semibold text-[#4B5A52]">
+            {t('dashboard:admin.targetRoute')}
+            <Input required value={draft.targetRoute} onChange={(event) => setDraft((current) => ({ ...current, targetRoute: event.target.value }))} />
+          </label>
+          <label className="grid gap-1 text-xs font-semibold text-[#4B5A52]">
+            {t('dashboard:admin.sortOrder')}
+            <Input type="number" min={0} max={1000} value={draft.sortOrder} onChange={(event) => setDraft((current) => ({ ...current, sortOrder: Number(event.target.value) }))} />
+          </label>
+          {localizedField('role', 'en', `${t('dashboard:admin.teamRole')} (EN)`)}
+          {localizedField('role', 'rw', `${t('dashboard:admin.teamRole')} (RW)`)}
+          {localizedField('title', 'en', `${t('dashboard:admin.teamTitle')} (EN)`)}
+          {localizedField('title', 'rw', `${t('dashboard:admin.teamTitle')} (RW)`)}
+          {localizedField('description', 'en', `${t('dashboard:admin.teamDescription')} (EN)`, true)}
+          {localizedField('description', 'rw', `${t('dashboard:admin.teamDescription')} (RW)`, true)}
+          {localizedField('focus', 'en', `${t('dashboard:admin.teamFocus')} (EN)`)}
+          {localizedField('focus', 'rw', `${t('dashboard:admin.teamFocus')} (RW)`)}
+        </div>
+        <label className="inline-flex items-center gap-2 text-sm text-[#174B3A]">
+          <Switch checked={draft.active} onCheckedChange={(active) => setDraft((current) => ({ ...current, active }))} />
+          {t('dashboard:admin.teamActive')}
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit">{t('common:save')}</Button>
+          {editingId && (
+            <Button type="button" variant="outline" onClick={() => { setEditingId(null); setDraft(EMPTY_TEAM_UNIT); }}>
+              {t('common:cancel')}
+            </Button>
+          )}
+        </div>
+      </form>
+      <div className="space-y-3">
+        {(data?.teamUnits || []).map((unit) => (
+          <article key={unit.id} className="flex flex-col gap-3 rounded-xl border border-[#DDE7E0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-bold text-[#0B100D]">{unit.title.en} <span className="text-sm font-normal text-[#4B5A52]">/ {unit.title.rw}</span></h2>
+              <p className="mt-1 text-xs text-[#4B5A52]">{unit.key} · {unit.active ? t('dashboard:admin.teamActive') : t('dashboard:admin.teamInactive')} · {unit.targetRoute}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => { setEditingId(unit.id); setDraft({ key: unit.key, role: unit.role, title: unit.title, description: unit.description, focus: unit.focus, targetRoute: unit.targetRoute, sortOrder: unit.sortOrder, active: unit.active }); }}>
+                {t('dashboard:admin.edit')}
+              </Button>
+              <Button type="button" size="sm" variant="destructive" onClick={() => void remove(unit)}>{t('dashboard:admin.delete')}</Button>
+            </div>
+          </article>
+        ))}
+        {!data?.teamUnits.length && <p className="rounded-xl border border-dashed border-[#DDE7E0] bg-white p-5 text-sm text-[#4B5A52]">{t('common:noResults')}</p>}
       </div>
     </div>
   );
@@ -684,6 +1056,7 @@ export function AdminSettingsManager() {
   const [xLink, setXLink] = useState(settings?.socialLinks.x || '');
   const [instagram, setInstagram] = useState(settings?.socialLinks.instagram || '');
   const [youtube, setYoutube] = useState(settings?.socialLinks.youtube || '');
+  const [facebook, setFacebook] = useState(settings?.socialLinks.facebook || '');
 
   useEffect(() => {
     if (!settings) return;
@@ -699,6 +1072,7 @@ export function AdminSettingsManager() {
     setXLink(settings.socialLinks.x || '');
     setInstagram(settings.socialLinks.instagram || '');
     setYoutube(settings.socialLinks.youtube || '');
+    setFacebook(settings.socialLinks.facebook || '');
   }, [settings]);
 
   const [newAdmName, setNewAdmName] = useState('');
@@ -733,6 +1107,7 @@ export function AdminSettingsManager() {
           x: xLink.trim(),
           instagram: instagram.trim(),
           youtube: youtube.trim(),
+          facebook: facebook.trim(),
         },
         announcement: {
           active: annActive,
@@ -887,6 +1262,10 @@ export function AdminSettingsManager() {
           <div className="space-y-1.5">
             <Label>YouTube URL</Label>
             <Input value={youtube} onChange={(e) => setYoutube(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Facebook URL</Label>
+            <Input value={facebook} onChange={(e) => setFacebook(e.target.value)} />
           </div>
         </div>
         <Button onClick={saveSettings}>{t('common:save')}</Button>

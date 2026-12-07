@@ -96,6 +96,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }> = [
     { to: '/admin/dashboard', label: t('dashboard:admin.nav.dashboard'), icon: LayoutDashboard, permission: 'dashboard.view' },
     { to: '/admin/pages', label: t('dashboard:admin.nav.pages'), icon: FileText, permission: 'content.pages' },
+    { to: '/admin/team', label: t('dashboard:admin.nav.team'), icon: Users, permission: 'content.pages' },
     { to: '/admin/programs', label: t('dashboard:admin.nav.programs'), icon: GraduationCap, permission: 'content.programs' },
     { to: '/admin/projects', label: t('dashboard:admin.nav.projects'), icon: FolderKanban, permission: 'content.projects' },
     { to: '/admin/news', label: t('dashboard:admin.nav.news'), icon: Newspaper, permission: 'content.news' },

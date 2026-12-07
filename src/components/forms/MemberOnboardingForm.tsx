@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { Checkbox } from '@/src/components/ui/checkbox';
 import { Input, Textarea } from '@/src/components/ui/input';
@@ -16,6 +15,8 @@ import {
   SelectValue,
 } from '@/src/components/ui/select';
 import { createMemberOnboardingSchema } from '@/src/schemas/forms';
+import { FormStepActions, FormStepHeader, type FormStepMeta } from '@/src/components/forms/FormPaginationControls';
+import { clampStep } from '@/src/utils/formPagination';
 import { memberApi } from '@/src/services/api';
 import type { MemberProfile, PillarId, SupportNeedCode } from '@/src/types/foundation';
 import type { z } from 'zod';
@@ -60,14 +61,33 @@ export function MemberOnboardingForm({
   );
   const ageGroups = t('forms:options.ageGroups', { returnObjects: true }) as OptionItem[];
   const educationLevels = t('forms:options.educationLevels', { returnObjects: true }) as OptionItem[];
+  const steps = t(
+    `forms:steps.${member.role === 'mentor' ? 'mentorOnboarding' : 'memberOnboarding'}`,
+    { returnObjects: true }
+  ) as FormStepMeta[];
+  const fieldsByStep = member.role === 'mentor'
+    ? [
+        ['fullName', 'phone', 'district', 'ageGroup', 'educationLevel', 'schoolUniversity', 'fieldOfStudy', 'graduationYear', 'headline', 'bio'],
+        ['careerGoal', 'skills', 'achievementsSummary', 'primaryPillar', 'supportNeeds', 'motivation'],
+        ['mentorExpertise', 'mentorExperience', 'mentorAvailability', 'mentorOrganization', 'consentAccepted'],
+      ] as const
+    : [
+        ['fullName', 'phone', 'district', 'ageGroup', 'educationLevel', 'schoolUniversity', 'fieldOfStudy', 'graduationYear', 'headline', 'bio'],
+        ['careerGoal', 'skills', 'achievementsSummary', 'primaryPillar', 'supportNeeds', 'motivation'],
+        ['consentAccepted'],
+      ] as const;
+  const [step, setStep] = useState(0);
+  const [highestStep, setHighestStep] = useState(0);
   const {
     register,
     control,
     handleSubmit,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<OnboardingValues>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
+    shouldFocusError: false,
     defaultValues: {
       fullName: member.fullName || '',
       phone: member.phone || '',
@@ -92,6 +112,28 @@ export function MemberOnboardingForm({
       consentAccepted: false,
     },
   });
+  const totalSteps = steps.length || fieldsByStep.length;
+  const handleNext = async () => {
+    const fields = [...fieldsByStep[step]] as Array<keyof OnboardingValues>;
+    if (!(await trigger(fields))) return;
+    const nextStep = clampStep(step + 1, totalSteps);
+    setStep(nextStep);
+    setHighestStep((current) => Math.max(current, nextStep));
+  };
+  const handlePrev = () => setStep((current) => clampStep(current - 1, totalSteps));
+  const navigateStep = async (target: number) => {
+    const nextStep = clampStep(target, totalSteps);
+    if (nextStep <= step) {
+      setStep(nextStep);
+      return;
+    }
+    for (let index = step; index < nextStep; index += 1) {
+      const fields = [...fieldsByStep[index]] as Array<keyof OnboardingValues>;
+      if (!(await trigger(fields))) return;
+    }
+    setStep(nextStep);
+    setHighestStep((current) => Math.max(current, nextStep));
+  };
 
   const submitProfile = async (values: OnboardingValues) => {
     try {
@@ -133,7 +175,13 @@ export function MemberOnboardingForm({
 
   return (
     <form className="form-motion-in space-y-6" onSubmit={handleSubmit(submitProfile)} noValidate>
-      <section className="form-section-card">
+      <FormStepHeader
+        steps={steps}
+        currentStep={step}
+        highestVisitedStep={highestStep}
+        onSelectStep={(nextStep) => void navigateStep(nextStep)}
+      />
+      {step === 0 && <section className="form-section-card">
         <div className="mb-5 flex items-center gap-3">
           <span className="form-section-number">01</span>
           <h2 className="font-display text-lg font-bold text-[#174B3A]">
@@ -222,9 +270,9 @@ export function MemberOnboardingForm({
             {errors.bio && <p className="text-sm text-destructive">{errors.bio.message}</p>}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="form-section-card">
+      {step === 1 && <section className="form-section-card">
         <div className="mb-5 flex items-center gap-3">
           <span className="form-section-number">02</span>
           <h2 className="font-display text-lg font-bold text-[#174B3A]">
@@ -287,7 +335,9 @@ export function MemberOnboardingForm({
                             );
                           }}
                         />
-                        <span className="leading-5">{t(`forms:options.supportNeeds.${need}`)}</span>
+                        <span className="min-w-0 break-words leading-5">
+                          {t(`forms:options.supportNeeds.${need}`)}
+                        </span>
                       </label>
                     );
                   })}
@@ -302,9 +352,9 @@ export function MemberOnboardingForm({
             {errors.motivation && <p className="text-sm text-destructive">{errors.motivation.message}</p>}
           </div>
         </div>
-      </section>
+      </section>}
 
-      {member.role === 'mentor' && (
+      {member.role === 'mentor' && step === 2 && (
         <section className="form-section-card">
           <div className="mb-5 flex items-center gap-3">
             <span className="form-section-number">03</span>
@@ -336,7 +386,7 @@ export function MemberOnboardingForm({
         </section>
       )}
 
-      <div className="form-section-card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      {step === totalSteps - 1 && <div className="form-section-card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <Controller
           control={control}
           name="consentAccepted"
@@ -347,7 +397,7 @@ export function MemberOnboardingForm({
                 checked={field.value}
                 onCheckedChange={(checked) => field.onChange(checked === true)}
               />
-              <div className="space-y-1">
+              <div className="min-w-0 flex-1 space-y-1">
                 <Label htmlFor="onboarding-consent" className="cursor-pointer text-sm leading-6">
                   {t('forms:onboarding.consent')}
                 </Label>
@@ -356,17 +406,15 @@ export function MemberOnboardingForm({
             </div>
           )}
         />
-        <Button
-          type="submit"
-          size="lg"
-          disabled={isSubmitting}
-          className="min-h-12 w-full shrink-0 rounded-full bg-[#174B3A] px-7 text-white transition-all hover:-translate-y-0.5 hover:bg-[#0E3628] sm:w-auto"
-        >
-          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          <span>{isSubmitting ? t('forms:onboarding.submitting') : t('forms:onboarding.submit')}</span>
-          {!isSubmitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-        </Button>
-      </div>
+      </div>}
+      <FormStepActions
+        currentStep={step}
+        totalSteps={totalSteps}
+        onPrev={handlePrev}
+        onNext={() => void handleNext()}
+        isSubmitting={isSubmitting}
+        submitLabel={t('forms:onboarding.submit')}
+      />
     </form>
   );
 }

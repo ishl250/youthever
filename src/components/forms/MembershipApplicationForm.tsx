@@ -22,6 +22,7 @@ import {
 } from '@/src/components/forms/FormPaginationControls';
 import { createMembershipSchema } from '@/src/schemas/forms';
 import { publicApi } from '@/src/services/api';
+import { ApplicantChatPanel } from '@/src/components/chat/ApplicationChat';
 import {
   clampStep,
   getDefaultCategoryForTrack,
@@ -84,7 +85,11 @@ export function MembershipApplicationForm({
   defaultTrack?: InvolvementTrack;
 }) {
   const { t, i18n } = useTranslation(['forms', 'common']);
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<{
+    id: string;
+    applicantToken: string;
+    fullName: string;
+  } | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highestVisitedStep, setHighestVisitedStep] = useState(0);
 
@@ -163,7 +168,11 @@ export function MembershipApplicationForm({
   const onSubmit = async (values: MembershipFormValues) => {
     try {
       const result = await publicApi.submitMembershipApplication(values);
-      setSubmittedId(result.id);
+      setSubmitted({
+        id: result.id,
+        applicantToken: result.applicantToken,
+        fullName: values.fullName,
+      });
       toast.success(t('forms:success.membershipSubmitted'));
       setCurrentStep(0);
       setHighestVisitedStep(0);
@@ -193,32 +202,39 @@ export function MembershipApplicationForm({
     }
   };
 
-  if (submittedId) {
+  if (submitted) {
     return (
-      <div className="form-motion-in rounded-[28px] bg-[#174B3A] text-white p-7 shadow-[0_28px_70px_-42px_rgba(23,75,58,0.8)] sm:p-9" data-testid="membership-success">
-        <div className="flex items-start gap-4">
-          <div className="h-11 w-11 rounded-xl bg-[#16A34A] text-[#0B100D] flex items-center justify-center shrink-0">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-3">
-            <h3 className="font-display text-xl font-extrabold text-white leading-snug">
-              {t('forms:success.membershipSubmitted')}
-            </h3>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#16A34A] tabular-nums">
-              Ref: {submittedId}
-            </p>
-            <div className="pt-2">
-              <Button
-                type="button"
-                variant="accent"
-                className="rounded-xl"
-                onClick={() => setSubmittedId(null)}
-              >
-                {t('forms:success.sendAnother')}
-              </Button>
+      <div className="space-y-5">
+        <div className="form-motion-in rounded-[28px] bg-[#174B3A] text-white p-7 shadow-[0_28px_70px_-42px_rgba(23,75,58,0.8)] sm:p-9" data-testid="membership-success">
+          <div className="flex items-start gap-4">
+            <div className="h-11 w-11 rounded-xl bg-[#16A34A] text-[#0B100D] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-3">
+              <h3 className="font-display text-xl font-extrabold text-white leading-snug">
+                {t('forms:success.membershipSubmitted')}
+              </h3>
+              <p className="break-all text-xs font-semibold uppercase tracking-[0.12em] text-[#16A34A] tabular-nums">
+                Ref: {submitted.id}
+              </p>
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  variant="accent"
+                  className="rounded-xl"
+                  onClick={() => setSubmitted(null)}
+                >
+                  {t('forms:success.sendAnother')}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
+        <ApplicantChatPanel
+          applicationId={submitted.id}
+          applicantToken={submitted.applicantToken}
+          applicantName={submitted.fullName}
+        />
       </div>
     );
   }
@@ -517,7 +533,7 @@ export function MembershipApplicationForm({
                     type="button"
                     aria-pressed={checked}
                     onClick={() => toggleSupportNeed(need)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2.5 ${
+                    className={`min-w-0 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors cursor-pointer flex items-start gap-2.5 ${
                       checked
                         ? 'bg-[#F1F6F2] border-[#174B3A] text-[#174B3A]'
                         : 'bg-[#F6F8F5] border-[#DDE7E0] text-[#0B100D] hover:border-[#174B3A]'
@@ -530,7 +546,9 @@ export function MembershipApplicationForm({
                     >
                       {checked && <Check className="h-3 w-3" aria-hidden="true" />}
                     </span>
-                    <span>{t(`forms:options.supportNeeds.${need}`)}</span>
+                    <span className="min-w-0 break-words leading-snug">
+                      {t(`forms:options.supportNeeds.${need}`)}
+                    </span>
                   </button>
                 );
               })}
@@ -596,9 +614,9 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#0B100D]">{watchedValues.fullName}</p>
-                <p className="text-[#4B5A52]">{watchedValues.email} · {watchedValues.district}</p>
-                <p className="text-[#4B5A52]">{watchedValues.phone} · {watchedValues.ageGroup}</p>
+                <p className="break-words font-semibold text-[#0B100D]">{watchedValues.fullName}</p>
+                <p className="break-words text-[#4B5A52]">{watchedValues.email} · {watchedValues.district}</p>
+                <p className="break-words text-[#4B5A52]">{watchedValues.phone} · {watchedValues.ageGroup}</p>
               </div>
 
               <div className="rounded-lg bg-white border border-[#E6EDE9] p-3.5 space-y-1">
@@ -613,11 +631,11 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#0B100D]">
+                <p className="break-words font-semibold text-[#0B100D]">
                   {watchedValues.schoolUniversity} ({watchedValues.graduationYear})
                 </p>
-                <p className="text-[#4B5A52]">{watchedValues.fieldOfStudy}</p>
-                <p className="text-[#4B5A52] truncate">{watchedValues.skills}</p>
+                <p className="break-words text-[#4B5A52]">{watchedValues.fieldOfStudy}</p>
+                <p className="break-words text-[#4B5A52]">{watchedValues.skills}</p>
               </div>
 
               <div className="sm:col-span-2 rounded-lg bg-white border border-[#E6EDE9] p-3.5 space-y-1">
@@ -632,8 +650,8 @@ export function MembershipApplicationForm({
                     <span>{t('forms:pagination.editSection')}</span>
                   </button>
                 </div>
-                <p className="font-semibold text-[#0B100D]">{watchedValues.careerGoal}</p>
-                <p className="text-[#174B3A]">{t(`forms:options.pillars.${watchedValues.primaryPillar}`)}</p>
+                <p className="break-words font-semibold text-[#0B100D]">{watchedValues.careerGoal}</p>
+                <p className="break-words text-[#174B3A]">{t(`forms:options.pillars.${watchedValues.primaryPillar}`)}</p>
               </div>
             </div>
           </div>
@@ -654,7 +672,7 @@ export function MembershipApplicationForm({
               />
               <Label
                 htmlFor="mem-consent"
-                className="text-xs sm:text-sm leading-relaxed font-normal text-[#0B100D] cursor-pointer"
+                className="min-w-0 flex-1 text-xs sm:text-sm leading-relaxed font-normal text-[#0B100D] cursor-pointer"
               >
                 {t('forms:labels.consent')}
               </Label>

@@ -15,6 +15,8 @@ import {
 import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
+import { ListPaginationBar } from '@/src/components/forms/FormPaginationControls';
+import { paginateItems } from '@/src/utils/formPagination';
 import type { AttendanceRecord, Meeting } from '@/src/types/foundation';
 
 const EDUCATION_OPTION_KEYS = new Set([
@@ -62,6 +64,7 @@ export function AdminMeetingsManager() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [attendancePage, setAttendancePage] = useState(1);
 
   useEffect(() => {
     if (data?.meetings.length && !meetingDate) {
@@ -77,6 +80,7 @@ export function AdminMeetingsManager() {
       return true;
     });
   }, [data?.attendance, selectedMeeting, fromDate, toDate]);
+  const pagedAttendance = paginateItems(filteredAttendance, attendancePage, 10);
 
   const employmentLabel = (status: AttendanceRecord['employmentStatus']) => {
     const key =
@@ -247,18 +251,18 @@ export function AdminMeetingsManager() {
         record.meetingDate,
         record.meetingTitle,
       ]),
-      styles: { fontSize: 14, cellPadding: 4, overflow: 'linebreak', minCellHeight: 14 },
-      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 13 },
+      styles: { fontSize: 11, cellPadding: 3, overflow: 'linebreak', minCellHeight: 11 },
+      headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255], fontSize: 11 },
       alternateRowStyles: { fillColor: [236, 243, 238] },
       columnStyles: {
-        0: { cellWidth: 35 },
-        1: { cellWidth: 60 },
-        2: { cellWidth: 42 },
-        3: { cellWidth: 48 },
-        4: { cellWidth: 65 },
-        5: { cellWidth: 58 },
-        6: { cellWidth: 30 },
-        7: { cellWidth: 55 },
+        0: { cellWidth: 26 },
+        1: { cellWidth: 48 },
+        2: { cellWidth: 34 },
+        3: { cellWidth: 38 },
+        4: { cellWidth: 50 },
+        5: { cellWidth: 46 },
+        6: { cellWidth: 24 },
+        7: { cellWidth: 44 },
       },
       margin: { left: 12, right: 12 },
       didDrawPage: (data) => {
@@ -396,7 +400,7 @@ export function AdminMeetingsManager() {
             })}
           </h2>
           <div className="mt-3 grid gap-3 md:hidden">
-            {filteredAttendance.map((record) => (
+            {pagedAttendance.items.map((record) => (
               <article
                 key={record.id}
                 className="rounded-xl border border-[#DDE7E0] bg-[#F6F8F5] p-4"
@@ -505,7 +509,7 @@ export function AdminMeetingsManager() {
                 </tr>
               </thead>
               <tbody>
-                {filteredAttendance.map((record) => (
+                {pagedAttendance.items.map((record) => (
                   <tr key={record.id} className="border-b border-[#EFF4F0] align-top">
                     <td className="whitespace-nowrap px-4 py-4 font-mono font-bold text-[#174B3A]">{record.id}</td>
                     <td className="px-4 py-4 font-semibold">{record.fullName}</td>
@@ -537,6 +541,7 @@ export function AdminMeetingsManager() {
               </tbody>
             </table>
           </div>
+          <ListPaginationBar {...pagedAttendance} onPageChange={setAttendancePage} />
         </div>
       </div>
     </div>

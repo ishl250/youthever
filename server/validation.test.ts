@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applicationSchema, memberRegisterSchema } from './validation';
+import {
+  applicationAccessSchema,
+  applicationChatMessageSchema,
+  applicationSchema,
+  attendanceMemberMatchSchema,
+  memberRegisterSchema,
+  pageCreateSchema,
+} from './validation';
 
 const applicant = {
   fullName: 'Aline Example',
@@ -71,4 +78,48 @@ test('member registration preserves the selected account role', () => {
 
   assert.equal(memberRegisterSchema.parse(registration).role, 'member');
   assert.equal(memberRegisterSchema.parse({ ...registration, role: 'mentor' }).role, 'mentor');
+});
+
+test('attendance member matching requires both a full name and phone number', () => {
+  assert.equal(
+    attendanceMemberMatchSchema.safeParse({
+      fullName: 'Aline Example',
+      phone: '+250780000000',
+    }).success,
+    true
+  );
+  assert.equal(
+    attendanceMemberMatchSchema.safeParse({ fullName: 'Aline Example', phone: '' }).success,
+    false
+  );
+  assert.equal(
+    attendanceMemberMatchSchema.safeParse({ fullName: 'A', phone: '+250780000000' }).success,
+    false
+  );
+});
+
+test('application chat accepts messages and verifies access details', () => {
+  assert.equal(applicationChatMessageSchema.safeParse({ body: 'Hello team' }).success, true);
+  assert.equal(applicationChatMessageSchema.safeParse({ body: '   ' }).success, false);
+  assert.equal(applicationChatMessageSchema.safeParse({ body: 'x'.repeat(2001) }).success, false);
+  assert.equal(
+    applicationAccessSchema.safeParse({ id: 'app-12345678', email: 'aline@example.rw' }).success,
+    true
+  );
+  assert.equal(
+    applicationAccessSchema.safeParse({ id: 'app-12345678', email: 'not-an-email' }).success,
+    false
+  );
+});
+
+test('page content accepts a managed slug and hero image URL', () => {
+  const page = pageCreateSchema.safeParse({
+    slug: 'home-hero',
+    title: { en: 'Homepage headline', rw: 'Umutwe w\'urupapuro' },
+    subtitle: { en: 'Supporting text', rw: 'Ibisobanuro' },
+    imageUrl: 'https://images.example.org/hero.webp',
+    status: 'published',
+  });
+
+  assert.equal(page.success, true);
 });

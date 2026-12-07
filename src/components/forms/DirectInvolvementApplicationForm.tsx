@@ -16,6 +16,7 @@ import {
   createDirectInvolvementSchema,
 } from '@/src/schemas/forms';
 import { publicApi } from '@/src/services/api';
+import { ApplicantChatPanel } from '@/src/components/chat/ApplicationChat';
 import { clampStep, getDefaultCategoryForTrack } from '@/src/utils/formPagination';
 import type { InvolvementTrack } from '@/src/types/foundation';
 import type { z } from 'zod';
@@ -67,7 +68,11 @@ function getDefaultValues(track: DirectTrack): ApplicationValues {
 
 export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack }) {
   const { t } = useTranslation(['forms', 'common']);
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<{
+    id: string;
+    applicantToken: string;
+    fullName: string;
+  } | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highestVisitedStep, setHighestVisitedStep] = useState(0);
   const schema = useMemo(() => createDirectInvolvementSchema(t, track), [t, track]);
@@ -90,7 +95,7 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
     reset(getDefaultValues(track));
     setCurrentStep(0);
     setHighestVisitedStep(0);
-    setSubmittedId(null);
+    setSubmitted(null);
   }, [track, reset]);
 
   const handleNextStep = async () => {
@@ -118,32 +123,43 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
         supportNeeds: [],
         consentAccepted: true,
       });
-      setSubmittedId(result.id);
+      setSubmitted({
+        id: result.id,
+        applicantToken: result.applicantToken,
+        fullName: values.fullName,
+      });
       toast.success(t('forms:directApplication.successTitle'));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
     }
   };
 
-  if (submittedId) {
+  if (submitted) {
     return (
-      <div className="form-motion-in relative overflow-hidden rounded-[28px] border border-[#DDE7E0] bg-white p-7 text-center shadow-[0_24px_70px_-44px_rgba(23,75,58,0.42)] sm:p-10">
-        <div className="form-success-orb" aria-hidden="true" />
-        <CheckCircle2 className="relative mx-auto mb-4 h-14 w-14 text-[#14814A]" aria-hidden="true" />
-        <h3 className="relative font-display text-2xl font-extrabold text-[#174B3A]">
-          {t('forms:directApplication.successTitle')}
-        </h3>
-        <p className="relative mx-auto mt-3 max-w-xl text-sm leading-7 text-[#4B5A52] sm:text-base">
-          {t('forms:directApplication.successDescription', {
-            role: t(`forms:options.tracks.${track}`),
-          })}
-        </p>
-        <p className="relative mt-5 inline-flex max-w-full rounded-full bg-[#F1F6F2] px-4 py-2 text-sm font-bold text-[#174B3A]">
-          {t('forms:directApplication.applicationId', { id: submittedId })}
-        </p>
-        <p className="relative mt-3 text-xs text-[#64736B]">
-          {t('forms:directApplication.nextSteps')}
-        </p>
+      <div className="space-y-5">
+        <div className="form-motion-in relative overflow-hidden rounded-[28px] border border-[#DDE7E0] bg-white p-7 text-center shadow-[0_24px_70px_-44px_rgba(23,75,58,0.42)] sm:p-10">
+          <div className="form-success-orb" aria-hidden="true" />
+          <CheckCircle2 className="relative mx-auto mb-4 h-14 w-14 text-[#14814A]" aria-hidden="true" />
+          <h3 className="relative font-display text-2xl font-extrabold text-[#174B3A]">
+            {t('forms:directApplication.successTitle')}
+          </h3>
+          <p className="relative mx-auto mt-3 max-w-xl text-sm leading-7 text-[#4B5A52] sm:text-base">
+            {t('forms:directApplication.successDescription', {
+              role: t(`forms:options.tracks.${track}`),
+            })}
+          </p>
+          <p className="relative mt-5 inline-flex max-w-full break-all rounded-full bg-[#F1F6F2] px-4 py-2 text-sm font-bold text-[#174B3A]">
+            {t('forms:directApplication.applicationId', { id: submitted.id })}
+          </p>
+          <p className="relative mt-3 text-xs text-[#64736B]">
+            {t('forms:directApplication.nextSteps')}
+          </p>
+        </div>
+        <ApplicantChatPanel
+          applicationId={submitted.id}
+          applicantToken={submitted.applicantToken}
+          applicantName={submitted.fullName}
+        />
       </div>
     );
   }
@@ -390,7 +406,7 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
                 onCheckedChange={field.onChange}
                 className="mt-0.5"
               />
-              <div className="space-y-1">
+              <div className="min-w-0 flex-1 space-y-1">
                 <Label htmlFor="direct-consent" className="cursor-pointer text-sm leading-6">
                   {t('forms:labels.consent')}
                 </Label>

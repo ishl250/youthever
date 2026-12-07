@@ -13,6 +13,7 @@ export interface TeamUnitItem {
   title: string;
   description: string;
   focus: string;
+  targetRoute?: string;
 }
 
 const TEAM_ICONS = [Shield, Users, Database, BriefcaseBusiness] as const;
@@ -37,7 +38,7 @@ export function TeamUnitCard({
 }) {
   const Icon = TEAM_ICONS[index % TEAM_ICONS.length];
   const isDarkAccent = index % 2 === 0;
-  const targetRoute = DESK_ROUTES[unit.key] || '/contact';
+  const targetRoute = unit.targetRoute || DESK_ROUTES[unit.key] || '/contact';
 
   return (
     <article

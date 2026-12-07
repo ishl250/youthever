@@ -169,6 +169,16 @@
     "memberRegister": [
       { "code": "01", "title": "Konti & Aho Ubarizwa" },
       { "code": "02", "title": "Ibanga n'Uburenganzira" }
+    ],
+    "memberOnboarding": [
+      { "code": "01", "title": "Umwirondoro n'Amashuri" },
+      { "code": "02", "title": "Intego n'Ubumenyi" },
+      { "code": "03", "title": "Ibanga n'Uburenganzira" }
+    ],
+    "mentorOnboarding": [
+      { "code": "01", "title": "Umwirondoro n'Amashuri" },
+      { "code": "02", "title": "Intego n'Ubumenyi" },
+      { "code": "03", "title": "Ibisobanuro by'Umujyanama" }
     ]
   },
   "sections": {
@@ -195,6 +205,28 @@
     "successDescription": "Urakoze gusaba kuba {{role}}. Itsinda ry'ikigo rizasuzuma amakuru yawe rikugereho kuri telefoni cyangwa imeyili.",
     "applicationId": "Nimero y'ubusabe: {{id}}",
     "nextSteps": "Ushobora gufunga uru rupapuro. Nta kwiyandikisha cyangwa kwinjira bisabwa."
+  },
+  "applicationStatus": {
+    "kicker": "Gukurikirana ubusabe",
+    "title": "Reba imiterere y'ubusabe bwawe",
+    "subtitle": "Koresha nimero y'ubusabe n'imeyili wakoresheje mu gusaba kugira ngo ufungure ibiganiro byawe by'ibanga n'itsinda ry'ikigo.",
+    "reference": "Nimero y'ubusabe",
+    "referencePlaceholder": "Urugero: app-1a2b3c4d",
+    "email": "Imeyili yakoreshejwe mu busabe",
+    "open": "Fungura ibiganiro byanjye",
+    "opening": "Birimo gufungurwa...",
+    "error": "Ntitwabonye ubusabe buhuye n'iyo nimero n'iyo imeyili. Reba amakuru yombi wongere ugerageze.",
+    "back": "Koresha indi nimero",
+    "summaryTitle": "Ubusabe {{id}}",
+    "summaryDescription": "{{name}} · {{track}}",
+    "statusLabel": "Imiterere iriho",
+    "help": "Ibiganiro byawe ni ibanga kuri wowe n'itsinda ry'ikigo. Ushobora kugaruka hano igihe cyose ukoresheje iyo nimero n'iyo imeyili.",
+    "statuses": {
+      "pending": "Biracyasuzumwa",
+      "approved": "Byemejwe",
+      "needs_info": "Harakenewe andi makuru",
+      "declined": "Byanze"
+    }
   },
   "onboarding": {
     "title": "Uzuza umwirondoro wawe",
@@ -229,6 +261,10 @@
     "noMeetingsAvailable": "Nta nama ihari",
     "meetingHelp": "Hitamo inama witabiriye. Ushobora no kuyihitamo mu makarita y'inama.",
     "fullName": "Amazina yose",
+    "checkingMember": "Turimo kugenzura niba usanzwe uri umunyamuryango dukoresheje amazina na telefoni...",
+    "existingMemberFound": "Umwirondoro w'umunyamuryango urahuye. Imyitabire yawe izahuzwa na konti yawe.",
+    "newAttendee": "Nta munyamuryango uhuye n'amakuru watanze. Uzuza iyi fomu kugira ngo ubike imyitabire mishya.",
+    "memberCheckFailed": "Ntitwashoboye kugenzura umunyamuryango. Ushobora gukomeza; sisitemu izongera kugenzura igihe wohereje.",
     "age": "Imyaka",
     "village": "Umudugudu",
     "phone": "Nimero ya telefoni",

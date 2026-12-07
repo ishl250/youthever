@@ -114,6 +114,55 @@ function verifyToken(token: string): SessionClaims | null {
   }
 }
 
+export interface ApplicantChatClaims extends jwt.JwtPayload {
+  applicationId: string;
+  scope: 'applicant-chat';
+}
+
+export function signApplicantChatToken(applicationId: string): string {
+  return jwt.sign({ sub: applicationId, applicationId, scope: 'applicant-chat' }, getSigningSecret(), {
+    algorithm: 'HS256',
+    expiresIn: '7d',
+    issuer: ISSUER,
+    audience: AUDIENCE,
+  });
+}
+
+export function verifyApplicantChatToken(token: string): ApplicantChatClaims | null {
+  try {
+    const decoded = jwt.verify(token, getSigningSecret(), {
+      algorithms: ['HS256'],
+      issuer: ISSUER,
+      audience: AUDIENCE,
+    });
+    if (typeof decoded === 'string') return null;
+    const payload = decoded as ApplicantChatClaims;
+    if (payload.scope !== 'applicant-chat' || !payload.applicationId) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export async function verifySessionToken(token: string, realm: Realm): Promise<SessionClaims | null> {
+  const payload = verifyToken(token);
+  if (!payload) return null;
+
+  if (realm === 'admin') {
+    if (!payload.role || payload.role === 'member') return null;
+  } else if (payload.role !== 'member') {
+    return null;
+  }
+
+  const session = await SessionModel.findOne({ jti: payload.sid, realm });
+  if (!session) return null;
+  if (session.revokedAt) return null;
+  if (session.expiresAt.getTime() <= Date.now()) return null;
+  if (!safeEqualHex(sha256(token), session.tokenHash)) return null;
+
+  return payload;
+}
+
 function extractBearer(req: Request): string | undefined {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) return undefined;

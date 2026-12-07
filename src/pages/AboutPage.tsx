@@ -25,6 +25,8 @@ import {
 } from '@/src/components/cards/TeamUnitCard';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
+import { getLocalizedText } from '@/src/utils/cmsHelpers';
+import type { Language } from '@/src/types/foundation';
 
 const HERO_LIBRARY_IMG = '/src/assets/images/hero_rwandan_youth_library_1795455207752.jpg';
 const LEADERSHIP_IMG = '/src/assets/images/leadership_workshop_rwanda_1795455207600.jpg';
@@ -33,9 +35,15 @@ const ENTREPRENEURS_IMG = '/src/assets/images/youth_entrepreneurs_rwanda_1795455
 const VALUE_ICONS = [Compass, Users, ShieldCheck, Lightbulb, Handshake] as const;
 
 export function AboutPage() {
-  const { t } = useTranslation(['about', 'navigation', 'home', 'common']);
+  const { t, i18n } = useTranslation(['about', 'navigation', 'home', 'common']);
   const { hash } = useLocation();
   const { data } = usePublicBootstrap();
+  const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
+  const aboutPage = data?.pages.find(
+    (page) => page.slug === 'about' && page.status === 'published'
+  );
+  const localizedAboutText = (value: { en: string; rw: string } | undefined) =>
+    value?.[lang]?.trim() || '';
 
   useEffect(() => {
     if (hash === '#team') {
@@ -51,8 +59,11 @@ export function AboutPage() {
   }, [hash]);
 
   useDocumentMeta({
-    title: t('navigation:about'),
-    description: t('about:hero.subtitle'),
+    title: localizedAboutText(aboutPage?.title) || t('navigation:about'),
+    description:
+      localizedAboutText(aboutPage?.seoDescription) ||
+      localizedAboutText(aboutPage?.subtitle) ||
+      t('about:hero.subtitle'),
   });
 
   const coreValues = t('about:coreValues.items', { returnObjects: true }) as Array<{
@@ -66,16 +77,27 @@ export function AboutPage() {
     title: string;
     description: string;
   }>;
-  const teamUnits = t('about:team.units', { returnObjects: true }) as TeamUnitItem[];
+  const fallbackTeamUnits = t('about:team.units', { returnObjects: true }) as TeamUnitItem[];
+  const teamUnits = data?.teamUnits.length
+    ? data.teamUnits.map((unit) => ({
+        key: unit.key,
+        role: getLocalizedText(unit.role, lang),
+        title: getLocalizedText(unit.title, lang),
+        description: getLocalizedText(unit.description, lang),
+        focus: getLocalizedText(unit.focus, lang),
+        targetRoute: unit.targetRoute,
+      }))
+    : fallbackTeamUnits;
   const publicMembers = data?.publicMembers || [];
+  const aboutStory = localizedAboutText(aboutPage?.body);
 
   return (
     <div>
       <PageHero
         kicker={t('about:hero.kicker')}
-        title={t('about:hero.title')}
-        subtitle={t('about:hero.subtitle')}
-        backgroundImage={HERO_LIBRARY_IMG}
+        title={localizedAboutText(aboutPage?.title) || t('about:hero.title')}
+        subtitle={localizedAboutText(aboutPage?.subtitle) || t('about:hero.subtitle')}
+        backgroundImage={aboutPage?.imageUrl || HERO_LIBRARY_IMG}
         breadcrumbs={[{ label: t('navigation:about') }]}
       />
 
@@ -89,8 +111,16 @@ export function AboutPage() {
                 kicker={t('about:ourStory.kicker')}
                 title={t('about:ourStory.title')}
               />
-              <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p1')}</p>
-              <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p2')}</p>
+              {aboutStory ? (
+                <p className="whitespace-pre-line text-base leading-relaxed text-[#4B5A52]">
+                  {aboutStory}
+                </p>
+              ) : (
+                <>
+                  <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p1')}</p>
+                  <p className="text-base text-[#4B5A52] leading-relaxed">{t('about:ourStory.p2')}</p>
+                </>
+              )}
 
               <div className="pt-6 border-t border-[#DDE7E0]">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">

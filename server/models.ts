@@ -204,6 +204,7 @@ const memberSchema = new Schema(
     createdAt: { type: String, required: true },
     updatedAt: { type: String },
     lastLoginAt: { type: String },
+    registeredAt: { type: String },
   },
   jsonOptions
 );
@@ -216,6 +217,7 @@ const pageSchema = new Schema(
     subtitle: { type: localizedSchema, required: true },
     body: { type: localizedSchema, required: true },
     seoDescription: { type: localizedSchema, required: true },
+    imageUrl: { type: String, default: '' },
     status: { type: String, enum: ['published', 'draft', 'archived'], default: 'draft' },
     updatedAt: { type: String, required: true },
   },
@@ -377,6 +379,23 @@ const mediaSchema = new Schema(
   jsonOptions
 );
 
+const teamUnitSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    key: { type: String, required: true, unique: true, trim: true, lowercase: true },
+    role: { type: localizedSchema, required: true },
+    title: { type: localizedSchema, required: true },
+    description: { type: localizedSchema, required: true },
+    focus: { type: localizedSchema, required: true },
+    targetRoute: { type: String, default: '/contact' },
+    sortOrder: { type: Number, default: 0 },
+    active: { type: Boolean, default: true, index: true },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String },
+  },
+  jsonOptions
+);
+
 const applicationSchema = new Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
@@ -431,6 +450,22 @@ const applicationSchema = new Schema(
   },
   jsonOptions
 );
+
+const applicationMessageSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    applicationId: { type: String, required: true, index: true },
+    sender: { type: String, enum: ['applicant', 'admin'], required: true },
+    senderName: { type: String, required: true, trim: true },
+    body: { type: String, required: true, trim: true, maxlength: 2000 },
+    createdAt: { type: String, required: true, index: true },
+    readByApplicantAt: { type: String },
+    readByAdminAt: { type: String },
+  },
+  jsonOptions
+);
+
+applicationMessageSchema.index({ applicationId: 1, createdAt: 1 });
 
 const inquirySchema = new Schema(
   {
@@ -487,6 +522,7 @@ const settingSchema = new Schema(
       x: { type: String },
       instagram: { type: String },
       youtube: { type: String },
+      facebook: { type: String },
     },
     updatedAt: { type: String, required: true },
   },
@@ -543,6 +579,7 @@ const meetingSchema = new Schema(
 const attendanceSchema = new Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
+    memberId: { type: String, index: true },
     meetingId: { type: String, required: true, index: true },
     meetingTitle: { type: String, required: true, trim: true },
     meetingDate: { type: String, required: true, index: true },
@@ -575,8 +612,12 @@ export const OpportunityModel =
   mongoose.models.Opportunity || mongoose.model('Opportunity', opportunitySchema);
 export const PartnerModel = mongoose.models.Partner || mongoose.model('Partner', partnerSchema);
 export const MediaModel = mongoose.models.Media || mongoose.model('Media', mediaSchema);
+export const TeamUnitModel = mongoose.models.TeamUnit || mongoose.model('TeamUnit', teamUnitSchema);
 export const ApplicationModel =
   mongoose.models.Application || mongoose.model('Application', applicationSchema);
+export const ApplicationMessageModel =
+  mongoose.models.ApplicationMessage ||
+  mongoose.model('ApplicationMessage', applicationMessageSchema);
 export const InquiryModel = mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);
 export const AuditLogModel =
   mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);
@@ -602,6 +643,7 @@ export const allModels = [
   PartnerModel,
   MediaModel,
   ApplicationModel,
+  ApplicationMessageModel,
   InquiryModel,
   AuditLogModel,
   SettingModel,

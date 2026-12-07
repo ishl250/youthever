@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
   ArrowRight,
+  Facebook,
   Instagram,
   Linkedin,
   LockKeyhole,
   Mail,
   MapPin,
   Phone,
+  Twitter,
   Youtube,
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
@@ -27,12 +29,18 @@ export function Footer() {
     { label: 'YouTube', href: data?.settings?.socialLinks?.youtube, Icon: Youtube },
     { label: 'Instagram', href: data?.settings?.socialLinks?.instagram, Icon: Instagram },
     { label: 'LinkedIn', href: data?.settings?.socialLinks?.linkedin, Icon: Linkedin },
+    { label: 'X', href: data?.settings?.socialLinks?.x, Icon: Twitter },
+    { label: 'Facebook', href: data?.settings?.socialLinks?.facebook, Icon: Facebook },
   ].flatMap((social) => {
     const href = social.href?.trim();
-    if (!href || !/^https?:\/\/\S+$/i.test(href)) return [];
-    const path = href.replace(/^https?:\/\/[^/?#]+/i, '').split(/[?#]/, 1)[0];
-    if (!path || path === '/') return [];
-    return [{ ...social, href }];
+    if (!href) return [];
+    try {
+      const url = new URL(href);
+      if (!['http:', 'https:'].includes(url.protocol)) return [];
+      return [{ ...social, href: url.toString() }];
+    } catch {
+      return [];
+    }
   });
 
   const handleStayConnected = async (e: React.FormEvent) => {
@@ -180,6 +188,19 @@ export function Footer() {
             <li>
               <Link to="/gallery" className="transition-colors hover:text-[#3DDC84]">
                 {t('navigation:gallery')}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/application-status"
+                className="transition-colors hover:text-[#3DDC84]"
+              >
+                {t('navigation:applicationStatus')}
+              </Link>
+            </li>
+            <li>
+              <Link to="/member" className="transition-colors hover:text-[#3DDC84]">
+                {t('navigation:memberPortal')}
               </Link>
             </li>
           </ul>

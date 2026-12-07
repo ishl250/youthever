@@ -169,6 +169,16 @@
     "memberRegister": [
       { "code": "01", "title": "Account & Contact" },
       { "code": "02", "title": "Privacy & Consent" }
+    ],
+    "memberOnboarding": [
+      { "code": "01", "title": "Profile & Education" },
+      { "code": "02", "title": "Goals & Skills" },
+      { "code": "03", "title": "Privacy & Consent" }
+    ],
+    "mentorOnboarding": [
+      { "code": "01", "title": "Profile & Education" },
+      { "code": "02", "title": "Goals & Skills" },
+      { "code": "03", "title": "Mentor Details & Consent" }
     ]
   },
   "sections": {
@@ -195,6 +205,28 @@
     "successDescription": "Thank you for applying as a {{role}}. The foundation team will review your details and contact you by phone or email.",
     "applicationId": "Application reference: {{id}}",
     "nextSteps": "You can close this page. No registration or login is required."
+  },
+  "applicationStatus": {
+    "kicker": "Application follow-up",
+    "title": "Check your application",
+    "subtitle": "Use your application reference and the email address you applied with to open your private conversation with the foundation team.",
+    "reference": "Application reference",
+    "referencePlaceholder": "e.g., app-1a2b3c4d",
+    "email": "Email used in the application",
+    "open": "Open my conversation",
+    "opening": "Opening...",
+    "error": "We could not find an application with that reference and email. Check both details and try again.",
+    "back": "Use another reference",
+    "summaryTitle": "Application {{id}}",
+    "summaryDescription": "{{name}} · {{track}}",
+    "statusLabel": "Current status",
+    "help": "Your conversation is private to you and the foundation team. You can return here at any time with the same reference and email.",
+    "statuses": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "needs_info": "More information needed",
+      "declined": "Declined"
+    }
   },
   "onboarding": {
     "title": "Complete your profile",
@@ -229,6 +261,10 @@
     "noMeetingsAvailable": "No meetings available",
     "meetingHelp": "Choose the meeting you attended. You can also select it from the meeting cards.",
     "fullName": "Full name",
+    "checkingMember": "Checking for an existing member using your name and phone...",
+    "existingMemberFound": "Existing member matched. Your attendance will be linked to your member record.",
+    "newAttendee": "No existing member matched. Complete the form to save a new attendee directly.",
+    "memberCheckFailed": "Could not check for an existing member. You can still submit; the server will check again.",
     "age": "Age",
     "village": "Village",
     "phone": "Phone number",

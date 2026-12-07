@@ -1,6 +1,11 @@
 import { Router, type RequestHandler } from 'express';
 import multer from 'multer';
-import { MemberModel, OpportunityApplicationModel, OpportunityModel } from '../models';
+import {
+  AttendanceModel,
+  MemberModel,
+  OpportunityApplicationModel,
+  OpportunityModel,
+} from '../models';
 import {
   asyncHandler,
   generateId,
@@ -157,6 +162,7 @@ router.post(
         appliedOpportunityIds: [],
         passwordHash,
         onboardingConsentAt: nowIso(),
+        registeredAt: nowIso(),
         createdAt: nowIso(),
       });
     } else {
@@ -170,12 +176,14 @@ router.post(
         district: payload.district,
         onboardingComplete: false,
         onboardingConsentAt: nowIso(),
+        registeredAt: nowIso(),
         passwordHash,
         updatedAt: nowIso(),
       });
     }
 
     await member.save();
+    await AttendanceModel.updateMany({ phoneNormalized }, { $set: { memberId: member.id } });
 
     await appendAuditLog(
       member.email,
@@ -262,6 +270,24 @@ router.post(
 );
 
 router.get(
+  '/api/member/session',
+  asyncHandler(async (req, res) => {
+    const resolved = await resolveSession(req, 'member');
+    if (!resolved) {
+      res.json({ authenticated: false });
+      return;
+    }
+    const member = await MemberModel.findOne({ id: resolved.payload.sub });
+    res.set('Cache-Control', 'no-store');
+    if (!member) {
+      res.json({ authenticated: false });
+      return;
+    }
+    res.json({ authenticated: true, member: toMemberJson(member) });
+  })
+);
+
+router.get(
   '/api/member/me',
   requireAuth('member'),
   asyncHandler(async (req, res) => {
@@ -269,7 +295,40 @@ router.get(
     if (!member) {
       throw new HttpError(404, 'Member profile not found');
     }
+    res.set('Cache-Control', 'no-store');
     res.json({ member: toMemberJson(member) });
+  })
+);
+
+router.get(
+  '/api/member/attendance',
+  requireAuth('member'),
+  requireCompletedOnboarding,
+  asyncHandler(async (req, res) => {
+    const member = await MemberModel.findOne({ id: (req as AuthedRequest).auth!.sub });
+    if (!member) throw new HttpError(404, 'Member profile not found');
+
+    const phoneNormalized = normalizePhone(member.phone);
+    const records = await AttendanceModel.find({
+      $or: [{ memberId: member.id }, { phoneNormalized }],
+    })
+      .select('id meetingTitle fullName employmentStatus phone village meetingDate submittedAt')
+      .sort({ meetingDate: -1, submittedAt: -1 })
+      .lean();
+
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      attendance: records.map((record) => ({
+        id: record.id,
+        meetingTitle: record.meetingTitle,
+        fullName: record.fullName,
+        employmentStatus: record.employmentStatus,
+        phone: record.phone,
+        location: record.village,
+        date: record.meetingDate,
+        submittedAt: record.submittedAt,
+      })),
+    });
   })
 );
 
@@ -306,6 +365,13 @@ router.patch(
       });
       if (phoneOwner) {
         throw new HttpError(409, 'Another member already uses this phone number');
+      }
+      const previousPhoneNormalized = normalizePhone(member.phone);
+      if (previousPhoneNormalized && previousPhoneNormalized !== phoneNormalized) {
+        await AttendanceModel.updateMany(
+          { phoneNormalized: previousPhoneNormalized },
+          { $set: { memberId: member.id } }
+        );
       }
       member.set({ phone, phoneNormalized });
     }

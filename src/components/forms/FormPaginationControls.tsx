@@ -49,7 +49,7 @@ export function FormStepHeader({
       <div
         role="tablist"
         aria-label="Form Steps"
-        className="grid gap-2"
+        className="flex gap-2 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0"
         style={{ gridTemplateColumns: `repeat(${Math.min(steps.length, 4)}, minmax(0, 1fr))` }}
       >
         {steps.map((step, idx) => {
@@ -66,7 +66,7 @@ export function FormStepHeader({
               onClick={() => {
                 if (canNavigate) onSelectStep(idx);
               }}
-              className={`text-left rounded-xl border px-3 py-2.5 transition-colors flex items-center gap-2 ${
+              className={`min-w-[10.5rem] shrink-0 text-left rounded-xl border px-3 py-2.5 transition-colors flex items-start gap-2 sm:min-w-0 sm:shrink ${
                 isCurrent
                   ? 'bg-[#174B3A] border-[#174B3A] text-white cursor-pointer'
                   : canNavigate
@@ -85,7 +85,9 @@ export function FormStepHeader({
               >
                 {idx < currentStep ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : step.code}
               </span>
-              <span className="text-xs font-semibold truncate">{step.title}</span>
+              <span className="min-w-0 break-words text-xs font-semibold leading-snug">
+                {step.title}
+              </span>
             </button>
           );
         })}
@@ -115,12 +117,12 @@ export function FormStepActions({
 
   return (
     <div className="pt-4 border-t border-[#E6EDE9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <p className="inline-flex items-center gap-2 text-xs text-[#4B5A52] max-w-md">
-        <Lock className="h-3.5 w-3.5 text-[#174B3A] shrink-0" aria-hidden="true" />
-        <span>{t('forms:privacyPledge')}</span>
+      <p className="inline-flex items-start gap-2 text-xs leading-5 text-[#4B5A52] max-w-md">
+        <Lock className="mt-0.5 h-3.5 w-3.5 text-[#174B3A] shrink-0" aria-hidden="true" />
+        <span className="min-w-0 break-words">{t('forms:privacyPledge')}</span>
       </p>
 
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex w-full flex-col items-stretch gap-2.5 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center">
         {!isFirst && (
           <Button
             type="button"
@@ -128,9 +130,9 @@ export function FormStepActions({
             size="lg"
             onClick={onPrev}
             disabled={isSubmitting}
-            className="rounded-xl px-5"
+            className="h-auto min-h-12 w-full whitespace-normal rounded-xl px-5 py-2.5 text-center sm:w-auto"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t('forms:pagination.prevStep')}</span>
           </Button>
         )}
@@ -141,10 +143,10 @@ export function FormStepActions({
             variant="accent"
             size="lg"
             disabled={isSubmitting}
-            className="rounded-xl px-7"
+            className="h-auto min-h-12 w-full whitespace-normal rounded-xl px-7 py-2.5 text-center sm:w-auto"
           >
             <span>{isSubmitting ? t('common:submitting') : submitLabel}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Button>
         ) : (
           <Button
@@ -152,10 +154,10 @@ export function FormStepActions({
             variant="default"
             size="lg"
             onClick={onNext}
-            className="rounded-xl px-7"
+            className="h-auto min-h-12 w-full whitespace-normal rounded-xl px-7 py-2.5 text-center sm:w-auto"
           >
             <span>{t('forms:pagination.nextStep')}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Button>
         )}
       </div>

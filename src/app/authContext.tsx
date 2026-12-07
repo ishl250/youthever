@@ -47,9 +47,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
     memberApi
-      .getMe()
+      .getSession()
       .then((result) => {
-        if (!cancelled) {
+        if (!cancelled && result.authenticated && result.member) {
           setMemberToken(COOKIE_SESSION_SENTINEL);
           setMemberProfile(result.member);
         }

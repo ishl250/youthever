@@ -80,6 +80,7 @@ export function adminPermissionForRoute(method: string, path: string): AdminPerm
     return 'meetings.manage';
   }
   if (route.startsWith('/pages')) return 'content.pages';
+  if (route.startsWith('/team-units')) return 'content.pages';
   if (route.startsWith('/programs')) return 'content.programs';
   if (route.startsWith('/projects')) return 'content.projects';
   if (route.startsWith('/news')) return 'content.news';

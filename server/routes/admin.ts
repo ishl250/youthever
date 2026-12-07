@@ -3,6 +3,7 @@ import multer from 'multer';
 import {
   AdminModel,
   AdminRoleModel,
+  ApplicationMessageModel,
   ApplicationModel,
   AuditLogModel,
   InquiryModel,
@@ -16,6 +17,7 @@ import {
   PartnerModel,
   ProgramModel,
   ProjectModel,
+  TeamUnitModel,
 } from '../models';
 import {
   asyncHandler,
@@ -47,22 +49,28 @@ import {
   toRoleId,
 } from '../roles';
 import { deleteCloudinaryImage, isCloudinaryConfigured, uploadImageBuffer } from '../cloudinary';
+import { sendApplicationStatusEmail, sendNewChatMessageEmail } from '../email';
+import { publishApplicationMessage, publishApplicationUpdated } from '../realtime';
 import {
   adminRoleCreateSchema,
   adminRoleUpdateSchema,
   adminUserCreateSchema,
   adminUserUpdateSchema,
+  applicationChatMessageSchema,
   applicationReviewSchema,
   inquiryUpdateSchema,
   mediaCreateSchema,
   mediaUpdateSchema,
   memberAdminUpdateSchema,
+  memberAdminCreateSchema,
   newsCreateSchema,
   newsUpdateSchema,
   opportunityCreateSchema,
   opportunityUpdateSchema,
   pageCreateSchema,
   pageUpdateSchema,
+  teamUnitCreateSchema,
+  teamUnitUpdateSchema,
   partnerCreateSchema,
   partnerUpdateSchema,
   programCreateSchema,
@@ -114,7 +122,7 @@ router.get(
     const can = (permission: Parameters<typeof hasAdminPermission>[1]) =>
       hasAdminPermission(permissions, permission);
 
-    const [pages, programs, projects, news, opportunities, partners, media, members, applications, inquiries, meetings, attendance, auditLogs, settings, admins, roles] =
+    const [pages, programs, projects, news, opportunities, partners, media, teamUnits, members, applications, inquiries, meetings, attendance, auditLogs, settings, admins, roles] =
       await Promise.all([
         PageModel.find().sort({ updatedAt: -1 }),
         ProgramModel.find().sort({ updatedAt: -1 }),
@@ -123,7 +131,8 @@ router.get(
         OpportunityModel.find().sort({ createdAt: -1 }),
         PartnerModel.find().sort({ createdAt: -1 }),
         MediaModel.find().sort({ createdAt: -1 }),
-        MemberModel.find().sort({ createdAt: -1 }),
+        TeamUnitModel.find().sort({ sortOrder: 1, createdAt: 1 }),
+        MemberModel.find().select('+passwordHash').sort({ createdAt: -1 }),
         ApplicationModel.find().sort({ submittedAt: -1 }),
         InquiryModel.find().sort({ createdAt: -1 }),
         MeetingModel.find().sort({ meetingDate: -1, createdAt: -1 }),
@@ -140,6 +149,11 @@ router.get(
           adminRegistrationLockedByEnv: process.env.ADMIN_REGISTRATION_OPEN === 'false',
         }
       : null;
+    const memberProfiles = members.map((member) => ({
+      ...member.toJSON(),
+      accountRegistered: Boolean(member.passwordHash),
+      registeredAt: member.registeredAt || (member.passwordHash ? member.createdAt : undefined),
+    }));
 
     res.json({
       pages: can('content.pages') ? pages : [],
@@ -149,7 +163,8 @@ router.get(
       opportunities: can('content.opportunities') ? opportunities : [],
       partners: can('partners.manage') ? partners : [],
       media: can('media.manage') ? media : [],
-      members: can('members.manage') ? members : [],
+      teamUnits: can('content.pages') ? teamUnits : [],
+      members: can('members.manage') ? memberProfiles : [],
       applications: can('applications.review') ? applications : [],
       inquiries: can('inquiries.manage') ? inquiries : [],
       meetings: can('meetings.manage') ? meetings : [],
@@ -211,6 +226,53 @@ router.delete(
     const attendance = await AttendanceModel.findOneAndDelete({ id: req.params.id });
     if (!attendance) throw new HttpError(404, 'Attendance record not found');
     await appendAuditLog(auth.email, 'admin', 'ATTENDANCE_DELETED', 'attendance', attendance.id, `Deleted attendance: ${attendance.fullName}`);
+    res.json({ deleted: true });
+  })
+);
+
+// Team units
+router.post(
+  '/api/admin/team-units',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const payload = parseOrThrow(teamUnitCreateSchema, req.body);
+    if (await TeamUnitModel.exists({ key: payload.key })) {
+      throw new HttpError(409, 'A team unit with this key already exists');
+    }
+    const teamUnit = await TeamUnitModel.create({
+      id: generateId('team'),
+      ...payload,
+      createdAt: nowIso(),
+    });
+    await appendAuditLog(auth.email, 'admin', 'TEAM_UNIT_CREATED', 'team-unit', teamUnit.id, `Created team unit: ${teamUnit.title.en}`);
+    res.status(201).json(teamUnit);
+  })
+);
+
+router.put(
+  '/api/admin/team-units/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const payload = parseOrThrow(teamUnitUpdateSchema, req.body);
+    const teamUnit = await TeamUnitModel.findOne({ id: req.params.id });
+    if (!teamUnit) throw new HttpError(404, 'Team unit not found');
+    if (payload.key && await TeamUnitModel.exists({ key: payload.key, id: { $ne: teamUnit.id } })) {
+      throw new HttpError(409, 'A team unit with this key already exists');
+    }
+    teamUnit.set({ ...payload, updatedAt: nowIso() });
+    await teamUnit.save();
+    await appendAuditLog(auth.email, 'admin', 'TEAM_UNIT_UPDATED', 'team-unit', teamUnit.id, `Updated team unit: ${teamUnit.title.en}`);
+    res.json(teamUnit);
+  })
+);
+
+router.delete(
+  '/api/admin/team-units/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const teamUnit = await TeamUnitModel.findOneAndDelete({ id: req.params.id });
+    if (!teamUnit) throw new HttpError(404, 'Team unit not found');
+    await appendAuditLog(auth.email, 'admin', 'TEAM_UNIT_DELETED', 'team-unit', teamUnit.id, `Deleted team unit: ${teamUnit.title.en}`);
     res.json({ deleted: true });
   })
 );
@@ -676,7 +738,72 @@ router.patch(
       `Application for ${application.fullName} marked ${payload.status}`
     );
 
+    publishApplicationUpdated(application.id, {
+      status: application.status,
+      reviewedAt: application.reviewedAt,
+      reviewNotes: application.reviewNotes,
+    });
+    void sendApplicationStatusEmail(application);
+
     res.json(application);
+  })
+);
+
+router.get(
+  '/api/admin/applications/:id/messages',
+  asyncHandler(async (req, res) => {
+    const application = await ApplicationModel.findOne({ id: req.params.id });
+    if (!application) throw new HttpError(404, 'Application not found');
+
+    const messages = await ApplicationMessageModel.find({
+      applicationId: application.id,
+    })
+      .sort({ createdAt: 1 })
+      .limit(300);
+
+    await ApplicationMessageModel.updateMany(
+      { applicationId: application.id, sender: 'applicant', readByAdminAt: { $exists: false } },
+      { $set: { readByAdminAt: nowIso() } }
+    );
+
+    res.json({ messages });
+  })
+);
+
+router.post(
+  '/api/admin/applications/:id/messages',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const payload = parseOrThrow(applicationChatMessageSchema, req.body);
+    const application = await ApplicationModel.findOne({ id: req.params.id });
+    if (!application) throw new HttpError(404, 'Application not found');
+
+    const message = await ApplicationMessageModel.create({
+      id: generateId('msg'),
+      applicationId: application.id,
+      sender: 'admin',
+      senderName: auth.name || auth.email,
+      body: payload.body,
+      createdAt: nowIso(),
+    });
+
+    const realtimeMessage = {
+      id: message.id,
+      applicationId: application.id,
+      sender: message.sender as 'applicant' | 'admin',
+      senderName: message.senderName,
+      body: message.body,
+      createdAt: message.createdAt,
+    };
+    publishApplicationMessage(realtimeMessage);
+    void sendNewChatMessageEmail({
+      to: application.email,
+      recipientName: application.fullName,
+      application,
+      message: realtimeMessage,
+    });
+
+    res.status(201).json(message);
   })
 );
 
@@ -688,9 +815,43 @@ router.patch(
     const payload = parseOrThrow(memberAdminUpdateSchema, req.body);
     const member = await MemberModel.findOne({ id: req.params.id });
     if (!member) throw new HttpError(404, 'Member not found');
+    let identityChanged = false;
 
+    if (payload.email) {
+      const email = normalizeEmail(payload.email);
+      if (await MemberModel.exists({ email, id: { $ne: member.id } })) {
+        throw new HttpError(409, 'A member account with this email already exists');
+      }
+      member.email = email;
+      identityChanged = true;
+    }
+    if (payload.phone) {
+      const phoneNormalized = normalizePhone(payload.phone);
+      if (phoneNormalized.length < 8) throw new HttpError(400, 'Enter a valid phone number');
+      if (await MemberModel.exists({ phoneNormalized, id: { $ne: member.id } })) {
+        throw new HttpError(409, 'A member account with this phone number already exists');
+      }
+      const previousPhoneNormalized = normalizePhone(member.phone);
+      if (previousPhoneNormalized !== phoneNormalized) {
+        await AttendanceModel.updateMany(
+          { phoneNormalized: previousPhoneNormalized },
+          { $set: { memberId: member.id } }
+        );
+        identityChanged = true;
+      }
+      member.phone = payload.phone;
+      member.phoneNormalized = phoneNormalized;
+      await AttendanceModel.updateMany({ phoneNormalized }, { $set: { memberId: member.id } });
+    }
+    if (payload.fullName) member.fullName = payload.fullName;
+    if (payload.district) member.district = payload.district;
+    if (payload.headline !== undefined) member.headline = payload.headline;
+    if (payload.bio !== undefined) member.bio = payload.bio;
     if (payload.status) member.status = payload.status;
-    if (payload.role) member.role = payload.role;
+    if (payload.role && payload.role !== member.role) {
+      member.role = payload.role;
+      identityChanged = true;
+    }
 
     if (payload.verifyAchievementId) {
       const achievement = member.achievements.find(
@@ -703,7 +864,7 @@ router.patch(
     member.updatedAt = nowIso();
     await member.save();
 
-    if (payload.status === 'suspended') {
+    if (payload.status === 'suspended' || identityChanged) {
       await revokeAllUserSessions(member.id, 'member');
     }
 
@@ -717,6 +878,60 @@ router.patch(
     );
 
     res.json(member);
+  })
+);
+
+router.post(
+  '/api/admin/members',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const payload = parseOrThrow(memberAdminCreateSchema, req.body);
+    const email = normalizeEmail(payload.email);
+    const phoneNormalized = normalizePhone(payload.phone);
+    if (phoneNormalized.length < 8) throw new HttpError(400, 'Enter a valid phone number');
+    if (await MemberModel.exists({ $or: [{ email }, { phoneNormalized }] })) {
+      throw new HttpError(409, 'A member account with this email or phone number already exists');
+    }
+
+    const member = await MemberModel.create({
+      id: generateId('mem'),
+      fullName: payload.fullName,
+      email,
+      passwordHash: await hashPassword(payload.password),
+      phone: payload.phone,
+      phoneNormalized,
+      district: payload.district,
+      role: payload.role,
+      status: payload.status,
+      onboardingComplete: false,
+      education: [],
+      skills: [],
+      achievements: [],
+      projects: [],
+      certificates: [],
+      recommendations: [],
+      documents: [],
+      visibility: { ...DEFAULT_MEMBER_VISIBILITY },
+      appliedOpportunityIds: [],
+      registeredAt: nowIso(),
+      createdAt: nowIso(),
+    });
+    await appendAuditLog(auth.email, 'admin', 'MEMBER_CREATED', 'member', member.id, `Created member account for ${member.email}`);
+    res.status(201).json(member);
+  })
+);
+
+router.delete(
+  '/api/admin/members/:id',
+  asyncHandler(async (req, res) => {
+    const auth = (req as AuthedRequest).auth!;
+    const member = await MemberModel.findOneAndDelete({ id: req.params.id });
+    if (!member) throw new HttpError(404, 'Member not found');
+    await revokeAllUserSessions(member.id, 'member');
+    await ApplicationModel.updateMany({ linkedMemberId: member.id }, { $unset: { linkedMemberId: '' } });
+    await AttendanceModel.updateMany({ memberId: member.id }, { $unset: { memberId: '' } });
+    await appendAuditLog(auth.email, 'admin', 'MEMBER_DELETED', 'member', member.id, `Deleted member account ${member.email}`);
+    res.json({ deleted: true });
   })
 );
 

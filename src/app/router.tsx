@@ -41,6 +41,11 @@ const NewsDetailPage = lazy(() =>
 const GetInvolvedPage = lazy(() =>
   import('@/src/pages/GetInvolvedPage').then((m) => ({ default: m.GetInvolvedPage }))
 );
+const ApplicationStatusPage = lazy(() =>
+  import('@/src/pages/ApplicationStatusPage').then((m) => ({
+    default: m.ApplicationStatusPage,
+  }))
+);
 const ContactPage = lazy(() =>
   import('@/src/pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
@@ -82,6 +87,11 @@ const AdminOpportunitiesManager = lazy(() =>
 const AdminMembersManager = lazy(() =>
   import('@/src/features/admin/AdminOperationsManagers').then((m) => ({
     default: m.AdminMembersManager,
+  }))
+);
+const AdminTeamManager = lazy(() =>
+  import('@/src/features/admin/AdminOperationsManagers').then((m) => ({
+    default: m.AdminTeamManager,
   }))
 );
 const AdminMentorshipInquiriesManager = lazy(() =>
@@ -215,6 +225,10 @@ export function AppRouter() {
           <Route path="/news" element={<PublicRoute><NewsPage /></PublicRoute>} />
           <Route path="/news/:slug" element={<PublicRoute><NewsDetailPage /></PublicRoute>} />
           <Route path="/get-involved" element={<PublicRoute><GetInvolvedPage /></PublicRoute>} />
+          <Route
+            path="/application-status"
+            element={<PublicRoute><ApplicationStatusPage /></PublicRoute>}
+          />
           <Route path="/member" element={<PublicRoute><MemberPortalPage /></PublicRoute>} />
           <Route path="/contact" element={<PublicRoute><ContactPage /></PublicRoute>} />
           <Route path="/attendance" element={<PublicRoute><AttendancePage /></PublicRoute>} />
@@ -231,6 +245,7 @@ export function AppRouter() {
           <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin/dashboard" element={<AdminRoute permission="dashboard.view"><AdminDashboardPage /></AdminRoute>} />
           <Route path="/admin/pages" element={<AdminRoute permission="content.pages"><AdminPagesManager /></AdminRoute>} />
+          <Route path="/admin/team" element={<AdminRoute permission="content.pages"><AdminTeamManager /></AdminRoute>} />
           <Route path="/admin/programs" element={<AdminRoute permission="content.programs"><AdminProgramsManager /></AdminRoute>} />
           <Route path="/admin/projects" element={<AdminRoute permission="content.projects"><AdminProjectsManager /></AdminRoute>} />
           <Route path="/admin/news" element={<AdminRoute permission="content.news"><AdminNewsManager /></AdminRoute>} />

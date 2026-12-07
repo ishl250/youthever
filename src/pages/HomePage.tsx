@@ -59,10 +59,16 @@ export function HomePage() {
   const { t, i18n } = useTranslation(['home', 'common', 'programs', 'navigation', 'about', 'forms']);
   const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
   const { data } = usePublicBootstrap();
+  const homeHeroPage = data?.pages.find(
+    (page) => page.slug === 'home-hero' && page.status === 'published'
+  );
 
   useDocumentMeta({
-    title: t('common:brandName'),
-    description: t('home:hero.description'),
+    title: getLocalizedText(homeHeroPage?.title, lang) || t('common:brandName'),
+    description:
+      getLocalizedText(homeHeroPage?.seoDescription, lang) ||
+      getLocalizedText(homeHeroPage?.subtitle, lang) ||
+      t('home:hero.description'),
   });
 
   const approvedPrograms = filterApprovedPublicPrograms(data?.programs || [], 'all');
@@ -79,7 +85,17 @@ export function HomePage() {
     title: string;
     description: string;
   }>;
-  const teamUnits = t('about:team.units', { returnObjects: true }) as TeamUnitItem[];
+  const fallbackTeamUnits = t('about:team.units', { returnObjects: true }) as TeamUnitItem[];
+  const teamUnits = data?.teamUnits.length
+    ? data.teamUnits.map((unit) => ({
+        key: unit.key,
+        role: getLocalizedText(unit.role, lang),
+        title: getLocalizedText(unit.title, lang),
+        description: getLocalizedText(unit.description, lang),
+        focus: getLocalizedText(unit.focus, lang),
+        targetRoute: unit.targetRoute,
+      }))
+    : fallbackTeamUnits;
   const defaultQuotes = t('home:stories.defaultQuotes', { returnObjects: true }) as Array<{
     quote: string;
     name: string;
@@ -124,7 +140,7 @@ export function HomePage() {
 
   return (
     <div className="bg-white">
-      <HeroShowcase />
+      <HeroShowcase pageContent={homeHeroPage} />
 
       {/* Attendance quick-action strip */}
       <section className="bg-white px-4 pt-10 md:px-8">

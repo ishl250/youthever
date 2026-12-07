@@ -68,6 +68,11 @@ export const attendanceCreateSchema = z.object({
   employmentStatus: z.enum(['employed', 'not-employed', 'self-employed', 'student']),
 });
 
+export const attendanceMemberMatchSchema = z.object({
+  fullName: z.string().trim().min(2),
+  phone: z.string().trim().min(8),
+});
+
 export const applicationSchema = z.object({
   fullName: z.string().trim().min(2),
   email: z.string().trim().email(),
@@ -134,6 +139,15 @@ export const applicationSchema = z.object({
     requireText('representativeRole', application.representativeRole, 2);
     requireText('partnershipInterest', application.partnershipInterest, 15);
   }
+});
+
+export const applicationChatMessageSchema = z.object({
+  body: z.string().trim().min(1).max(2000),
+});
+
+export const applicationAccessSchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  email: z.string().trim().email(),
 });
 
 export const memberRegisterSchema = z.object({
@@ -230,11 +244,25 @@ export const pageCreateSchema = z.object({
   subtitle: localizedTextSchema.default({ en: '', rw: '' }),
   body: localizedTextSchema.default({ en: '', rw: '' }),
   seoDescription: localizedTextSchema.default({ en: '', rw: '' }),
+  imageUrl: z.string().trim().max(2000).optional(),
   status: z.enum(['published', 'draft', 'archived']).default('draft'),
-  slug: z.string().trim().optional(),
+  slug: z.string().trim().max(120).optional(),
 });
 
 export const pageUpdateSchema = pageCreateSchema.partial();
+
+export const teamUnitCreateSchema = z.object({
+  key: z.string().trim().min(2).max(64).regex(/^[a-z0-9-]+$/),
+  role: localizedTextSchema,
+  title: localizedTextSchema,
+  description: localizedTextSchema,
+  focus: localizedTextSchema,
+  targetRoute: z.string().trim().min(1).max(240).default('/contact'),
+  sortOrder: z.coerce.number().int().min(0).max(1000).default(0),
+  active: z.boolean().default(true),
+});
+
+export const teamUnitUpdateSchema = teamUnitCreateSchema.partial();
 
 export const programCreateSchema = z.object({
   title: localizedTextSchema,
@@ -367,6 +395,7 @@ export const settingsUpdateSchema = z.object({
       x: z.string().trim().optional(),
       instagram: z.string().trim().optional(),
       youtube: z.string().trim().optional(),
+      facebook: z.string().trim().optional(),
     })
     .partial()
     .optional(),
@@ -426,7 +455,23 @@ export const applicationReviewSchema = z.object({
 export const memberAdminUpdateSchema = z.object({
   status: z.enum(['pending', 'approved', 'suspended']).optional(),
   role: z.enum(['member', 'mentor']).optional(),
+  fullName: z.string().trim().min(2).max(120).optional(),
+  email: z.string().trim().email().optional(),
+  phone: z.string().trim().min(8).optional(),
+  district: z.string().trim().min(2).max(120).optional(),
+  headline: z.string().trim().max(160).optional(),
+  bio: z.string().trim().max(3000).optional(),
   verifyAchievementId: z.string().optional(),
+});
+
+export const memberAdminCreateSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  email: z.string().trim().email(),
+  password: z.string().min(8).max(128),
+  role: z.enum(['member', 'mentor']).default('member'),
+  phone: z.string().trim().min(8),
+  district: z.string().trim().min(2).max(120),
+  status: z.enum(['pending', 'approved']).default('pending'),
 });
 
 export const inquiryUpdateSchema = z.object({
