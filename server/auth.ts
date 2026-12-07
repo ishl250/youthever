@@ -114,36 +114,6 @@ function verifyToken(token: string): SessionClaims | null {
   }
 }
 
-export interface ApplicantChatClaims extends jwt.JwtPayload {
-  applicationId: string;
-  scope: 'applicant-chat';
-}
-
-export function signApplicantChatToken(applicationId: string): string {
-  return jwt.sign({ sub: applicationId, applicationId, scope: 'applicant-chat' }, getSigningSecret(), {
-    algorithm: 'HS256',
-    expiresIn: '7d',
-    issuer: ISSUER,
-    audience: AUDIENCE,
-  });
-}
-
-export function verifyApplicantChatToken(token: string): ApplicantChatClaims | null {
-  try {
-    const decoded = jwt.verify(token, getSigningSecret(), {
-      algorithms: ['HS256'],
-      issuer: ISSUER,
-      audience: AUDIENCE,
-    });
-    if (typeof decoded === 'string') return null;
-    const payload = decoded as ApplicantChatClaims;
-    if (payload.scope !== 'applicant-chat' || !payload.applicationId) return null;
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
 export async function verifySessionToken(token: string, realm: Realm): Promise<SessionClaims | null> {
   const payload = verifyToken(token);
   if (!payload) return null;

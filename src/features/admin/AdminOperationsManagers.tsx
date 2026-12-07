@@ -17,7 +17,6 @@ import {
   SelectValue,
 } from '@/src/components/ui/select';
 import { ListPaginationBar } from '@/src/components/forms/FormPaginationControls';
-import { AdminApplicationChat } from '@/src/components/chat/ApplicationChat';
 import { useAuth } from '@/src/app/authContext';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { adminApi } from '@/src/services/api';
@@ -311,11 +310,6 @@ export function AdminMembersManager() {
                     })()}
                   </div>
                   <div className="flex flex-wrap gap-2 shrink-0">
-                    <AdminApplicationChat
-                      applicationId={app.id}
-                      applicantName={app.fullName}
-                      onUpdated={() => void refetch()}
-                    />
                     {app.status === 'pending' || app.status === 'needs_info' ? (
                       <>
                         <Button size="sm" onClick={() => reviewApp(app.id, 'approved')}>

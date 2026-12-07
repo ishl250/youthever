@@ -3,7 +3,6 @@ import multer from 'multer';
 import {
   AdminModel,
   AdminRoleModel,
-  ApplicationMessageModel,
   ApplicationModel,
   AuditLogModel,
   InquiryModel,
@@ -49,14 +48,12 @@ import {
   toRoleId,
 } from '../roles';
 import { deleteCloudinaryImage, isCloudinaryConfigured, uploadImageBuffer } from '../cloudinary';
-import { sendApplicationStatusEmail, sendNewChatMessageEmail } from '../email';
-import { publishApplicationMessage, publishApplicationUpdated } from '../realtime';
+import { sendApplicationStatusEmail } from '../email';
 import {
   adminRoleCreateSchema,
   adminRoleUpdateSchema,
   adminUserCreateSchema,
   adminUserUpdateSchema,
-  applicationChatMessageSchema,
   applicationReviewSchema,
   inquiryUpdateSchema,
   mediaCreateSchema,
@@ -738,72 +735,9 @@ router.patch(
       `Application for ${application.fullName} marked ${payload.status}`
     );
 
-    publishApplicationUpdated(application.id, {
-      status: application.status,
-      reviewedAt: application.reviewedAt,
-      reviewNotes: application.reviewNotes,
-    });
     void sendApplicationStatusEmail(application);
 
     res.json(application);
-  })
-);
-
-router.get(
-  '/api/admin/applications/:id/messages',
-  asyncHandler(async (req, res) => {
-    const application = await ApplicationModel.findOne({ id: req.params.id });
-    if (!application) throw new HttpError(404, 'Application not found');
-
-    const messages = await ApplicationMessageModel.find({
-      applicationId: application.id,
-    })
-      .sort({ createdAt: 1 })
-      .limit(300);
-
-    await ApplicationMessageModel.updateMany(
-      { applicationId: application.id, sender: 'applicant', readByAdminAt: { $exists: false } },
-      { $set: { readByAdminAt: nowIso() } }
-    );
-
-    res.json({ messages });
-  })
-);
-
-router.post(
-  '/api/admin/applications/:id/messages',
-  asyncHandler(async (req, res) => {
-    const auth = (req as AuthedRequest).auth!;
-    const payload = parseOrThrow(applicationChatMessageSchema, req.body);
-    const application = await ApplicationModel.findOne({ id: req.params.id });
-    if (!application) throw new HttpError(404, 'Application not found');
-
-    const message = await ApplicationMessageModel.create({
-      id: generateId('msg'),
-      applicationId: application.id,
-      sender: 'admin',
-      senderName: auth.name || auth.email,
-      body: payload.body,
-      createdAt: nowIso(),
-    });
-
-    const realtimeMessage = {
-      id: message.id,
-      applicationId: application.id,
-      sender: message.sender as 'applicant' | 'admin',
-      senderName: message.senderName,
-      body: message.body,
-      createdAt: message.createdAt,
-    };
-    publishApplicationMessage(realtimeMessage);
-    void sendNewChatMessageEmail({
-      to: application.email,
-      recipientName: application.fullName,
-      application,
-      message: realtimeMessage,
-    });
-
-    res.status(201).json(message);
   })
 );
 

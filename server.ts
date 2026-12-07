@@ -3,7 +3,6 @@ import { createApp } from './server/app';
 import { connectDatabase, disconnectDatabase } from './server/db';
 import { seedDatabase } from './server/seed';
 import { assertAuthConfiguration } from './server/auth';
-import { initializeRealtime } from './server/realtime';
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -16,7 +15,6 @@ async function startServer(): Promise<void> {
   const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Youth Ever Taskforce Foundation server running on http://0.0.0.0:${PORT}`);
   });
-  initializeRealtime(server);
 
   const shutdown = (signal: string) => {
     console.log(`Received ${signal}. Shutting down gracefully...`);

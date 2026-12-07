@@ -141,15 +141,6 @@ export const applicationSchema = z.object({
   }
 });
 
-export const applicationChatMessageSchema = z.object({
-  body: z.string().trim().min(1).max(2000),
-});
-
-export const applicationAccessSchema = z.object({
-  id: z.string().trim().min(1).max(120),
-  email: z.string().trim().email(),
-});
-
 export const memberRegisterSchema = z.object({
   fullName: z.string().trim().min(2),
   email: z.string().trim().email(),

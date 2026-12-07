@@ -2,7 +2,6 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import {
   AdminModel,
-  ApplicationMessageModel,
   ApplicationModel,
   InquiryModel,
   MediaModel,
@@ -34,14 +33,10 @@ import {
   createSession,
   hashPassword,
   resolveSession,
-  signApplicantChatToken,
-  verifyApplicantChatToken,
   verifyConstantTime,
   verifyPassword,
 } from '../auth';
 import {
-  applicationAccessSchema,
-  applicationChatMessageSchema,
   applicationSchema,
   attendanceCreateSchema,
   attendanceMemberMatchSchema,
@@ -51,8 +46,7 @@ import {
   adminRegisterSchema,
 } from '../validation';
 import { appendAuditLog, getSettings } from '../store';
-import { getAdminNotificationEmail, sendApplicationReceivedEmail, sendNewChatMessageEmail } from '../email';
-import { publishApplicationMessage } from '../realtime';
+import { sendApplicationReceivedEmail } from '../email';
 import { isAdminRegistrationOpen } from '../registration';
 import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
@@ -61,24 +55,6 @@ import { getPublicSiteUrl } from '../siteUrl';
 import type { Language, MemberProfile, NewsArticle } from '../../src/types/foundation';
 
 const router = Router();
-
-function applicantTokenFromRequest(req: { get: (name: string) => string | undefined }): string | null {
-  const header = req.get('authorization');
-  if (!header?.startsWith('Bearer ')) return null;
-  return header.slice('Bearer '.length).trim() || null;
-}
-
-function requireApplicantApplication(
-  req: { get: (name: string) => string | undefined },
-  applicationId: string
-): string {
-  const token = applicantTokenFromRequest(req);
-  const claims = token ? verifyApplicantChatToken(token) : null;
-  if (!claims || claims.applicationId !== applicationId) {
-    throw new HttpError(401, 'Application chat access is missing or expired');
-  }
-  return claims.applicationId;
-}
 
 function escapeXml(value: string): string {
   return value
@@ -158,7 +134,6 @@ router.get(
       { path: '/opportunities', changefreq: 'daily', priority: '0.9' },
       { path: '/news', changefreq: 'daily', priority: '0.9' },
       { path: '/get-involved', changefreq: 'monthly', priority: '0.9' },
-      { path: '/application-status', changefreq: 'monthly', priority: '0.6' },
       { path: '/member', changefreq: 'monthly', priority: '0.5' },
       { path: '/attendance', changefreq: 'monthly', priority: '0.5' },
       { path: '/contact', changefreq: 'yearly', priority: '0.6' },
@@ -494,101 +469,7 @@ router.post(
     res.status(201).json({
       id: application.id,
       status: application.status,
-      applicantToken: signApplicantChatToken(application.id),
     });
-  })
-);
-
-router.post(
-  '/api/public/applications/access',
-  asyncHandler(async (req, res) => {
-    const payload = parseOrThrow(applicationAccessSchema, req.body);
-    const email = normalizeEmail(payload.email);
-    const application = await ApplicationModel.findOne({ id: payload.id.trim(), email });
-    if (!application) {
-      throw new HttpError(404, 'No application matches that reference and email address');
-    }
-
-    res.json({
-      applicantToken: signApplicantChatToken(application.id),
-      application: {
-        id: application.id,
-        fullName: application.fullName,
-        track: application.track,
-        status: application.status,
-        submittedAt: application.submittedAt,
-      },
-    });
-  })
-);
-
-router.get(
-  '/api/public/applications/:id/messages',
-  asyncHandler(async (req, res) => {
-    const applicationId = requireApplicantApplication(req, req.params.id);
-    const application = await ApplicationModel.findOne({ id: applicationId });
-    if (!application) throw new HttpError(404, 'Application not found');
-
-    const messages = await ApplicationMessageModel.find({ applicationId })
-      .sort({ createdAt: 1 })
-      .limit(300);
-
-    await ApplicationMessageModel.updateMany(
-      { applicationId, sender: 'admin', readByApplicantAt: { $exists: false } },
-      { $set: { readByApplicantAt: nowIso() } }
-    );
-
-    res.json({
-      messages,
-      application: {
-        id: application.id,
-        fullName: application.fullName,
-        track: application.track,
-        status: application.status,
-        submittedAt: application.submittedAt,
-      },
-    });
-  })
-);
-
-router.post(
-  '/api/public/applications/:id/messages',
-  asyncHandler(async (req, res) => {
-    const applicationId = requireApplicantApplication(req, req.params.id);
-    const payload = parseOrThrow(applicationChatMessageSchema, req.body);
-    const application = await ApplicationModel.findOne({ id: applicationId });
-    if (!application) throw new HttpError(404, 'Application not found');
-
-    const message = await ApplicationMessageModel.create({
-      id: generateId('msg'),
-      applicationId,
-      sender: 'applicant',
-      senderName: application.fullName,
-      body: payload.body,
-      createdAt: nowIso(),
-    });
-
-    const realtimeMessage = {
-      id: message.id,
-      applicationId,
-      sender: message.sender as 'applicant' | 'admin',
-      senderName: message.senderName,
-      body: message.body,
-      createdAt: message.createdAt,
-    };
-    publishApplicationMessage(realtimeMessage);
-
-    const adminEmail = getAdminNotificationEmail();
-    if (adminEmail) {
-      void sendNewChatMessageEmail({
-        to: adminEmail,
-        recipientName: 'Foundation team',
-        application,
-        message: realtimeMessage,
-      });
-    }
-
-    res.status(201).json(message);
   })
 );
 

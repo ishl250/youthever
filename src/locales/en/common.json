@@ -45,20 +45,6 @@
   "submit": "Submit",
   "submitting": "Submitting...",
   "requiredField": "Required",
-  "chat": {
-    "title": "Application conversation",
-    "applicantSubtitle": "Send updates or questions directly to the foundation team.",
-    "adminSubtitle": "Private conversation with {{name}}.",
-    "placeholder": "Write a message...",
-    "send": "Send message",
-    "sending": "Sending...",
-    "loading": "Loading conversation...",
-    "empty": "No messages yet. Send the first message to start the conversation.",
-    "live": "Live",
-    "connecting": "Connecting...",
-    "loadError": "Could not load this conversation.",
-    "sendError": "Could not send your message. Please try again."
-  },
   "installPrompt": {
     "title": "Install Youth Ever Taskforce",
     "description": "Add the foundation website to your home screen for quick access.",

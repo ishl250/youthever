@@ -248,11 +248,6 @@
     },
     "contactApplicantEmail": "Ohereza imeyili",
     "contactApplicantPhone": "Hamagara usaba",
-    "chat": {
-      "open": "Andikira usaba",
-      "title": "Ibiganiro n'usaba",
-      "description": "Subiza {{name}} mu gihe nyacyo. Ubutumwa nabwo buoherezwa kuri imeyili iyo ibimenyesha byashyizweho."
-    },
     "requestInfo": "Saba Andi Makuru",
     "decline": "Hakanira",
     "createNew": "Hanga Gishya",

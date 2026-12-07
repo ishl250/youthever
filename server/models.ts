@@ -453,22 +453,6 @@ const applicationSchema = new Schema(
   jsonOptions
 );
 
-const applicationMessageSchema = new Schema(
-  {
-    id: { type: String, required: true, unique: true, index: true },
-    applicationId: { type: String, required: true, index: true },
-    sender: { type: String, enum: ['applicant', 'admin'], required: true },
-    senderName: { type: String, required: true, trim: true },
-    body: { type: String, required: true, trim: true, maxlength: 2000 },
-    createdAt: { type: String, required: true, index: true },
-    readByApplicantAt: { type: String },
-    readByAdminAt: { type: String },
-  },
-  jsonOptions
-);
-
-applicationMessageSchema.index({ applicationId: 1, createdAt: 1 });
-
 const inquirySchema = new Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
@@ -617,9 +601,6 @@ export const MediaModel = mongoose.models.Media || mongoose.model('Media', media
 export const TeamUnitModel = mongoose.models.TeamUnit || mongoose.model('TeamUnit', teamUnitSchema);
 export const ApplicationModel =
   mongoose.models.Application || mongoose.model('Application', applicationSchema);
-export const ApplicationMessageModel =
-  mongoose.models.ApplicationMessage ||
-  mongoose.model('ApplicationMessage', applicationMessageSchema);
 export const InquiryModel = mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);
 export const AuditLogModel =
   mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);
@@ -645,7 +626,6 @@ export const allModels = [
   PartnerModel,
   MediaModel,
   ApplicationModel,
-  ApplicationMessageModel,
   InquiryModel,
   AuditLogModel,
   SettingModel,

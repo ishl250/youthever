@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  applicationAccessSchema,
-  applicationChatMessageSchema,
   applicationSchema,
   attendanceMemberMatchSchema,
   memberRegisterSchema,
@@ -96,20 +94,6 @@ test('attendance member matching requires both a full name and phone number', ()
   );
   assert.equal(
     attendanceMemberMatchSchema.safeParse({ fullName: 'A', phone: '+250780000000' }).success,
-    false
-  );
-});
-
-test('application chat accepts messages and verifies access details', () => {
-  assert.equal(applicationChatMessageSchema.safeParse({ body: 'Hello team' }).success, true);
-  assert.equal(applicationChatMessageSchema.safeParse({ body: '   ' }).success, false);
-  assert.equal(applicationChatMessageSchema.safeParse({ body: 'x'.repeat(2001) }).success, false);
-  assert.equal(
-    applicationAccessSchema.safeParse({ id: 'app-12345678', email: 'aline@example.rw' }).success,
-    true
-  );
-  assert.equal(
-    applicationAccessSchema.safeParse({ id: 'app-12345678', email: 'not-an-email' }).success,
     false
   );
 });

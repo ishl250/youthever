@@ -191,14 +191,6 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link
-                to="/application-status"
-                className="transition-colors hover:text-[#3DDC84]"
-              >
-                {t('navigation:applicationStatus')}
-              </Link>
-            </li>
-            <li>
               <Link to="/member" className="transition-colors hover:text-[#3DDC84]">
                 {t('navigation:memberPortal')}
               </Link>

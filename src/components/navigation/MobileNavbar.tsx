@@ -26,7 +26,6 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
     { to: '/gallery', label: t('gallery') },
     { to: '/get-involved', label: t('getInvolved') },
     { to: '/contact', label: t('contact') },
-    { to: '/application-status', label: t('applicationStatus') },
     { to: '/member', label: t('memberPortal') },
   ];
 

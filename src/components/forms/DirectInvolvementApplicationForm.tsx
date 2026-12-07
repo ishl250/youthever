@@ -16,7 +16,6 @@ import {
   createDirectInvolvementSchema,
 } from '@/src/schemas/forms';
 import { publicApi } from '@/src/services/api';
-import { ApplicantChatPanel } from '@/src/components/chat/ApplicationChat';
 import { clampStep, getDefaultCategoryForTrack } from '@/src/utils/formPagination';
 import type { InvolvementTrack } from '@/src/types/foundation';
 import type { z } from 'zod';
@@ -70,8 +69,6 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
   const { t } = useTranslation(['forms', 'common']);
   const [submitted, setSubmitted] = useState<{
     id: string;
-    applicantToken: string;
-    fullName: string;
   } | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highestVisitedStep, setHighestVisitedStep] = useState(0);
@@ -125,8 +122,6 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
       });
       setSubmitted({
         id: result.id,
-        applicantToken: result.applicantToken,
-        fullName: values.fullName,
       });
       toast.success(t('forms:directApplication.successTitle'));
     } catch (error) {
@@ -155,11 +150,6 @@ export function DirectInvolvementApplicationForm({ track }: { track: DirectTrack
             {t('forms:directApplication.nextSteps')}
           </p>
         </div>
-        <ApplicantChatPanel
-          applicationId={submitted.id}
-          applicantToken={submitted.applicantToken}
-          applicantName={submitted.fullName}
-        />
       </div>
     );
   }

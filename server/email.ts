@@ -11,13 +11,6 @@ interface ApplicationEmailRecord {
   reviewNotes?: string;
 }
 
-interface ChatMessageEmailRecord {
-  sender: 'applicant' | 'admin';
-  senderName: string;
-  body: string;
-  createdAt: string;
-}
-
 let transporter: Transporter | null = null;
 let transporterReady = false;
 
@@ -107,8 +100,8 @@ async function deliver(payload: {
   }
 }
 
-function applicationLink(id: string): string {
-  return `${getPublicSiteUrl()}/application-status?id=${encodeURIComponent(id)}`;
+function contactLink(): string {
+  return `${getPublicSiteUrl()}/contact`;
 }
 
 const TRACK_LABELS: Record<string, string> = {
@@ -125,7 +118,7 @@ function trackLabel(track: string): string {
 export async function sendApplicationReceivedEmail(
   application: ApplicationEmailRecord
 ): Promise<void> {
-  const link = applicationLink(application.id);
+  const link = contactLink();
   await deliver({
     to: application.email,
     subject: 'We received your application - Youth Ever Taskforce Foundation',
@@ -135,7 +128,8 @@ export async function sendApplicationReceivedEmail(
       `Thank you for applying as a ${trackLabel(application.track)}.`,
       `Your application reference is ${application.id}.`,
       '',
-      'You can follow the conversation with our team here:',
+      'The foundation team will contact you by phone or email if there are updates.',
+      'For questions, contact us through our website:',
       link,
       '',
       'Youth Ever Taskforce Foundation',
@@ -144,7 +138,8 @@ export async function sendApplicationReceivedEmail(
       <p>Dear ${escapeHtml(application.fullName)},</p>
       <p>Thank you for applying as a <strong>${escapeHtml(trackLabel(application.track))}</strong>.</p>
       <p>Your application reference is <strong>${escapeHtml(application.id)}</strong>.</p>
-      <p><a href="${escapeHtml(link)}">Open your application conversation</a> to send a message or check for updates.</p>
+      <p>The foundation team will contact you by phone or email if there are updates.</p>
+      <p>For questions, <a href="${escapeHtml(link)}">contact us through our website</a>.</p>
       <p>Youth Ever Taskforce Foundation</p>
     `,
   });
@@ -178,7 +173,7 @@ export async function sendApplicationReceivedEmail(
 export async function sendApplicationStatusEmail(
   application: ApplicationEmailRecord
 ): Promise<void> {
-  const link = applicationLink(application.id);
+  const link = contactLink();
   const statusLabels: Record<string, string> = {
     pending: 'under review',
     approved: 'approved',
@@ -196,7 +191,7 @@ export async function sendApplicationStatusEmail(
       `Your application (${application.id}) is now ${statusLabel}.`,
       application.reviewNotes ? `Reviewer note: ${application.reviewNotes}` : '',
       '',
-      'View your application conversation:',
+      'For questions, contact us through our website:',
       link,
       '',
       'Youth Ever Taskforce Foundation',
@@ -213,43 +208,7 @@ export async function sendApplicationStatusEmail(
           ? `<p><strong>Reviewer note:</strong> ${escapeHtml(application.reviewNotes)}</p>`
           : ''
       }
-      <p><a href="${escapeHtml(link)}">View your application conversation</a>.</p>
-      <p>Youth Ever Taskforce Foundation</p>
-    `,
-  });
-}
-
-export async function sendNewChatMessageEmail(options: {
-  to: string;
-  recipientName: string;
-  application: ApplicationEmailRecord;
-  message: ChatMessageEmailRecord;
-}): Promise<void> {
-  const link = applicationLink(options.application.id);
-  const preview =
-    options.message.body.length > 500
-      ? `${options.message.body.slice(0, 500)}...`
-      : options.message.body;
-
-  await deliver({
-    to: options.to,
-    subject: `New message about application ${options.application.id}`,
-    text: [
-      `Dear ${options.recipientName},`,
-      '',
-      `${options.message.senderName} wrote:`,
-      preview,
-      '',
-      'Reply here:',
-      link,
-      '',
-      'Youth Ever Taskforce Foundation',
-    ].join('\n'),
-    html: `
-      <p>Dear ${escapeHtml(options.recipientName)},</p>
-      <p><strong>${escapeHtml(options.message.senderName)}</strong> wrote:</p>
-      <blockquote>${escapeHtml(preview).replace(/\n/g, '<br />')}</blockquote>
-      <p><a href="${escapeHtml(link)}">Reply in your application conversation</a>.</p>
+      <p>For questions, <a href="${escapeHtml(link)}">contact us through our website</a>.</p>
       <p>Youth Ever Taskforce Foundation</p>
     `,
   });

@@ -22,7 +22,6 @@ import {
 } from '@/src/components/forms/FormPaginationControls';
 import { createMembershipSchema } from '@/src/schemas/forms';
 import { publicApi } from '@/src/services/api';
-import { ApplicantChatPanel } from '@/src/components/chat/ApplicationChat';
 import {
   clampStep,
   getDefaultCategoryForTrack,
@@ -87,8 +86,6 @@ export function MembershipApplicationForm({
   const { t, i18n } = useTranslation(['forms', 'common']);
   const [submitted, setSubmitted] = useState<{
     id: string;
-    applicantToken: string;
-    fullName: string;
   } | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highestVisitedStep, setHighestVisitedStep] = useState(0);
@@ -170,8 +167,6 @@ export function MembershipApplicationForm({
       const result = await publicApi.submitMembershipApplication(values);
       setSubmitted({
         id: result.id,
-        applicantToken: result.applicantToken,
-        fullName: values.fullName,
       });
       toast.success(t('forms:success.membershipSubmitted'));
       setCurrentStep(0);
@@ -230,11 +225,6 @@ export function MembershipApplicationForm({
             </div>
           </div>
         </div>
-        <ApplicantChatPanel
-          applicationId={submitted.id}
-          applicantToken={submitted.applicantToken}
-          applicantName={submitted.fullName}
-        />
       </div>
     );
   }

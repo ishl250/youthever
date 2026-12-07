@@ -187,19 +187,6 @@ export function GetInvolvedPage() {
                 </div>
               </div>
 
-              <div className="rounded-[24px] border border-[#DDE7E0] bg-white p-6 shadow-[0_20px_60px_-50px_rgba(23,75,58,0.5)] sm:p-7 space-y-3">
-                <h3 className="font-display text-lg font-extrabold text-[#0B100D]">
-                  {t('navigation:applicationStatus')}
-                </h3>
-                <p className="text-sm text-[#4B5A52] leading-relaxed">
-                  {t('forms:applicationStatus.subtitle')}
-                </p>
-                <div className="pt-1">
-                  <Button asChild variant="outline" className="w-full rounded-xl">
-                    <Link to="/application-status">{t('forms:applicationStatus.open')}</Link>
-                  </Button>
-                </div>
-              </div>
             </aside>
           </div>
 
@@ -255,18 +242,6 @@ function PortalRegistrationCard({ role }: { role: 'member' | 'mentor' }) {
       <p className="mt-4 text-xs leading-5 text-[#5F6F65]">
         {t('contact:getInvolved.portalRegistration.profileNote')}
       </p>
-      <div className="mt-6 border-t border-[#DDE7E0] pt-4">
-        <p className="text-xs text-[#5F6F65]">
-          {t('contact:getInvolved.portalRegistration.alreadyApplied')}
-        </p>
-        <Link
-          to="/application-status"
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#174B3A] underline-offset-4 hover:underline"
-        >
-          {t('contact:getInvolved.portalRegistration.checkStatus')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-      </div>
     </div>
   );
 }

@@ -216,28 +216,6 @@
     "applicationId": "Application reference: {{id}}",
     "nextSteps": "You can close this page. No registration or login is required."
   },
-  "applicationStatus": {
-    "kicker": "Application follow-up",
-    "title": "Check your application",
-    "subtitle": "Use your application reference and the email address you applied with to open your private conversation with the foundation team.",
-    "reference": "Application reference",
-    "referencePlaceholder": "e.g., app-1a2b3c4d",
-    "email": "Email used in the application",
-    "open": "Open my conversation",
-    "opening": "Opening...",
-    "error": "We could not find an application with that reference and email. Check both details and try again.",
-    "back": "Use another reference",
-    "summaryTitle": "Application {{id}}",
-    "summaryDescription": "{{name}} · {{track}}",
-    "statusLabel": "Current status",
-    "help": "Your conversation is private to you and the foundation team. You can return here at any time with the same reference and email.",
-    "statuses": {
-      "pending": "Under review",
-      "approved": "Approved",
-      "needs_info": "More information needed",
-      "declined": "Declined"
-    }
-  },
   "onboarding": {
     "title": "Complete your profile",
     "description": "Finish the required profile details before opening your member dashboard. Your profile remains private unless you choose to share it.",

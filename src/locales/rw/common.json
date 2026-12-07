@@ -45,20 +45,6 @@
   "submit": "Ohereza",
   "submitting": "Birimo koherezwa...",
   "requiredField": "Birakenewe",
-  "chat": {
-    "title": "Ibiganiro ku busabe",
-    "applicantSubtitle": "Ohereza amakuru cyangwa ibibazo mu buryo butaziguye ku itsinda ry'ikigo.",
-    "adminSubtitle": "Ibiganiro by'ibanga na {{name}}.",
-    "placeholder": "Andika ubutumwa...",
-    "send": "Ohereza ubutumwa",
-    "sending": "Birimo koherezwa...",
-    "loading": "Turimo gufungura ibiganiro...",
-    "empty": "Nta butumwa buhari. Ohereza ubutumwa bwa mbere utangire ibiganiro.",
-    "live": "Muri live",
-    "connecting": "Turimo guhuza...",
-    "loadError": "Ntibyashobotse gufungura ibi biganiro.",
-    "sendError": "Ntibyashobotse kohereza ubutumwa bwawe. Ongera ugerageze."
-  },
   "installPrompt": {
     "title": "Shyira Youth Ever Taskforce ku gikoresho",
     "description": "Ongeraho urubuga rw'ikigo kuri ecran y'itangiriro kugira ngo urubone vuba.",

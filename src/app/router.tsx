@@ -41,11 +41,6 @@ const NewsDetailPage = lazy(() =>
 const GetInvolvedPage = lazy(() =>
   import('@/src/pages/GetInvolvedPage').then((m) => ({ default: m.GetInvolvedPage }))
 );
-const ApplicationStatusPage = lazy(() =>
-  import('@/src/pages/ApplicationStatusPage').then((m) => ({
-    default: m.ApplicationStatusPage,
-  }))
-);
 const ContactPage = lazy(() =>
   import('@/src/pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
@@ -225,10 +220,6 @@ export function AppRouter() {
           <Route path="/news" element={<PublicRoute><NewsPage /></PublicRoute>} />
           <Route path="/news/:slug" element={<PublicRoute><NewsDetailPage /></PublicRoute>} />
           <Route path="/get-involved" element={<PublicRoute><GetInvolvedPage /></PublicRoute>} />
-          <Route
-            path="/application-status"
-            element={<PublicRoute><ApplicationStatusPage /></PublicRoute>}
-          />
           <Route path="/member" element={<MemberPortalPage />} />
           <Route path="/contact" element={<PublicRoute><ContactPage /></PublicRoute>} />
           <Route path="/attendance" element={<PublicRoute><AttendancePage /></PublicRoute>} />

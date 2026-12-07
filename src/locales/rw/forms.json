@@ -216,28 +216,6 @@
     "applicationId": "Nimero y'ubusabe: {{id}}",
     "nextSteps": "Ushobora gufunga uru rupapuro. Nta kwiyandikisha cyangwa kwinjira bisabwa."
   },
-  "applicationStatus": {
-    "kicker": "Gukurikirana ubusabe",
-    "title": "Reba imiterere y'ubusabe bwawe",
-    "subtitle": "Koresha nimero y'ubusabe n'imeyili wakoresheje mu gusaba kugira ngo ufungure ibiganiro byawe by'ibanga n'itsinda ry'ikigo.",
-    "reference": "Nimero y'ubusabe",
-    "referencePlaceholder": "Urugero: app-1a2b3c4d",
-    "email": "Imeyili yakoreshejwe mu busabe",
-    "open": "Fungura ibiganiro byanjye",
-    "opening": "Birimo gufungurwa...",
-    "error": "Ntitwabonye ubusabe buhuye n'iyo nimero n'iyo imeyili. Reba amakuru yombi wongere ugerageze.",
-    "back": "Koresha indi nimero",
-    "summaryTitle": "Ubusabe {{id}}",
-    "summaryDescription": "{{name}} · {{track}}",
-    "statusLabel": "Imiterere iriho",
-    "help": "Ibiganiro byawe ni ibanga kuri wowe n'itsinda ry'ikigo. Ushobora kugaruka hano igihe cyose ukoresheje iyo nimero n'iyo imeyili.",
-    "statuses": {
-      "pending": "Biracyasuzumwa",
-      "approved": "Byemejwe",
-      "needs_info": "Harakenewe andi makuru",
-      "declined": "Byanze"
-    }
-  },
   "onboarding": {
     "title": "Uzuza umwirondoro wawe",
     "description": "Uzuza amakuru yose asabwa mbere yo gufungura ibiro byawe. Umwirondoro wawe uguma wihariye keretse uhisemo kuwusangiza abandi.",

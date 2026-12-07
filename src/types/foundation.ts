@@ -347,25 +347,6 @@ export interface MembershipApplication {
   linkedMemberId?: string;
 }
 
-export interface ApplicationChatMessage {
-  id: string;
-  applicationId: string;
-  sender: 'applicant' | 'admin';
-  senderName: string;
-  body: string;
-  createdAt: string;
-  readByApplicantAt?: string;
-  readByAdminAt?: string;
-}
-
-export interface ApplicationChatSummary {
-  id: string;
-  fullName: string;
-  track: InvolvementTrack;
-  status: ApplicationStatus;
-  submittedAt: string;
-}
-
 export interface MemberAttendanceRecord {
   id?: string;
   meetingTitle?: string;

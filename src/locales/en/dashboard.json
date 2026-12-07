@@ -248,11 +248,6 @@
     },
     "contactApplicantEmail": "Email applicant",
     "contactApplicantPhone": "Call applicant",
-    "chat": {
-      "open": "Message applicant",
-      "title": "Applicant conversation",
-      "description": "Reply to {{name}} in real time. Messages are also emailed when notifications are configured."
-    },
     "requestInfo": "Request Info",
     "decline": "Decline",
     "createNew": "Create New",

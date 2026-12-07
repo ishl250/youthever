@@ -38,9 +38,7 @@
       "description": "Account creation, secure sign-in, and profile completion now happen inside the member portal. Once your profile is complete, you will go straight to your dashboard.",
       "createAccount": "Create secure account",
       "signIn": "Sign in",
-      "profileNote": "Already registered? Sign in to finish your profile and open your dashboard.",
-      "alreadyApplied": "Submitted a membership or mentorship application before?",
-      "checkStatus": "Check application status"
+      "profileNote": "Already registered? Sign in to finish your profile and open your dashboard."
     },
     "supportTitle": "Support the Foundation",
     "supportDescription": "We welcome ethical institutional grants, library learning resources, mentorship hours, and in-kind technical equipment. Contact our governance desk to establish a transparent partnership agreement.",

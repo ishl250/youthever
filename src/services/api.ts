@@ -2,8 +2,6 @@ import type {
   AdminPermission,
   AdminRole,
   AdminUser,
-  ApplicationChatMessage,
-  ApplicationChatSummary,
   AuditLogEntry,
   CmsPage,
   ContactInquiry,
@@ -171,29 +169,12 @@ export const publicApi = {
       'id' | 'status' | 'submittedAt' | 'reviewNotes' | 'reviewedAt'
     >
   ) =>
-    apiRequest<{ id: string; status: string; applicantToken: string }>(
+    apiRequest<{ id: string; status: string }>(
       '/api/membership/apply',
       {
         method: 'POST',
         body: JSON.stringify(payload),
       }
-    ),
-  accessApplicationChat: (payload: { id: string; email: string }) =>
-    apiRequest<{ applicantToken: string; application: ApplicationChatSummary }>(
-      '/api/public/applications/access',
-      { method: 'POST', body: JSON.stringify(payload) }
-    ),
-  getApplicationMessages: (applicationId: string, applicantToken: string) =>
-    apiRequest<{ messages: ApplicationChatMessage[]; application: ApplicationChatSummary }>(
-      `/api/public/applications/${encodeURIComponent(applicationId)}/messages`,
-      {},
-      applicantToken
-    ),
-  sendApplicationMessage: (applicationId: string, applicantToken: string, body: string) =>
-    apiRequest<ApplicationChatMessage>(
-      `/api/public/applications/${encodeURIComponent(applicationId)}/messages`,
-      { method: 'POST', body: JSON.stringify({ body }) },
-      applicantToken
     ),
 };
 
@@ -403,18 +384,6 @@ export const adminApi = {
     apiRequest<MembershipApplication>(
       `/api/admin/applications/${id}`,
       { method: 'PATCH', body: JSON.stringify(payload) },
-      token
-    ),
-  getApplicationMessages: (token: string | null, id: string) =>
-    apiRequest<{ messages: ApplicationChatMessage[] }>(
-      `/api/admin/applications/${encodeURIComponent(id)}/messages`,
-      {},
-      token
-    ),
-  sendApplicationMessage: (token: string | null, id: string, body: string) =>
-    apiRequest<ApplicationChatMessage>(
-      `/api/admin/applications/${encodeURIComponent(id)}/messages`,
-      { method: 'POST', body: JSON.stringify({ body }) },
       token
     ),
   updateMemberAdmin: (
