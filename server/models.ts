@@ -45,7 +45,7 @@ const adminSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     failedLoginAttempts: { type: Number, default: 0, select: false },
     lockedUntil: { type: Date, select: false },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     lastLoginAt: { type: String },
   },
   jsonOptions
@@ -58,7 +58,7 @@ const adminRoleSchema = new Schema(
     description: { type: String, default: '', trim: true },
     permissions: { type: [String], default: [] },
     isSystem: { type: Boolean, default: false },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -203,7 +203,7 @@ const memberSchema = new Schema(
     passwordHash: { type: String, default: null, select: false },
     failedLoginAttempts: { type: Number, default: 0, select: false },
     lockedUntil: { type: Date, select: false },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
     lastLoginAt: { type: String },
     registeredAt: { type: String },
@@ -287,7 +287,7 @@ const projectSchema = new Schema(
     verified: { type: Boolean, default: false },
     imageUrl: { type: String, default: '' },
     imageCaption: { type: localizedSchema, required: true },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -311,7 +311,7 @@ const newsSchema = new Schema(
     status: { type: String, enum: ['published', 'draft', 'archived'], default: 'draft' },
     imageUrl: { type: String, default: '' },
     imageCaption: { type: localizedSchema, required: true },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -334,9 +334,10 @@ const opportunitySchema = new Schema(
     description: { type: localizedSchema, required: true },
     requirements: { type: localizedListSchema, default: () => ({}) },
     applicationUrl: { type: String },
+    imageUrl: { type: String, default: '' },
     internalApply: { type: Boolean, default: true },
     status: { type: String, enum: ['open', 'closed', 'draft'], default: 'open' },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -355,7 +356,7 @@ const partnerSchema = new Schema(
     },
     websiteUrl: { type: String },
     logoUrl: { type: String },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -375,7 +376,7 @@ const mediaSchema = new Schema(
       default: 'community',
     },
     isRepresentative: { type: Boolean, default: false },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     uploadedBy: { type: String },
   },
   jsonOptions
@@ -392,7 +393,7 @@ const teamUnitSchema = new Schema(
     targetRoute: { type: String, default: '/contact' },
     sortOrder: { type: Number, default: 0 },
     active: { type: Boolean, default: true, index: true },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     updatedAt: { type: String },
   },
   jsonOptions
@@ -468,7 +469,7 @@ const inquirySchema = new Schema(
     subject: { type: String, required: true },
     message: { type: String, required: true },
     status: { type: String, enum: ['new', 'reviewed', 'responded'], default: 'new', index: true },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
     respondedAt: { type: String },
     dedupeKey: { type: String, unique: true, sparse: true, index: true, select: false },
   },
@@ -542,7 +543,7 @@ const opportunityApplicationSchema = new Schema(
     memberId: { type: String, required: true, index: true },
     opportunityId: { type: String, required: true, index: true },
     status: { type: String, enum: ['submitted'], default: 'submitted' },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
   },
   jsonOptions
 );
@@ -557,7 +558,7 @@ const meetingSchema = new Schema(
     location: { type: String, required: true, trim: true },
     description: { type: String, default: '', trim: true },
     status: { type: String, enum: ['scheduled', 'completed', 'cancelled'], default: 'scheduled', index: true },
-    createdAt: { type: String, required: true },
+    createdAt: { type: String, required: true, default: () => new Date().toISOString() },
   },
   jsonOptions
 );

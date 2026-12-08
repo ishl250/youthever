@@ -190,15 +190,19 @@
     },
     "attendanceReport": {
       "title": "Meeting Attendance Report",
+      "managerDescription": "Create meetings, filter attendance reports by meeting or date, and export them.",
       "attendanceCount": "Attendance ({{count}})",
       "id": "YETF ID",
       "meetingId": "Meeting ID",
+      "allMeetings": "All meetings",
+      "meetingFilter": "Meeting: {{meeting}}",
       "date": "Date",
       "submitted": "Submitted",
       "actions": "Actions",
       "any": "Any",
       "dateFilter": "Date filter: {{from}} to {{to}}",
       "totalAttendees": "Total attendees: {{count}}",
+      "noRecordsMatch": "No attendance records match the selected meeting and dates.",
       "pageFooter": "Youth Ever Taskforce Foundation - Page {{page}}"
     },
     "imageUpload": {
@@ -206,6 +210,7 @@
       "program": "Program image",
       "project": "Project image",
       "article": "Article image",
+      "opportunity": "Opportunity image",
       "partnerLogo": "Partner logo",
       "media": "Media image",
       "upload": "Upload from computer",

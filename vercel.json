@@ -12,6 +12,17 @@
       "dest": "https://youthevertaskforce.onrender.com/api/public/share/news/$1"
     },
     {
+      "src": "^/opportunities/([^/]+)$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "[Ff]acebookexternalhit|[Ff]acebot|[Tt]witterbot|[Ll]inked[Ii]n[Bb]ot|[Ww]hats[Aa]pp|[Tt]elegram[Bb]ot|[Ss]lackbot|[Dd]iscordbot|[Pp]interestbot|[Gg]ooglebot|[Bb]ingbot|[Ss]kype[Uu]ri[Pp]review|[Aa]pplebot|[Rr]edditbot"
+        }
+      ],
+      "dest": "https://youthevertaskforce.onrender.com/api/public/share/opportunities/$1"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "https://youthevertaskforce.onrender.com/api/$1"
     },

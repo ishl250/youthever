@@ -339,6 +339,7 @@ export const opportunityCreateSchema = z.object({
   description: localizedTextSchema.default({ en: '', rw: '' }),
   requirements: localizedListSchema.default({ en: [], rw: [] }),
   applicationUrl: z.string().trim().optional(),
+  imageUrl: z.string().trim().default(''),
   internalApply: z.boolean().default(true),
   status: z.enum(['open', 'closed', 'draft']).default('open'),
 });

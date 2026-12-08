@@ -21,7 +21,7 @@ export function AdminLoginPage() {
   const { adminToken, adminRestoring, setAdminSession } = useAuth();
   const [status, setStatus] = useState<AdminAuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
-  const [statusError, setStatusError] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [statusRetryCount, setStatusRetryCount] = useState(0);
 
@@ -45,7 +45,7 @@ export function AdminLoginPage() {
       .then((res) => {
         if (cancelled) return;
         setStatus(res);
-        setStatusError(false);
+        setStatusError(null);
         if (res.authenticated && res.user) {
           setAdminSession(adminToken || COOKIE_SESSION_SENTINEL, res.user);
           navigate('/admin/dashboard', { replace: true });
@@ -54,7 +54,7 @@ export function AdminLoginPage() {
       .catch((error: unknown) => {
         if (cancelled) return;
         console.error('Unable to verify administrator setup.', error);
-        setStatusError(true);
+        setStatusError(error instanceof Error ? error.message : t('dashboard:admin.apiUnavailableDescription'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -169,6 +169,11 @@ export function AdminLoginPage() {
             ) : statusError ? (
               <div role="alert" className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
                 <p>{t('dashboard:admin.apiUnavailableDescription')}</p>
+                {statusError && statusError !== t('dashboard:admin.apiUnavailableDescription') && (
+                  <p className="break-words rounded-md bg-white/70 px-3 py-2 text-xs text-[#7F1D1D]">
+                    {statusError}
+                  </p>
+                )}
                 <Button
                   type="button"
                   variant="outline"

@@ -862,6 +862,8 @@ export function AdminOpportunitiesManager() {
   const [requirementsEn, setRequirementsEn] = useState('');
   const [requirementsRw, setRequirementsRw] = useState('');
   const [applicationUrl, setApplicationUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
   const [internalApply, setInternalApply] = useState(true);
   const [category, setCategory] = useState<OpportunityCategory>('training');
   const [status, setStatus] = useState<Opportunity['status']>('open');
@@ -882,6 +884,7 @@ export function AdminOpportunitiesManager() {
     setRequirementsEn(opp?.requirements.en.join('\n') || '');
     setRequirementsRw(opp?.requirements.rw.join('\n') || '');
     setApplicationUrl(opp?.applicationUrl || '');
+    setImageUrl(opp?.imageUrl || '');
     setInternalApply(opp?.internalApply ?? true);
     setCategory(opp?.category || 'training');
     setStatus(opp?.status || 'open');
@@ -889,7 +892,7 @@ export function AdminOpportunitiesManager() {
   };
 
   const handleSave = async () => {
-    if (!adminToken) return;
+    if (!adminToken || imageUploading) return;
     if (!titleEn.trim()) {
       toast.error('Please enter an English opportunity title.');
       return;
@@ -908,6 +911,7 @@ export function AdminOpportunitiesManager() {
         rw: requirementsRw.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
       },
       applicationUrl: applicationUrl.trim() || undefined,
+      imageUrl,
       internalApply,
       category,
       status,
@@ -1017,6 +1021,13 @@ export function AdminOpportunitiesManager() {
               <Textarea rows={3} value={requirementsRw} onChange={(e) => setRequirementsRw(e.target.value)} />
             </TabsContent>
           </Tabs>
+          <CloudinaryImageInput
+            token={adminToken}
+            value={imageUrl}
+            onChange={setImageUrl}
+            onUploadingChange={setImageUploading}
+            label={t('dashboard:admin.imageUpload.opportunity')}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <Input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organization" />
             <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
@@ -1052,7 +1063,7 @@ export function AdminOpportunitiesManager() {
                 <SelectItem value="draft">Draft</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handleSave} disabled={saving}>
+            <Button onClick={handleSave} disabled={saving || imageUploading}>
               {saving ? t('common:submitting') : status === 'draft' ? 'Save draft' : status === 'open' ? 'Publish opportunity' : 'Save changes'}
             </Button>
           </div>

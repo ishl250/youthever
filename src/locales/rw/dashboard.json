@@ -190,15 +190,19 @@
     },
     "attendanceReport": {
       "title": "Raporo y'Abitabiriye Inama",
+      "managerDescription": "Kora inama, yungurura raporo z'imyitabire ukurikije inama cyangwa itariki, uzikuremo.",
       "attendanceCount": "Abitabiriye inama ({{count}})",
       "id": "Nimero ya YETF",
       "meetingId": "Nimero y'inama",
+      "allMeetings": "Inama zose",
+      "meetingFilter": "Inama: {{meeting}}",
       "date": "Itariki",
       "submitted": "Igihe byoherejwe",
       "actions": "Ibikorwa",
       "any": "Igihe icyo ari cyo cyose",
       "dateFilter": "Akayunguruzo k'itariki: {{from}} kugeza {{to}}",
       "totalAttendees": "Abitabiriye bose: {{count}}",
+      "noRecordsMatch": "Nta myitabire ihuye n'inama n'amatariki wahisemo.",
       "pageFooter": "Youth Ever Taskforce Foundation - Urupapuro {{page}}"
     },
     "imageUpload": {
@@ -206,6 +210,7 @@
       "program": "Ifoto ya gahunda",
       "project": "Ifoto y'umushinga",
       "article": "Ifoto y'inkuru",
+      "opportunity": "Ifoto y'amahirwe",
       "partnerLogo": "Ikirangantego cy'umufatanyabikorwa",
       "media": "Ifoto y'ububiko",
       "upload": "Shyiraho ifoto uhereye muri mudasobwa",

@@ -1,15 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
   ArrowRight,
   Award,
   BriefcaseBusiness,
@@ -28,6 +19,7 @@ import { PageHero } from '@/src/components/sections/PageHero';
 import { SectionHeading } from '@/src/components/sections/SectionHeading';
 import { CTASection } from '@/src/components/sections/CTASection';
 import { TestimonialCard } from '@/src/components/cards/TestimonialCard';
+import { RegistryBarChart } from '@/src/components/charts/RegistryBarChart';
 import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { Button } from '@/src/components/ui/button';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
@@ -52,12 +44,29 @@ const IMPACT_PILLARS: PillarId[] = [
 ];
 const ROADMAP_ICONS = [Database, HeartHandshake, ShieldCheck, Lightbulb, Award] as const;
 
+function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+function safeCount(value: unknown): number {
+  const numeric = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(numeric) ? Math.max(0, Math.floor(numeric)) : 0;
+}
+
 export function ImpactPage() {
   const { t, i18n } = useTranslation(['impact', 'navigation', 'programs', 'home', 'common']);
   const lang = (i18n.language === 'rw' ? 'rw' : 'en') as Language;
   const { data } = usePublicBootstrap();
-  const impactPage = data?.pages.find(
-    (page) => page.slug === 'impact' && page.status === 'published'
+  const pages = asArray<NonNullable<typeof data>['pages'][number]>(data?.pages);
+  const projects = asArray<NonNullable<typeof data>['projects'][number]>(data?.projects);
+  const programs = asArray<NonNullable<typeof data>['programs'][number]>(data?.programs);
+  const media = asArray<NonNullable<typeof data>['media'][number]>(data?.media);
+  const publicMembers = asArray<NonNullable<typeof data>['publicMembers'][number]>(
+    data?.publicMembers
+  );
+  const stats = data?.stats;
+  const impactPage = pages.find(
+    (page) => page?.slug === 'impact' && page?.status === 'published'
   );
   const localizedImpactText = (value: { en: string; rw: string } | undefined) =>
     value?.[lang]?.trim() || '';
@@ -71,38 +80,36 @@ export function ImpactPage() {
       t('impact:subtitle'),
   });
 
-  const stats = data?.stats;
-  const projects = data?.projects || [];
-  const programs = data?.programs || [];
-  const media = data?.media || [];
-  const publicMembers = data?.publicMembers || [];
   const showcaseItems = buildImpactShowcaseItems(projects, programs, 6);
   const approvedPrograms = filterApprovedPublicPrograms(programs, 'all');
   const roadmapItems = IMPACT_PILLARS.map((pillarId, index) => ({
     pillarId,
     icon: ROADMAP_ICONS[index],
     recordCount:
-      projects.filter((project) => project.verified && project.pillarId === pillarId).length +
+      projects.filter((project) => project?.verified && project.pillarId === pillarId).length +
       approvedPrograms.filter((program) => program.pillarId === pillarId).length,
   }));
 
-  const annualReports = t('impact:annualReports', { returnObjects: true }) as Array<{
+  const annualReports = asArray<{
     year: string;
     title: string;
     status: string;
     summary: string;
-  }>;
-  const defaultQuotes = t('home:stories.defaultQuotes', { returnObjects: true }) as Array<{
+  }>(t('impact:annualReports', { returnObjects: true }));
+  const defaultQuotes = asArray<{
     quote: string;
     name: string;
     role: string;
     context: string;
-  }>;
+  }>(t('home:stories.defaultQuotes', { returnObjects: true }));
 
-  const totalVerifiedRecords =
-    (stats?.verifiedProjectsCount || projects.filter((p) => p.verified).length) +
-    ((stats?.approvedActiveProgramsCount || 0) + (stats?.approvedUpcomingProgramsCount || 0) ||
-      showcaseItems.filter((s) => s.kind === 'program').length);
+  const approvedProgramCount =
+    safeCount(stats?.approvedActiveProgramsCount) +
+    safeCount(stats?.approvedUpcomingProgramsCount);
+  const verifiedProjectCount = safeCount(
+    stats?.verifiedProjectsCount ?? projects.filter((project) => project?.verified).length
+  );
+  const totalVerifiedRecords = verifiedProjectCount + approvedProgramCount;
 
   const verifiedStats = [
     {
@@ -112,40 +119,41 @@ export function ImpactPage() {
     },
     {
       label: t('home:impactSection.statLabels.approvedPrograms'),
-      value: formatNumber(
-        (stats?.approvedActiveProgramsCount || 0) + (stats?.approvedUpcomingProgramsCount || 0),
-        lang
-      ),
+      value: formatNumber(approvedProgramCount, lang),
       icon: GraduationCap,
     },
     {
       label: t('home:impactSection.statLabels.verifiedProjects'),
-      value: formatNumber(stats?.verifiedProjectsCount || 0, lang),
+      value: formatNumber(verifiedProjectCount, lang),
       icon: Award,
     },
     {
       label: t('home:impactSection.statLabels.openOpportunities'),
-      value: formatNumber(stats?.openOpportunitiesCount || 0, lang),
+      value: formatNumber(safeCount(stats?.openOpportunitiesCount), lang),
       icon: BriefcaseBusiness,
     },
   ];
 
   const chartData = [
     {
-      name: t('impact:chartSeries.approvedPrograms'),
-      count: (stats?.approvedActiveProgramsCount || 0) + (stats?.approvedUpcomingProgramsCount || 0),
+      label: t('impact:chartSeries.approvedPrograms'),
+      count: approvedProgramCount,
+      color: '#174B3A',
     },
     {
-      name: t('impact:chartSeries.verifiedProjects'),
-      count: stats?.verifiedProjectsCount || 0,
+      label: t('impact:chartSeries.verifiedProjects'),
+      count: verifiedProjectCount,
+      color: '#216650',
     },
     {
-      name: t('impact:chartSeries.publishedNews'),
-      count: stats?.publishedNewsCount || 0,
+      label: t('impact:chartSeries.publishedNews'),
+      count: safeCount(stats?.publishedNewsCount),
+      color: '#2BC46F',
     },
     {
-      name: t('impact:chartSeries.openOpportunities'),
-      count: stats?.openOpportunitiesCount || 0,
+      label: t('impact:chartSeries.openOpportunities'),
+      count: safeCount(stats?.openOpportunitiesCount),
+      color: '#3DDC84',
     },
   ];
 
@@ -369,7 +377,7 @@ export function ImpactPage() {
                     {t(`navigation:pillars.${pillarId}`)}
                   </h3>
                   <p className="mt-2 text-sm leading-6 text-[#4B5A52]">
-                    {t(`programs:pillars.${pillarId}.summary`)}
+                    {t(`programs:whatWeDo.pillars.${pillarId}.summary`)}
                   </p>
                   <div className="mt-5 flex items-center gap-2 border-t border-[#E6EDE8] pt-4 text-xs font-semibold text-[#4B5A52]">
                     <span className="font-display text-xl font-extrabold tabular-nums text-[#174B3A]">
@@ -421,32 +429,15 @@ export function ImpactPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#DDE7E0] bg-white text-[#0B100D] p-6 sm:p-8">
-            <div className="mb-6">
-              <h3 className="font-display text-xl font-extrabold text-[#0B100D]">
-                {t('impact:chartTitle')}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#4B5A52] mt-1">{t('impact:chartSubtitle')}</p>
-            </div>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE7" />
-                  <XAxis dataKey="name" tick={{ fill: '#4B5A52', fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#4B5A52', fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderColor: '#DDE7E0',
-                      borderRadius: '10px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" fill="#174B3A" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+          <RegistryBarChart
+            data={chartData}
+            language={lang}
+            title={t('impact:chartTitle')}
+            subtitle={t('impact:chartSubtitle')}
+            liveLabel={t('impact:chartLive')}
+            totalLabel={t('impact:chartTotal')}
+            shareLabel={t('impact:chartScale')}
+          />
         </div>
       </section>
 
@@ -535,17 +526,22 @@ export function ImpactPage() {
                 {t('impact:sections.achievements')}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {publicMembers.map((m) => (
-                  <div key={m.id} className="rounded-2xl border border-[#DDE7E0] bg-white p-6">
-                    <div className="font-display font-extrabold text-[#174B3A]">{m.fullName}</div>
-                    <div className="text-xs text-[#4B5A52] mt-0.5">
-                      {m.headline} · {m.district}
+                {publicMembers.map((m) => {
+                  const memberSkills = asArray<string>(m.skills).filter(
+                    (skill): skill is string => typeof skill === 'string' && skill.trim().length > 0
+                  );
+                  return (
+                    <div key={m.id} className="rounded-2xl border border-[#DDE7E0] bg-white p-6">
+                      <div className="font-display font-extrabold text-[#174B3A]">{m.fullName}</div>
+                      <div className="text-xs text-[#4B5A52] mt-0.5">
+                        {m.headline} A� {m.district}
+                      </div>
+                      {memberSkills.length > 0 && (
+                        <p className="mt-3 text-xs text-[#0B100D]">{memberSkills.join(' A� ')}</p>
+                      )}
                     </div>
-                    {m.skills && m.skills.length > 0 && (
-                      <p className="mt-3 text-xs text-[#0B100D]">{m.skills.join(' · ')}</p>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

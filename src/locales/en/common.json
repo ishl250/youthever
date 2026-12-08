@@ -57,5 +57,46 @@
     "termsTitle": "Terms of Use",
     "dataProtectionTitle": "Data Protection Policy",
     "lastUpdated": "Last reviewed: November 2026"
+  },
+  "systemPages": {
+    "brandNote": "Official institutional website",
+    "secureNote": "You are viewing the official Youth Ever Taskforce Foundation website.",
+    "error": {
+      "kicker": "Unexpected interruption",
+      "title": "This page could not finish loading",
+      "description": "A temporary display problem stopped this view from rendering. Your information is safe. Retry the view, or return home if the problem continues.",
+      "retry": "Retry view",
+      "reload": "Reload page",
+      "home": "Go to homepage",
+      "tip1": "Your data has not been lost.",
+      "tip2": "If this keeps happening, reload the page to receive the latest application version.",
+      "reference": "Reference"
+    },
+    "notFound": {
+      "kicker": "Page not found",
+      "title": "We could not find that page",
+      "description": "The link may be outdated, mistyped, or the page may have moved. Use the links below to continue exploring our work.",
+      "home": "Back to homepage",
+      "opportunities": "Browse opportunities",
+      "contact": "Contact the foundation",
+      "tip1": "Check the address for spelling errors.",
+      "tip2": "Use the main menu to find programs, news, and opportunities.",
+      "footnote": "Requested address: {{path}}"
+    },
+    "offline": {
+      "status": "No internet connection",
+      "kicker": "You are offline",
+      "title": "Reconnect to continue",
+      "description": "Your device is not connected to the internet. Check your Wi-Fi or mobile data, then retry. Any form text on this screen remains in your browser.",
+      "retry": "Try again",
+      "back": "Return to previous page",
+      "tip1": "Check Wi-Fi or mobile data.",
+      "tip2": "Move to an area with a stronger signal.",
+      "tip3": "Your saved form progress is not submitted yet.",
+      "restoredTitle": "Connection restored",
+      "restoredDescription": "You are back online.",
+      "noticeTitle": "You are offline",
+      "noticeDescription": "Some content may not be available until your connection returns."
+    }
   }
 }

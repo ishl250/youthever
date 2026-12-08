@@ -50,6 +50,9 @@ const AttendancePage = lazy(() =>
 const LegalPage = lazy(() =>
   import('@/src/pages/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
+const NotFoundPage = lazy(() =>
+  import('@/src/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 const MemberPortalPage = lazy(() =>
   import('@/src/features/membership/MemberPortalPage').then((m) => ({ default: m.MemberPortalPage }))
 );
@@ -254,7 +257,7 @@ export function AppRouter() {
           <Route path="/admin/partners" element={<AdminRoute permission="partners.manage"><AdminPartnersManager /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute permission="settings.manage"><AdminSettingsManager /></AdminRoute>} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

@@ -91,11 +91,20 @@ async function apiRequest<T>(
     }
   }
 
-  const res = await fetch(apiUrl(path), {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path), {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the API server. Check your internet connection and try again shortly.',
+      0,
+      'NETWORK_ERROR'
+    );
+  }
   const text = await res.text();
   let json: unknown;
   if (text) {

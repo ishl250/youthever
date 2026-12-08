@@ -72,6 +72,21 @@ export function AdminMeetingsManager() {
     }
   }, [data?.meetings.length, meetingDate]);
 
+  useEffect(() => {
+    setAttendancePage(1);
+  }, [selectedMeeting, fromDate, toDate]);
+
+  const selectedMeetingRecord = (data?.meetings || []).find(
+    (meeting) => meeting.id === selectedMeeting
+  );
+  const reportMeetingLabel =
+    selectedMeeting === 'all'
+      ? t('dashboard:admin.attendanceReport.allMeetings')
+      : selectedMeetingRecord
+        ? `${selectedMeetingRecord.title} (${selectedMeetingRecord.meetingDate})`
+        : selectedMeeting;
+  const reportMeetingFileName = selectedMeeting === 'all' ? 'all-meetings' : `meeting-${selectedMeeting}`;
+
   const filteredAttendance = useMemo(() => {
     return (data?.attendance || []).filter((record) => {
       if (selectedMeeting !== 'all' && record.meetingId !== selectedMeeting) return false;
@@ -172,7 +187,7 @@ export function AdminMeetingsManager() {
 
   const exportExcel = async () => {
     if (!filteredAttendance.length) {
-      toast.error('No attendance records match the selected dates');
+      toast.error(t('dashboard:admin.attendanceReport.noRecordsMatch'));
       return;
     }
     const XLSX = await import('xlsx');
@@ -190,13 +205,13 @@ export function AdminMeetingsManager() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, 'Attendance');
     const dateRange = `${fromDate || 'all'}-${toDate || 'all'}`;
-    XLSX.writeFile(workbook, `YETF-attendance-${dateRange}.xlsx`);
+    XLSX.writeFile(workbook, `YETF-attendance-${reportMeetingFileName}-${dateRange}.xlsx`);
     toast.success('Excel report downloaded');
   };
 
   const exportPdf = async () => {
     if (!filteredAttendance.length) {
-      toast.error('No attendance records match the selected dates');
+      toast.error(t('dashboard:admin.attendanceReport.noRecordsMatch'));
       return;
     }
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
@@ -214,23 +229,28 @@ export function AdminMeetingsManager() {
     pdf.setFont('helvetica', 'normal');
     pdf.text(t('dashboard:admin.attendanceReport.title'), 34, 22);
     pdf.text(
+      t('dashboard:admin.attendanceReport.meetingFilter', { meeting: reportMeetingLabel }),
+      34,
+      29
+    );
+    pdf.text(
       t('dashboard:admin.attendanceReport.dateFilter', {
         from: fromDate || t('dashboard:admin.attendanceReport.any'),
         to: toDate || t('dashboard:admin.attendanceReport.any'),
       }),
       34,
-      29
+      36
     );
     pdf.text(
       t('dashboard:admin.attendanceReport.totalAttendees', {
         count: filteredAttendance.length,
       }),
       34,
-      36
+      43
     );
 
     autoTable(pdf, {
-      startY: 42,
+      startY: 49,
       head: [[
         t('dashboard:admin.attendanceReport.id'),
         t('forms:attendance.fullName'),
@@ -275,7 +295,9 @@ export function AdminMeetingsManager() {
         );
       },
     });
-    pdf.save(`YETF-attendance-${fromDate || 'all'}-${toDate || 'all'}.pdf`);
+    pdf.save(
+      `YETF-attendance-${reportMeetingFileName}-${fromDate || 'all'}-${toDate || 'all'}.pdf`
+    );
     toast.success('PDF report downloaded');
   };
 
@@ -286,7 +308,9 @@ export function AdminMeetingsManager() {
           <h1 className="font-display text-2xl font-bold text-[#0B100D]">
             {t('dashboard:admin.nav.meetings')}
           </h1>
-          <p className="mt-1 text-sm text-[#4B5A52]">Create meetings, view attendance, filter by date, and export reports.</p>
+          <p className="mt-1 text-sm text-[#4B5A52]">
+            {t('dashboard:admin.attendanceReport.managerDescription')}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => void exportPdf()}>
@@ -485,7 +509,7 @@ export function AdminMeetingsManager() {
             ))}
             {!filteredAttendance.length && (
               <p className="py-8 text-center text-base text-[#4B5A52]">
-                No attendance records match the selected filters.
+                {t('dashboard:admin.attendanceReport.noRecordsMatch')}
               </p>
             )}
           </div>
@@ -534,7 +558,7 @@ export function AdminMeetingsManager() {
                 {!filteredAttendance.length && (
                   <tr>
                     <td colSpan={9} className="py-8 text-center text-base text-[#4B5A52]">
-                      No attendance records match the selected filters.
+                      {t('dashboard:admin.attendanceReport.noRecordsMatch')}
                     </td>
                   </tr>
                 )}

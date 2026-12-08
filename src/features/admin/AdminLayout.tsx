@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,7 +22,7 @@ import { Button } from '@/src/components/ui/button';
 import { PageLoader } from '@/src/components/ui/PageLoader';
 import { LanguageSwitcher } from '@/src/components/navigation/LanguageSwitcher';
 import { useAuth } from '@/src/app/authContext';
-import { adminApi } from '@/src/services/api';
+import { adminApi, ApiError } from '@/src/services/api';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { cn } from '@/src/lib/utils';
 import type { AdminPermission } from '@/src/types/foundation';
@@ -32,6 +32,13 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { adminToken, adminUser, adminRestoring, setAdminSession, canAdmin } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { data, isLoading, isError, error, refetch } = useAdminOverview();
+  const unauthorized = isError && error instanceof ApiError && error.status === 401;
+
+  useEffect(() => {
+    if (unauthorized) {
+      setAdminSession(null, null);
+    }
+  }, [unauthorized]);
 
   if (adminRestoring) {
     return (
@@ -42,7 +49,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!adminToken) {
+  if (!adminToken || unauthorized) {
     return <Navigate to="/admin/login" replace />;
   }
 

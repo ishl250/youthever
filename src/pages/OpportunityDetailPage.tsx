@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, MapPin } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, MapPin, Share2 } from 'lucide-react';
 import { PageHero } from '@/src/components/sections/PageHero';
 import { Button } from '@/src/components/ui/button';
+import { ResponsiveImage } from '@/src/components/ui/ResponsiveImage';
 import { useAuth } from '@/src/app/authContext';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
@@ -25,7 +26,12 @@ export function OpportunityDetailPage() {
   const title = opp ? getLocalizedText(opp.title, lang) : t('navigation:opportunities');
   const summary = opp ? getLocalizedText(opp.summary, lang) : '';
 
-  useDocumentMeta({ title, description: summary });
+  useDocumentMeta({
+    title,
+    description: summary,
+    imageUrl: opp?.imageUrl,
+    imageAlt: title,
+  });
 
   if (!opp) {
     return (
@@ -43,6 +49,24 @@ export function OpportunityDetailPage() {
     : opp.requirements?.en || [];
 
   const alreadyApplied = Boolean(memberProfile?.appliedOpportunityIds.includes(opp.id));
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text: summary, url: shareUrl });
+        return;
+      } catch {
+        // Fall back to copying the link when the native share sheet is dismissed.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success(t('common:linkCopied'));
+    } catch {
+      toast.info(shareUrl);
+    }
+  };
 
   const handleMemberApply = async () => {
     if (!memberToken) return;
@@ -73,6 +97,17 @@ export function OpportunityDetailPage() {
       <section className="py-12 lg:py-16 bg-[#F6F8F5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-8 space-y-6">
+            {opp.imageUrl && (
+              <div className="aspect-[16/9] overflow-hidden rounded-lg border border-[#DDE7E0] bg-[#E3EFE7]">
+                <ResponsiveImage
+                  src={opp.imageUrl}
+                  alt={title}
+                  fallbackTitle={title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+
             <div className="rounded-lg border border-[#DDE7E0] bg-white p-7 space-y-6">
               <p className="text-base text-[#0B100D] leading-relaxed whitespace-pre-line">
                 {getLocalizedText(opp.description, lang)}
@@ -104,6 +139,11 @@ export function OpportunityDetailPage() {
 
           <aside className="lg:col-span-4">
             <div className="rounded-lg border border-[#DDE7E0] bg-white p-6 space-y-5">
+              <Button type="button" variant="outline" size="sm" className="w-full" onClick={handleShare}>
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t('common:share')}</span>
+              </Button>
+
               <div className="space-y-3 text-sm">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#4B5A52]">

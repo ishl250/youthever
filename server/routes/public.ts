@@ -29,6 +29,7 @@ import {
   nowIso,
   parseOrThrow,
   sha256,
+  todayIso,
 } from '../http';
 import {
   createSession,
@@ -52,8 +53,9 @@ import { isAdminRegistrationOpen } from '../registration';
 import { ensureDefaultAdminRoles, getAdminPermissions } from '../roles';
 import { sanitizePublicMemberProfile } from '../../src/utils/cmsHelpers';
 import { renderNewsSharePage } from '../newsSharePage';
+import { renderOpportunitySharePage } from '../opportunitySharePage';
 import { getPublicSiteUrl } from '../siteUrl';
-import type { Language, MemberProfile, NewsArticle } from '../../src/types/foundation';
+import type { Language, MemberProfile, NewsArticle, Opportunity } from '../../src/types/foundation';
 
 const router = Router();
 
@@ -224,6 +226,24 @@ router.get(
   })
 );
 
+router.get(
+  '/api/public/share/opportunities/:slug',
+  asyncHandler(async (req, res) => {
+    const opportunity = await OpportunityModel.findOne({
+      slug: req.params.slug,
+      status: { $ne: 'draft' },
+    }).lean();
+    if (!opportunity) throw new HttpError(404, 'Opportunity not found');
+
+    const language: Language = req.query.lang === 'rw' ? 'rw' : 'en';
+    res
+      .set('Cache-Control', 'no-store')
+      .set('Vary', 'User-Agent')
+      .type('html')
+      .send(renderOpportunitySharePage(opportunity as Opportunity, language));
+  })
+);
+
 router.post(
   '/api/attendance/match',
   asyncHandler(async (req, res) => {
@@ -268,7 +288,8 @@ router.get(
   '/api/public/meetings',
   asyncHandler(async (_req, res) => {
     const meetings = await MeetingModel.find({
-      status: { $ne: 'cancelled' },
+      status: 'scheduled',
+      meetingDate: { $gte: todayIso() },
     }).sort({ meetingDate: -1, createdAt: -1 });
     res.json({ meetings });
   })
@@ -280,7 +301,8 @@ router.post(
     const payload = parseOrThrow(attendanceCreateSchema, req.body);
     const meeting = await MeetingModel.findOne({
       id: payload.meetingId,
-      status: { $ne: 'cancelled' },
+      status: 'scheduled',
+      meetingDate: { $gte: todayIso() },
     });
     if (!meeting) throw new HttpError(404, 'Meeting not found');
 

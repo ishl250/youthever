@@ -57,5 +57,46 @@
     "termsTitle": "Amategeko yo Gukoresha Urubuga",
     "dataProtectionTitle": "Politiki yo Kurinda Amakuru Bwite",
     "lastUpdated": "Byavuguruwe bwa nyuma: Ugushyingo 2026"
+  },
+  "systemPages": {
+    "brandNote": "Urubuga rwemewe rw'ikigo",
+    "secureNote": "Uri ku rubuga rwemewe rwa Youth Ever Taskforce Foundation.",
+    "error": {
+      "kicker": "Hari ikibazo kitunguranye",
+      "title": "Iyi paji ntiyashoboye kwuzura",
+      "description": "Hari ikibazo gito cyabujije iyi paji kwigaragaza. Amakuru yawe arinda. Ongera ugerageze, cyangwa subira ahabanza niba ikibazo gikomeje.",
+      "retry": "Ongera ugerageze",
+      "reload": "Vugurura paji",
+      "home": "Subira ahabanza",
+      "tip1": "Amakuru yawe ntiyabuze.",
+      "tip2": "Niba ibi bikomeje, vugurura paji kugira ngo ubone verisiyo nshya.",
+      "reference": "Kode"
+    },
+    "notFound": {
+      "kicker": "Paji ntabonetse",
+      "title": "Ntitwabashije kubona iyi paji",
+      "description": "Ihuza rishobora kuba rishaje cyangwa paji yimutse. Koresha amahuza ari hasi kugira ngo ukomeze urebe ibikorwa byacu.",
+      "home": "Subira ahabanza",
+      "opportunities": "Reba amahirwe",
+      "contact": "Twandikire",
+      "tip1": "Reba niba aho ujya hari ikosa mu myandikire.",
+      "tip2": "Koresha menu nyamukuru kubona gahunda, amakuru n'amahirwe.",
+      "footnote": "Aderesi wasabye: {{path}}"
+    },
+    "offline": {
+      "status": "Nta murandasi",
+      "kicker": "Nta murandasi uhari",
+      "title": "Ongera uhuze n'urubuga",
+      "description": "Igikoresho cyawe nticyahuze na murandasi. Reba Wi-Fi cyangwa data ya telefone, hanyuma ugerageze. Inyandiko wari wanditse iracyari muri mushakisha wawe.",
+      "retry": "Ongera ugerageze",
+      "back": "Subira ku paji ibanza",
+      "tip1": "Reba Wi-Fi cyangwa data ya telefone.",
+      "tip2": "Jya ahantu hari amakuru meza y'urugendo.",
+      "tip3": "Inyandiko wabitse ntabwo yatanze.",
+      "restoredTitle": "Uhuze n'urubuga byagarutse",
+      "restoredDescription": "Ubu uri kumurandasi.",
+      "noticeTitle": "Nta murandasi",
+      "noticeDescription": "Bimwe mu bikubiyemo ntibishobora kuboneka kugeza uhuze n'urubuga."
+    }
   }
 }

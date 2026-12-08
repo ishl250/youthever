@@ -134,6 +134,7 @@ export interface Opportunity {
   description: LocalizedText;
   requirements: { en: string[]; rw: string[] };
   applicationUrl?: string;
+  imageUrl?: string;
   internalApply: boolean;
   status: OpportunityStatus;
   createdAt: string;

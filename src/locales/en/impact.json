@@ -46,6 +46,9 @@
   ],
   "chartTitle": "Verified Platform Registry Breakdown",
   "chartSubtitle": "Live count of verified institutional records by operational category.",
+  "chartLive": "Live registry",
+  "chartTotal": "Verified records",
+  "chartScale": "Share",
   "chartSeries": {
     "approvedPrograms": "Approved Programs",
     "verifiedProjects": "Verified Projects",

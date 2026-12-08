@@ -46,6 +46,9 @@
   ],
   "chartTitle": "Imibare y'Ububiko Bwemejwe",
   "chartSubtitle": "Umubare nyakuri w'inyandiko zemejwe mu bubiko bw'ikigo.",
+  "chartLive": "Ububiko bugenda",
+  "chartTotal": "Inyandiko zemejwe",
+  "chartScale": "Umubare",
   "chartSeries": {
     "approvedPrograms": "Gahunda Zemejwe",
     "verifiedProjects": "Imishinga Yagenzuwe",
