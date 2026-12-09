@@ -25,6 +25,7 @@ import {
   ADMIN_CSRF_COOKIE,
   COOKIE_SESSION_SENTINEL,
   MEMBER_CSRF_COOKIE,
+  readCookie,
 } from '../lib/sessionCookies';
 
 export class ApiError extends Error {
@@ -41,7 +42,7 @@ export class ApiError extends Error {
 
 const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
-const RETRY_DELAYS_MS = [1000, 3000, 6000];
+const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000];
 
 function apiUrl(path: string): string {
   if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
@@ -50,18 +51,6 @@ function apiUrl(path: string): string {
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function readCookie(name: string): string | null {
-  if (typeof document === 'undefined') return null;
-  const prefix = `${name}=`;
-  for (const part of document.cookie.split(';')) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith(prefix)) {
-      return decodeURIComponent(trimmed.slice(prefix.length));
-    }
-  }
-  return null;
 }
 
 function csrfCookieForPath(path: string): string | null {

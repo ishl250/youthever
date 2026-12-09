@@ -2,7 +2,12 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { AdminPermission, MemberProfile } from '../types/foundation';
 import type { AdminSessionUserResponse } from '../services/api';
 import { adminApi, memberApi } from '../services/api';
-import { COOKIE_SESSION_SENTINEL } from '../lib/sessionCookies';
+import {
+  ADMIN_CSRF_COOKIE,
+  COOKIE_SESSION_SENTINEL,
+  MEMBER_CSRF_COOKIE,
+  readCookie,
+} from '../lib/sessionCookies';
 
 type AdminSessionUser = AdminSessionUserResponse;
 
@@ -32,32 +37,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    const restoreAdmin = Boolean(readCookie(ADMIN_CSRF_COOKIE));
+    const restoreMember = Boolean(readCookie(MEMBER_CSRF_COOKIE));
 
-    adminApi
-      .getAuthStatus()
-      .then((status) => {
-        if (!cancelled && status.authenticated && status.user) {
-          setAdminToken(COOKIE_SESSION_SENTINEL);
-          setAdminUser(status.user);
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!cancelled) setAdminRestoring(false);
-      });
+    if (restoreAdmin) {
+      adminApi
+        .getAuthStatus()
+        .then((status) => {
+          if (!cancelled && status.authenticated && status.user) {
+            setAdminToken(COOKIE_SESSION_SENTINEL);
+            setAdminUser(status.user);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!cancelled) setAdminRestoring(false);
+        });
+    } else {
+      setAdminRestoring(false);
+    }
 
-    memberApi
-      .getSession()
-      .then((result) => {
-        if (!cancelled && result.authenticated && result.member) {
-          setMemberToken(COOKIE_SESSION_SENTINEL);
-          setMemberProfile(result.member);
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!cancelled) setMemberRestoring(false);
-      });
+    if (restoreMember) {
+      memberApi
+        .getSession()
+        .then((result) => {
+          if (!cancelled && result.authenticated && result.member) {
+            setMemberToken(COOKIE_SESSION_SENTINEL);
+            setMemberProfile(result.member);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!cancelled) setMemberRestoring(false);
+        });
+    } else {
+      setMemberRestoring(false);
+    }
 
     return () => {
       cancelled = true;
