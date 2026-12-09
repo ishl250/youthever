@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yetf-shell-v2';
+const CACHE_NAME = 'yetf-shell-v3';
 const APP_SHELL = ['/', '/site.webmanifest', '/yetf-logo.svg', '/yetf-icon-192.png', '/yetf-icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -41,6 +41,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
+          if (self.navigator.onLine !== false) return Response.error();
           const cachedData = await caches.match(request);
           if (cachedData) return cachedData;
           return Response.error();

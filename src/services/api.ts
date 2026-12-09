@@ -42,7 +42,7 @@ export class ApiError extends Error {
 
 const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
-const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000];
+const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000, 30000];
 
 function apiUrl(path: string): string {
   if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
@@ -87,6 +87,7 @@ async function apiRequest<T>(
   }
 
   const retryableNetworkError = ['GET', 'HEAD', 'OPTIONS'].includes(method);
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
   const maxAttempts = RETRY_DELAYS_MS.length + 1;
 
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
@@ -98,7 +99,7 @@ async function apiRequest<T>(
         credentials: 'include',
       });
     } catch {
-      if (retryableNetworkError && attempt < RETRY_DELAYS_MS.length) {
+      if (retryableNetworkError && !isOffline && attempt < RETRY_DELAYS_MS.length) {
         await wait(RETRY_DELAYS_MS[attempt]);
         continue;
       }

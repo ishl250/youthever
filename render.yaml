@@ -10,6 +10,8 @@ services:
         value: production
       - key: APP_URL
         value: https://youthevertaskforce.onrender.com
+      - key: PUBLIC_SITE_URL
+        value: https://youthever.vercel.app
       - key: TRUST_PROXY
         value: "true"
       - key: ALLOWED_ORIGINS
