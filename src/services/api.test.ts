@@ -64,6 +64,23 @@ test('keeps structured API errors visible to callers', async () => {
   );
 });
 
+test('retries transient HTML 503 pages while a sleeping API wakes up', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) {
+      return new Response('<html><body>Render service waking up</body></html>', {
+        status: 503,
+        headers: { 'Content-Type': 'text/html' },
+      });
+    }
+    return Response.json({ status: 'ok' });
+  };
+
+  assert.deepEqual(await publicApi.getBootstrap(), { status: 'ok' });
+  assert.equal(calls, 2);
+});
+
 test('rejects empty successful API responses', async () => {
   globalThis.fetch = async () => new Response(null, { status: 200 });
 

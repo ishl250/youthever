@@ -165,7 +165,12 @@ export function AdminLoginPage() {
             </div>
 
             {loading ? (
-              <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
+              <div className="space-y-2 text-sm text-[#4B5A52]">
+                <p>{t('common:loading')}</p>
+                <p className="text-xs leading-relaxed text-[#6B7A72]">
+                  {t('dashboard:admin.wakingApi')}
+                </p>
+              </div>
             ) : statusError ? (
               <div role="alert" className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
                 <p>{t('dashboard:admin.apiUnavailableDescription')}</p>

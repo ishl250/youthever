@@ -40,10 +40,16 @@ export class ApiError extends Error {
 }
 
 const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
+const TRANSIENT_STATUSES = new Set([502, 503, 504]);
+const RETRY_DELAYS_MS = [1000, 3000, 6000];
 
 function apiUrl(path: string): string {
   if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path}`;
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function readCookie(name: string): string | null {
@@ -91,48 +97,80 @@ async function apiRequest<T>(
     }
   }
 
-  let res: Response;
-  try {
-    res = await fetch(apiUrl(path), {
-      ...options,
-      headers,
-      credentials: 'include',
-    });
-  } catch {
-    throw new ApiError(
-      'Unable to reach the API server. Check your internet connection and try again shortly.',
-      0,
-      'NETWORK_ERROR'
-    );
-  }
-  const text = await res.text();
-  let json: unknown;
-  if (text) {
+  const retryableNetworkError = ['GET', 'HEAD', 'OPTIONS'].includes(method);
+  const maxAttempts = RETRY_DELAYS_MS.length + 1;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let res: Response;
     try {
-      json = JSON.parse(text);
+      res = await fetch(apiUrl(path), {
+        ...options,
+        headers,
+        credentials: 'include',
+      });
     } catch {
-      if (res.ok) {
-        throw new ApiError(
-          'The API returned an invalid response. Check that the frontend is connected to the API server.',
-          res.status,
-          'INVALID_API_RESPONSE'
-        );
+      if (retryableNetworkError && attempt < RETRY_DELAYS_MS.length) {
+        await wait(RETRY_DELAYS_MS[attempt]);
+        continue;
       }
-      json = { error: `Request failed (${res.status})` };
+      throw new ApiError(
+        'Unable to reach the API server. Check your internet connection and try again shortly.',
+        0,
+        'NETWORK_ERROR'
+      );
     }
+
+    const text = await res.text();
+    let json: unknown;
+    let structuredError = false;
+    if (text) {
+      try {
+        json = JSON.parse(text);
+        structuredError =
+          Boolean(json) &&
+          typeof json === 'object' &&
+          'error' in (json as Record<string, unknown>);
+      } catch {
+        if (res.ok) {
+          throw new ApiError(
+            'The API returned an invalid response. Check that the frontend is connected to the API server.',
+            res.status,
+            'INVALID_API_RESPONSE'
+          );
+        }
+      }
+    }
+
+    if (!res.ok) {
+      if (
+        TRANSIENT_STATUSES.has(res.status) &&
+        !structuredError &&
+        attempt < RETRY_DELAYS_MS.length
+      ) {
+        await wait(RETRY_DELAYS_MS[attempt]);
+        continue;
+      }
+      const errObj = (json ?? {}) as { error?: string; code?: string };
+      throw new ApiError(
+        errObj.error ||
+          (res.status === 503
+            ? 'The API server is still starting up. Wait about a minute and retry.'
+            : `Request failed (${res.status})`),
+        res.status,
+        errObj.code
+      );
+    }
+    if (json === undefined) {
+      throw new ApiError('The API returned an empty response.', res.status, 'EMPTY_API_RESPONSE');
+    }
+    return json as T;
   }
-  if (!res.ok) {
-    const errObj = json as { error?: string; code?: string };
-    throw new ApiError(
-      errObj.error || `Request failed (${res.status})`,
-      res.status,
-      errObj.code
-    );
-  }
-  if (json === undefined) {
-    throw new ApiError('The API returned an empty response.', res.status, 'EMPTY_API_RESPONSE');
-  }
-  return json as T;
+
+  throw new ApiError(
+    'The API server is taking longer than expected to start. Wait about a minute and retry.',
+    503,
+    'API_STARTING'
+  );
 }
 
 export const publicApi = {
