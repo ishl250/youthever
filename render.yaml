@@ -46,3 +46,7 @@ services:
         value: "12"
       - key: SEED_DATABASE
         value: "false"
+      - key: KEEP_ALIVE_URL
+        value: https://youthevertaskforce.onrender.com/api/health
+      - key: KEEP_ALIVE_INTERVAL_MS
+        value: "600000"
