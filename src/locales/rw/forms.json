@@ -145,7 +145,8 @@
     "bioMin": "Andika nibura inyuguti 20 zivuga kuri wowe."
   },
   "pagination": {
-    "stepCounter": "Urupapuro {{current}} kuri {{total}}",
+      "stepCounter": "Urupapuro {{current}} kuri {{total}}",
+      "stepsLabel": "Intambwe z\u0027ubusabe",
     "nextStep": "Komeza",
     "prevStep": "Subira Inyuma",
     "submitForm": "Ohereza Ubusabe",

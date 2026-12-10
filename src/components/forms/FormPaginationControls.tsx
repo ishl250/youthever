@@ -47,8 +47,8 @@ export function FormStepHeader({
 
       {/* Interactive step switcher tabs */}
       <div
-        role="tablist"
-        aria-label="Form Steps"
+        role="group"
+        aria-label={t('pagination.stepsLabel')}
         className="flex gap-2 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0"
         style={{ gridTemplateColumns: `repeat(${Math.min(steps.length, 4)}, minmax(0, 1fr))` }}
       >
@@ -60,8 +60,7 @@ export function FormStepHeader({
             <button
               key={step.code}
               type="button"
-              role="tab"
-              aria-selected={isCurrent}
+              aria-current={isCurrent ? 'step' : undefined}
               disabled={!canNavigate && !isCurrent}
               onClick={() => {
                 if (canNavigate) onSelectStep(idx);

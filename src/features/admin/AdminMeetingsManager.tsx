@@ -349,9 +349,9 @@ export function AdminMeetingsManager() {
       <div className="rounded-lg border border-[#DDE7E0] bg-white p-5 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-1.5">
-            <Label>Meeting</Label>
+            <Label htmlFor="attendance-meeting-filter">Meeting</Label>
             <Select value={selectedMeeting} onValueChange={setSelectedMeeting}>
-              <SelectTrigger><SelectValue placeholder="All meetings" /></SelectTrigger>
+              <SelectTrigger id="attendance-meeting-filter"><SelectValue placeholder="All meetings" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All meetings</SelectItem>
                 {(data?.meetings || []).map((meeting) => (
@@ -396,7 +396,7 @@ export function AdminMeetingsManager() {
                   value={meeting.status}
                   onValueChange={(value) => void updateMeetingStatus(meeting.id, value as Meeting['status'])}
                 >
-                  <SelectTrigger className="h-7 w-[120px] text-xs">
+                  <SelectTrigger aria-label={`Status for ${meeting.title}`} className="h-7 w-[120px] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -514,7 +514,10 @@ export function AdminMeetingsManager() {
             )}
           </div>
           <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[1200px] text-left text-base">
+            <table
+              aria-label={t('dashboard:admin.attendanceReport.title')}
+              className="w-full min-w-[1200px] text-left text-base"
+            >
               <thead>
                 <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
                   {[
@@ -528,7 +531,7 @@ export function AdminMeetingsManager() {
                     t('forms:attendance.meeting'),
                     t('dashboard:admin.attendanceReport.actions'),
                   ].map((header) => (
-                    <th key={header} className="whitespace-normal px-4 py-4 font-semibold">{header}</th>
+                    <th key={header} scope="col" className="whitespace-normal px-4 py-4 font-semibold">{header}</th>
                   ))}
                 </tr>
               </thead>

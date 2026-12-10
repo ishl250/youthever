@@ -238,7 +238,11 @@ export function AdminDashboardPage() {
             </Button>
           </div>
         </div>
-        <div className="h-64 w-full">
+          <div
+            role="img"
+            aria-label={t('dashboard:admin.contentInventory')}
+            className="h-64 w-full"
+          >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={registrationsByPeriod}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE7" />
@@ -256,7 +260,11 @@ export function AdminDashboardPage() {
           <h2 className="font-display text-lg font-bold text-[#0B100D] mb-4">
             {t('dashboard:admin.contentInventory')}
           </h2>
-          <div className="h-64 w-full">
+        <div
+          role="img"
+          aria-label={t('dashboard:admin.registrationReport')}
+          className="h-64 w-full"
+        >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5ECE7" />
@@ -274,12 +282,12 @@ export function AdminDashboardPage() {
             {t('dashboard:admin.translationIndicator')}
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+            <table aria-label={t('dashboard:admin.translationIndicator')} className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
-                  <th className="py-2 pr-3 font-semibold">{t('dashboard:admin.record')}</th>
-                  <th className="py-2 px-3 font-semibold">{t('dashboard:admin.enRw')}</th>
-                  <th className="py-2 pl-3 font-semibold text-right tabular-nums">
+                  <th scope="col" className="py-2 pr-3 font-semibold">{t('dashboard:admin.record')}</th>
+                  <th scope="col" className="py-2 px-3 font-semibold">{t('dashboard:admin.enRw')}</th>
+                  <th scope="col" className="py-2 pl-3 font-semibold text-right tabular-nums">
                     {t('dashboard:admin.percentage')}
                   </th>
                 </tr>
@@ -315,13 +323,13 @@ export function AdminDashboardPage() {
           {t('dashboard:admin.auditLogTitle')}
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
+          <table aria-label={t('dashboard:admin.auditLogTitle')} className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-[#DDE7E0] text-[#4B5A52]">
-                <th className="py-2 pr-4 font-semibold">{t('dashboard:admin.auditColumns.time')}</th>
-                <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.actor')}</th>
-                <th className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.action')}</th>
-                <th className="py-2 pl-4 font-semibold">{t('dashboard:admin.auditColumns.summary')}</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{t('dashboard:admin.auditColumns.time')}</th>
+                <th scope="col" className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.actor')}</th>
+                <th scope="col" className="py-2 px-4 font-semibold">{t('dashboard:admin.auditColumns.action')}</th>
+                <th scope="col" className="py-2 pl-4 font-semibold">{t('dashboard:admin.auditColumns.summary')}</th>
               </tr>
             </thead>
             <tbody>

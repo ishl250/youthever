@@ -126,14 +126,14 @@ export function Footer() {
             {t('navigation:footer.description')}
           </p>
           {socialLinks.length > 0 && (
-            <nav aria-label="Social media" className="flex items-center gap-2.5">
+            <nav aria-label={t('navigation:footer.socialMedia')} className="flex items-center gap-2.5">
               {socialLinks.map(({ label, href, Icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Visit YETF on ${label}`}
+                  aria-label={t('navigation:footer.visitSocial', { network: label })}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#3DDC84] hover:text-[#0B100D]"
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -184,10 +184,11 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-center gap-4 sm:items-start">
-          <h3 className="font-display text-base font-semibold text-white">
+          <h3 id="footer-quick-links" className="font-display text-base font-semibold text-white">
             {t('navigation:footer.quickLinks')}
           </h3>
-          <ul className="flex flex-col items-center gap-2 text-sm text-white/80 sm:items-start">
+          <nav aria-labelledby="footer-quick-links">
+            <ul className="flex flex-col items-center gap-2 text-sm text-white/80 sm:items-start">
             <li>
               <Link to="/about" className="transition-colors hover:text-[#3DDC84]">
                 {t('navigation:about')}
@@ -224,6 +225,7 @@ export function Footer() {
               </Link>
             </li>
           </ul>
+          </nav>
         </div>
 
         <div className="flex w-full flex-col items-start gap-4">

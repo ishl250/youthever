@@ -145,7 +145,8 @@
     "headlineMin": "Please enter a short headline (at least 4 characters)."
   },
   "pagination": {
-    "stepCounter": "Page {{current}} of {{total}}",
+      "stepCounter": "Page {{current}} of {{total}}",
+      "stepsLabel": "Application steps",
     "nextStep": "Next Step",
     "prevStep": "Previous Step",
     "submitForm": "Submit Application",

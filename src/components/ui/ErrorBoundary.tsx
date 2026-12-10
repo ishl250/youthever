@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Home, RefreshCw, RotateCcw } from 'lucide-react';
 import { SystemStatePage } from '@/src/components/system/SystemStatePage';
-import { isChunkLoadError, reloadOnceForNewVersion } from '@/src/lib/appRecovery';
+import { hardRecoverApp, isChunkLoadError, reloadOnceForNewVersion } from '@/src/lib/appRecovery';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -100,7 +100,7 @@ export class ErrorBoundary extends React.Component<
   };
 
   private handleReload = (): void => {
-    window.location.reload();
+    hardRecoverApp();
   };
 
   render() {

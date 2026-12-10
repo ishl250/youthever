@@ -119,6 +119,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F6F8F5]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-[#174B3A] focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        {t('navigation:skipToContent')}
+      </a>
       <aside className="w-full lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-[#DDE7E0] shrink-0 flex flex-col">
         <div className="h-16 px-5 border-b border-[#DDE7E0] flex items-center justify-between">
           <Link to="/admin/dashboard" className="font-display font-bold text-[#174B3A] text-base">

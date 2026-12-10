@@ -255,21 +255,21 @@ export function AdminPagesManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>{t('dashboard:admin.pageSlug')}</Label>
-              <Input value={slug} onChange={(e) => setSlug(e.target.value)} />
+              <Input aria-label="Page slug" value={slug} onChange={(e) => setSlug(e.target.value)} />
               <Label>Title (EN)</Label>
-              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input aria-label="Title (EN)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Subtitle (EN)</Label>
-              <Input value={subEn} onChange={(e) => setSubEn(e.target.value)} />
+              <Input aria-label="Subtitle (EN)" value={subEn} onChange={(e) => setSubEn(e.target.value)} />
               <Label>Body (EN)</Label>
-              <Textarea rows={5} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+              <Textarea aria-label="Body (EN)" rows={5} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Umutwe (RW)</Label>
-              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Input aria-label="Title (RW)" value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
-              <Input value={subRw} onChange={(e) => setSubRw(e.target.value)} />
+              <Input aria-label="Subtitle (RW)" value={subRw} onChange={(e) => setSubRw(e.target.value)} />
               <Label>Inyandiko (RW)</Label>
-              <Textarea rows={5} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
+              <Textarea aria-label="Body (RW)" rows={5} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
             </TabsContent>
           </Tabs>
           <CloudinaryImageInput
@@ -281,7 +281,7 @@ export function AdminPagesManager() {
           />
           <div className="flex items-center justify-between pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as ArticleStatus)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label="Status" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -433,19 +433,19 @@ export function AdminProgramsManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>Program Title (EN)</Label>
-              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input aria-label="Title (EN)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Summary (EN)</Label>
-              <Textarea rows={2} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+              <Textarea aria-label="Summary (EN)" rows={2} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
               <Label>Full Description (EN)</Label>
-              <Textarea rows={4} value={descEn} onChange={(e) => setDescEn(e.target.value)} />
+              <Textarea aria-label="Description (EN)" rows={4} value={descEn} onChange={(e) => setDescEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Izina rya Gahunda (RW)</Label>
-              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Input aria-label="Title (RW)" value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
-              <Textarea rows={2} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+              <Textarea aria-label="Summary (RW)" rows={2} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
               <Label>Ibisobanuro Birambuye (RW)</Label>
-              <Textarea rows={4} value={descRw} onChange={(e) => setDescRw(e.target.value)} />
+              <Textarea aria-label="Description (RW)" rows={4} value={descRw} onChange={(e) => setDescRw(e.target.value)} />
             </TabsContent>
           </Tabs>
 
@@ -461,7 +461,7 @@ export function AdminProgramsManager() {
             <div>
               <Label className="mb-1 block">Pillar</Label>
               <Select value={pillarId} onValueChange={(v) => setPillarId(v as PillarId)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Pillar"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="youth-database">Youth Database</SelectItem>
                   <SelectItem value="youth-development">Holistic Development</SelectItem>
@@ -474,7 +474,7 @@ export function AdminProgramsManager() {
             <div>
               <Label className="mb-1 block">Category</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as ProgramCategory)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="leadership-academy">Leadership Academy</SelectItem>
                   <SelectItem value="youth-mentorship">Youth Mentorship</SelectItem>
@@ -489,7 +489,7 @@ export function AdminProgramsManager() {
             <div>
               <Label className="mb-1 block">Approval Status</Label>
               <Select value={approvalStatus} onValueChange={(v) => setApprovalStatus(v as ProgramApprovalStatus)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Approval status"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pending_approval">Pending Board Approval</SelectItem>
                   <SelectItem value="approved_active">Approved · Active</SelectItem>
@@ -618,15 +618,15 @@ export function AdminProjectsManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>Title (EN)</Label>
-              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input aria-label="Title (EN)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Summary (EN)</Label>
-              <Textarea rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+              <Textarea aria-label="Summary (EN)" rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Izina (RW)</Label>
-              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Input aria-label="Title (RW)" value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
-              <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+              <Textarea aria-label="Summary (RW)" rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
             </TabsContent>
           </Tabs>
           <CloudinaryImageInput
@@ -638,7 +638,7 @@ export function AdminProjectsManager() {
           />
           <div className="flex items-center justify-between pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as ProjectStatus)}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Status" className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="in_progress">In Progress</SelectItem>
@@ -793,19 +793,19 @@ export function AdminNewsManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>Headline (EN)</Label>
-              <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input aria-label="Title (EN)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Excerpt (EN)</Label>
-              <Textarea rows={2} value={excerptEn} onChange={(e) => setExcerptEn(e.target.value)} />
+              <Textarea aria-label="Excerpt (EN)" rows={2} value={excerptEn} onChange={(e) => setExcerptEn(e.target.value)} />
               <Label>Body (EN)</Label>
-              <Textarea rows={4} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+              <Textarea aria-label="Body (EN)" rows={4} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Umutwe w'Inkuru (RW)</Label>
-              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Input aria-label="Title (RW)" value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
-              <Textarea rows={2} value={excerptRw} onChange={(e) => setExcerptRw(e.target.value)} />
+              <Textarea aria-label="Excerpt (RW)" rows={2} value={excerptRw} onChange={(e) => setExcerptRw(e.target.value)} />
               <Label>Inkuru Yose (RW)</Label>
-              <Textarea rows={4} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
+              <Textarea aria-label="Body (RW)" rows={4} value={bodyRw} onChange={(e) => setBodyRw(e.target.value)} />
             </TabsContent>
           </Tabs>
           <CloudinaryImageInput
@@ -817,7 +817,7 @@ export function AdminNewsManager() {
           />
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
             <Select value={category} onValueChange={(v) => setCategory(v as NewsCategory)}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Category" className="w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="announcement">Announcement</SelectItem>
                 <SelectItem value="program-update">Program Update</SelectItem>
@@ -827,7 +827,7 @@ export function AdminNewsManager() {
               </SelectContent>
             </Select>
             <Select value={status} onValueChange={(v) => setStatus(v as ArticleStatus)}>
-              <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Status" className="w-36"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="published">Published</SelectItem>
                 <SelectItem value="draft">Draft</SelectItem>
@@ -1002,23 +1002,23 @@ export function AdminOpportunitiesManager() {
             </TabsList>
             <TabsContent value="en" className="space-y-3">
               <Label>Title (EN)</Label>
-              <Input required value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input aria-label="Title (EN)" required value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Label>Summary (EN)</Label>
-              <Textarea rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
+              <Textarea aria-label="Summary (EN)" rows={3} value={summaryEn} onChange={(e) => setSummaryEn(e.target.value)} />
               <Label>Description (EN)</Label>
-              <Textarea rows={5} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} />
+              <Textarea aria-label="Description (EN)" rows={5} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} />
               <Label>Requirements (EN, one per line)</Label>
-              <Textarea rows={3} value={requirementsEn} onChange={(e) => setRequirementsEn(e.target.value)} />
+              <Textarea aria-label="Requirements (EN)" rows={3} value={requirementsEn} onChange={(e) => setRequirementsEn(e.target.value)} />
             </TabsContent>
             <TabsContent value="rw" className="space-y-3">
               <Label>Izina (RW)</Label>
-              <Input value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
+              <Input aria-label="Title (RW)" value={titleRw} onChange={(e) => setTitleRw(e.target.value)} />
               <Label>Incamake (RW)</Label>
-              <Textarea rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
+              <Textarea aria-label="Summary (RW)" rows={3} value={summaryRw} onChange={(e) => setSummaryRw(e.target.value)} />
               <Label>Ubusobanuro (RW)</Label>
-              <Textarea rows={5} value={descriptionRw} onChange={(e) => setDescriptionRw(e.target.value)} />
+              <Textarea aria-label="Description (RW)" rows={5} value={descriptionRw} onChange={(e) => setDescriptionRw(e.target.value)} />
               <Label>Ibisabwa (RW, kimwe kuri buri murongo)</Label>
-              <Textarea rows={3} value={requirementsRw} onChange={(e) => setRequirementsRw(e.target.value)} />
+              <Textarea aria-label="Requirements (RW)" rows={3} value={requirementsRw} onChange={(e) => setRequirementsRw(e.target.value)} />
             </TabsContent>
           </Tabs>
           <CloudinaryImageInput
@@ -1029,17 +1029,18 @@ export function AdminOpportunitiesManager() {
             label={t('dashboard:admin.imageUpload.opportunity')}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <Input value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organization" />
-            <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
+            <Input aria-label="Organization" value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organization" />
+            <Input aria-label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" />
             <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="Application deadline" />
             <Input
+              aria-label="External application URL"
               type="url"
               value={applicationUrl}
               onChange={(e) => setApplicationUrl(e.target.value)}
               placeholder="External application URL (optional)"
             />
             <Select value={category} onValueChange={(v) => setCategory(v as OpportunityCategory)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="employment">Employment</SelectItem>
                 <SelectItem value="internship">Internship</SelectItem>
@@ -1056,7 +1057,7 @@ export function AdminOpportunitiesManager() {
           </div>
           <div className="flex items-center justify-between gap-3 pt-3">
             <Select value={status} onValueChange={(v) => setStatus(v as Opportunity['status'])}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Status" className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="open">Open</SelectItem>
                 <SelectItem value="closed">Closed</SelectItem>

@@ -18,6 +18,9 @@
     "adminNavigation":  "Ibikubiyemo by\u0027ubuyobozi",
     "memberNavigation":  "Ibikubiyemo by\u0027ibiro by\u0027umunyamuryango",
     "skipToContent":  "Simbukira ku nyandiko nyamukuru",
+    "primaryNavigation":  "Ibikubiyemo by\u0027ibanze",
+    "mobileMenu":  "Ibikubiyemo by\u0027urubuga",
+    "breadcrumbLabel":  "Inzira y\u0027urubuga",
     "breadcrumbHome":  "Ahabanza",
     "pillars":  {
                     "youth-database":  "Ububiko bw\u0027Amakuru y\u0027Urubyiruko n\u0027Imirimo",
@@ -43,6 +46,8 @@
                    "stayConnectedButton":  "Iyandikishe",
                    "stayConnectedNote":  "Nta kaduruvayo. Amakuru yemewe avuye muri Inzozi Library gusa.",
                    "stayConnectedSuccess":  "Urakoze! Icyifuzo cyawe cyo kubona amakuru cyakiriwe.",
+                   "socialMedia":  "Imbuga nkoranyambaga",
+                   "visitSocial":  "Sura YETF kuri {{network}}",
                    "galleryTitle":  "Amafoto y\u0027Ibikorwa",
                    "viewGallery":  "Reba Amafoto Yose",
                    "teamLink":  "Itsinda n\u0027Imiyoborere",

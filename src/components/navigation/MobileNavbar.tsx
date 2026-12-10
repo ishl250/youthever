@@ -78,10 +78,11 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
 
   return (
     <div
+      id="mobile-navigation"
       className="fixed inset-0 z-50 xl:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label={t('openMenu')}
+      aria-label={t('mobileMenu')}
     >
       <div
         aria-hidden="true"
@@ -113,7 +114,7 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
+        <nav aria-label={t('primaryNavigation')} className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
           {links.map((item) => (
             <NavLink
               key={item.to}

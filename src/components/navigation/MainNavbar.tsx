@@ -48,7 +48,7 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
 
         {/* Centered pill navigation */}
         <nav
-          aria-label="Primary Navigation"
+          aria-label={t('primaryNavigation')}
           className="hidden flex-1 items-center justify-center gap-0 xl:flex"
         >
           {navItems.map((item) => (
@@ -82,9 +82,10 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
             onClick={onOpenMobileMenu}
             aria-label={t('openMenu')}
             aria-haspopup="dialog"
+            aria-controls="mobile-navigation"
             className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#174B3A] text-white transition-colors hover:bg-[#0E3628] xl:hidden"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>

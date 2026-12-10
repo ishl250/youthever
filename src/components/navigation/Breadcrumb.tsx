@@ -19,7 +19,7 @@ export function Breadcrumb({
   const isDark = tone === 'dark';
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-4">
+    <nav aria-label={t('breadcrumbLabel')} className="mb-4">
       <ol
         className={cn(
           'flex flex-wrap items-center gap-1.5 text-xs',

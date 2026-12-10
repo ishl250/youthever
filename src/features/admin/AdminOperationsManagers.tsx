@@ -341,12 +341,12 @@ export function AdminMembersManager() {
             {t('dashboard:admin.addMember')}
           </summary>
           <form onSubmit={createMember} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Input name="fullName" placeholder={t('dashboard:admin.fullName')} required minLength={2} />
-            <Input name="email" type="email" placeholder={t('dashboard:admin.email')} required />
-            <Input name="phone" placeholder={t('dashboard:admin.phone')} required minLength={8} />
-            <Input name="district" placeholder={t('dashboard:admin.district')} required minLength={2} />
-            <Input name="password" type="password" placeholder={t('dashboard:admin.temporaryPassword')} required minLength={8} autoComplete="new-password" />
-            <select name="role" className="h-10 rounded-md border border-[#DDE7E0] bg-white px-3 text-sm text-[#174B3A]" defaultValue="member">
+            <Input aria-label={t('dashboard:admin.fullName')} name="fullName" placeholder={t('dashboard:admin.fullName')} required minLength={2} />
+            <Input aria-label={t('dashboard:admin.email')} name="email" type="email" placeholder={t('dashboard:admin.email')} required />
+            <Input aria-label={t('dashboard:admin.phone')} name="phone" placeholder={t('dashboard:admin.phone')} required minLength={8} />
+            <Input aria-label={t('dashboard:admin.district')} name="district" placeholder={t('dashboard:admin.district')} required minLength={2} />
+            <Input aria-label={t('dashboard:admin.temporaryPassword')} name="password" type="password" placeholder={t('dashboard:admin.temporaryPassword')} required minLength={8} autoComplete="new-password" />
+            <select aria-label={t('dashboard:admin.role')} name="role" className="h-10 rounded-md border border-[#DDE7E0] bg-white px-3 text-sm text-[#174B3A]" defaultValue="member">
               <option value="member">{t('dashboard:member.title')}</option>
               <option value="mentor">{t('dashboard:member.mentorTitle')}</option>
             </select>
@@ -769,11 +769,11 @@ export function AdminMediaManager() {
           {editing ? 'Edit Documentary Media Asset' : 'Add Documentary Media Asset'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input placeholder="Asset Title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <Input placeholder="Caption (EN)" value={captionEn} onChange={(e) => setCaptionEn(e.target.value)} />
-          <Input placeholder="Caption (RW)" value={captionRw} onChange={(e) => setCaptionRw(e.target.value)} />
+          <Input aria-label="Asset title" placeholder="Asset Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input aria-label="Caption (EN)" placeholder="Caption (EN)" value={captionEn} onChange={(e) => setCaptionEn(e.target.value)} />
+          <Input aria-label="Caption (RW)" placeholder="Caption (RW)" value={captionRw} onChange={(e) => setCaptionRw(e.target.value)} />
           <Select value={category} onValueChange={(v) => setCategory(v as MediaAsset['category'])}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Category"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="library">Library</SelectItem>
               <SelectItem value="leadership">Leadership</SelectItem>
@@ -949,12 +949,12 @@ export function AdminPartnersManager() {
           </Button>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Input placeholder="Partner Name" value={name} onChange={(e) => setName(e.target.value)} />
-          <Input placeholder="Sector (EN)" value={sectorEn} onChange={(e) => setSectorEn(e.target.value)} />
-          <Input placeholder="Sector (RW)" value={sectorRw} onChange={(e) => setSectorRw(e.target.value)} />
-          <Input placeholder="Description (EN)" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
-          <Input placeholder="Description (RW)" value={descRw} onChange={(e) => setDescRw(e.target.value)} />
-          <Input placeholder="Website URL" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} />
+          <Input aria-label="Partner name" placeholder="Partner Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input aria-label="Sector (EN)" placeholder="Sector (EN)" value={sectorEn} onChange={(e) => setSectorEn(e.target.value)} />
+          <Input aria-label="Sector (RW)" placeholder="Sector (RW)" value={sectorRw} onChange={(e) => setSectorRw(e.target.value)} />
+          <Input aria-label="Description (EN)" placeholder="Description (EN)" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
+          <Input aria-label="Description (RW)" placeholder="Description (RW)" value={descRw} onChange={(e) => setDescRw(e.target.value)} />
+          <Input aria-label="Website URL" placeholder="Website URL" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} />
           <div className="sm:col-span-3">
             <CloudinaryImageInput
               token={adminToken}
@@ -969,7 +969,7 @@ export function AdminPartnersManager() {
             value={verifiedStatus}
             onValueChange={(v) => setVerifiedStatus(v as Partner['verifiedStatus'])}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Verification status"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="verified">Verified</SelectItem>
               <SelectItem value="collaboration_open">Collaboration Open</SelectItem>
@@ -1218,6 +1218,7 @@ export function AdminSettingsManager() {
           <div className="space-y-1.5">
             <Label>Announcement (EN)</Label>
             <Input
+              aria-label="Announcement (EN)"
               value={annEn || settings.announcement.text.en || ''}
               onChange={(e) => setAnnEn(e.target.value)}
             />
@@ -1225,41 +1226,42 @@ export function AdminSettingsManager() {
           <div className="space-y-1.5">
             <Label>Itangazo (RW)</Label>
             <Input
+              aria-label="Itangazo (RW)"
               value={annRw || settings.announcement.text.rw || ''}
               onChange={(e) => setAnnRw(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
             <Label>Contact Email</Label>
-            <Input value={email || settings.contactEmail || ''} onChange={(e) => setEmail(e.target.value)} />
+            <Input aria-label="Contact email" value={email || settings.contactEmail || ''} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>Contact Phone</Label>
-            <Input value={phone || settings.contactPhone || ''} onChange={(e) => setPhone(e.target.value)} />
+            <Input aria-label="Contact phone" value={phone || settings.contactPhone || ''} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Address</Label>
-            <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Input aria-label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>LinkedIn URL</Label>
-            <Input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} />
+            <Input aria-label="LinkedIn URL" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>X URL</Label>
-            <Input value={xLink} onChange={(e) => setXLink(e.target.value)} />
+            <Input aria-label="X URL" value={xLink} onChange={(e) => setXLink(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>Instagram URL</Label>
-            <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} />
+            <Input aria-label="Instagram URL" value={instagram} onChange={(e) => setInstagram(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>YouTube URL</Label>
-            <Input value={youtube} onChange={(e) => setYoutube(e.target.value)} />
+            <Input aria-label="YouTube URL" value={youtube} onChange={(e) => setYoutube(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label>Facebook URL</Label>
-            <Input value={facebook} onChange={(e) => setFacebook(e.target.value)} />
+            <Input aria-label="Facebook URL" value={facebook} onChange={(e) => setFacebook(e.target.value)} />
           </div>
         </div>
         <Button onClick={saveSettings}>{t('common:save')}</Button>
@@ -1395,8 +1397,8 @@ export function AdminSettingsManager() {
                   </label>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Input placeholder="Role name" value={roleName} onChange={(e) => setRoleName(e.target.value)} />
-                  <Input placeholder="Description" value={roleDescription} onChange={(e) => setRoleDescription(e.target.value)} />
+                  <Input aria-label="Role name" placeholder="Role name" value={roleName} onChange={(e) => setRoleName(e.target.value)} />
+                  <Input aria-label="Role description" placeholder="Description" value={roleDescription} onChange={(e) => setRoleDescription(e.target.value)} />
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {ADMIN_PERMISSIONS.map((permission) => (
@@ -1449,7 +1451,7 @@ export function AdminSettingsManager() {
                           }
                         }}
                       >
-                        <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label={`Role for ${a.name}`} className="w-44"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {roles.map((role) => (
                             <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
@@ -1480,10 +1482,10 @@ export function AdminSettingsManager() {
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-3 border-t border-[#EFF4F0] pt-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Input placeholder="Full Name" value={newAdmName} onChange={(e) => setNewAdmName(e.target.value)} />
-                <Input placeholder="Email" value={newAdmEmail} onChange={(e) => setNewAdmEmail(e.target.value)} />
+                <Input aria-label="Full name" placeholder="Full Name" value={newAdmName} onChange={(e) => setNewAdmName(e.target.value)} />
+                <Input aria-label="Email" placeholder="Email" value={newAdmEmail} onChange={(e) => setNewAdmEmail(e.target.value)} />
                 <Select value={newAdmRole} onValueChange={setNewAdmRole}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Role"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {roles.map((role) => (
                       <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
@@ -1491,7 +1493,7 @@ export function AdminSettingsManager() {
                   </SelectContent>
                 </Select>
                 <div className="flex gap-2">
-                  <Input type="password" placeholder="Password (8+)" value={newAdmPass} onChange={(e) => setNewAdmPass(e.target.value)} />
+                  <Input aria-label="Password" type="password" placeholder="Password (8+)" value={newAdmPass} onChange={(e) => setNewAdmPass(e.target.value)} />
                   <Button onClick={addAdmin}>Add</Button>
                 </div>
               </div>

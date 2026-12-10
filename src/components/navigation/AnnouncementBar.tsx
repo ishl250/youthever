@@ -40,7 +40,7 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
           aria-label={t('close')}
           className="shrink-0 cursor-pointer rounded-full p-1 text-[#4B5A52] transition-colors hover:bg-[#F1F6F2] hover:text-[#174B3A]"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>

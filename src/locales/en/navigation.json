@@ -18,6 +18,9 @@
   "adminNavigation": "Administration navigation",
   "memberNavigation": "Member dashboard navigation",
   "skipToContent": "Skip to main content",
+  "primaryNavigation": "Primary navigation",
+  "mobileMenu": "Site menu",
+  "breadcrumbLabel": "Breadcrumb",
   "breadcrumbHome": "Home",
   "pillars": {
     "youth-database": "Youth Database & Career Connectivity",
@@ -44,6 +47,8 @@
     "stayConnectedButton": "Stay Connected",
     "stayConnectedNote": "No clutter. Only verified updates from Inzozi Library, Nyakaliro.",
     "stayConnectedSuccess": "Thank you! Your update request has been recorded.",
+    "socialMedia": "Social media",
+    "visitSocial": "Visit YETF on {{network}}",
     "galleryTitle": "Documentary Gallery",
     "viewGallery": "View Full Gallery",
     "teamLink": "Our Team & Governance"

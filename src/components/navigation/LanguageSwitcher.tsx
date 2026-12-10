@@ -25,6 +25,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setLanguage('en')}
+        aria-label={t('languageNameEn')}
         aria-pressed={currentLang === 'en'}
         className={cn(
           'cursor-pointer whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5',
@@ -38,6 +39,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setLanguage('rw')}
+        aria-label={t('languageNameRw')}
         aria-pressed={currentLang === 'rw'}
         className={cn(
           'cursor-pointer whitespace-nowrap rounded-full px-1.5 py-1 text-xs font-semibold transition-colors sm:px-2.5',

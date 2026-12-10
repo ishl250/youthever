@@ -1888,6 +1888,7 @@ function MemberWorkspace({
                   setNewSkill(e.target.value);
                   if (skillError) setSkillError('');
                 }}
+                aria-label={t('dashboard:member.addSkill')}
                 placeholder={t('dashboard:member.addSkill')}
               />
               <Button
@@ -1955,6 +1956,7 @@ function MemberWorkspace({
           <div className="space-y-2 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
+                aria-label={t('forms:labels.schoolUniversity')}
                 placeholder={t('forms:labels.schoolUniversity')}
                 value={eduForm.institution}
                 onChange={(e) => {
@@ -1963,6 +1965,7 @@ function MemberWorkspace({
                 }}
               />
               <Input
+                aria-label={t('dashboard:member.workspace.qualification')}
                 placeholder={t('dashboard:member.workspace.qualification')}
                 value={eduForm.qualification}
                 onChange={(e) => {
@@ -1971,12 +1974,14 @@ function MemberWorkspace({
                 }}
               />
               <Input
+                aria-label={t('forms:labels.fieldOfStudy')}
                 placeholder={t('forms:labels.fieldOfStudy')}
                 value={eduForm.fieldOfStudy}
                 onChange={(e) => setEduForm({ ...eduForm, fieldOfStudy: e.target.value })}
               />
               <div className="flex gap-2">
                 <Input
+                  aria-label={t('dashboard:member.workspace.yearRangePlaceholder')}
                   placeholder={t('dashboard:member.workspace.yearRangePlaceholder')}
                   value={eduForm.yearRange}
                   onChange={(e) => setEduForm({ ...eduForm, yearRange: e.target.value })}
@@ -2078,7 +2083,7 @@ function MemberWorkspace({
           </div>
 
           <div className="grid grid-cols-1 gap-3 rounded-lg bg-[#F6F8F5] p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Input placeholder={t('dashboard:member.workspace.documentTitle')} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
+            <Input aria-label={t('dashboard:member.workspace.documentTitle')} placeholder={t('dashboard:member.workspace.documentTitle')} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
             <Select value={docType} onValueChange={(value) => setDocType(value as MemberDocument['type'])}>
               <SelectTrigger aria-label={t('dashboard:member.workspace.documentType')}><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -2137,6 +2142,7 @@ function MemberWorkspace({
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
+                aria-label={t('dashboard:member.workspace.projectTitle')}
                 placeholder={t('dashboard:member.workspace.projectTitle')}
                 value={projForm.title}
                 onChange={(e) => {
@@ -2145,11 +2151,13 @@ function MemberWorkspace({
                 }}
               />
               <Input
+                aria-label={t('dashboard:member.workspace.role')}
                 placeholder={t('dashboard:member.workspace.role')}
                 value={projForm.role}
                 onChange={(e) => setProjForm({ ...projForm, role: e.target.value })}
               />
               <Input
+                aria-label={t('dashboard:member.workspace.summary')}
                 placeholder={t('dashboard:member.workspace.summary')}
                 value={projForm.summary}
                 onChange={(e) => {
@@ -2159,6 +2167,7 @@ function MemberWorkspace({
               />
               <div className="flex gap-2">
                 <Input
+                  aria-label={t('dashboard:member.workspace.year')}
                   placeholder={t('dashboard:member.workspace.year')}
                   value={projForm.year}
                   onChange={(e) => setProjForm({ ...projForm, year: e.target.value })}
@@ -2217,6 +2226,7 @@ function MemberWorkspace({
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
+                aria-label={t('dashboard:member.workspace.certificateName')}
                 placeholder={t('dashboard:member.workspace.certificateName')}
                 value={certForm.name}
                 onChange={(e) => {
@@ -2225,6 +2235,7 @@ function MemberWorkspace({
                 }}
               />
               <Input
+                aria-label={t('dashboard:member.workspace.issuingOrganization')}
                 placeholder={t('dashboard:member.workspace.issuingOrganization')}
                 value={certForm.organization}
                 onChange={(e) => {
@@ -2234,6 +2245,7 @@ function MemberWorkspace({
               />
               <div className="flex gap-2">
                 <Input
+                  aria-label={t('dashboard:member.workspace.issuedDate')}
                   placeholder={t('dashboard:member.workspace.issuedDate')}
                   value={certForm.issuedAt}
                   onChange={(e) => setCertForm({ ...certForm, issuedAt: e.target.value })}
