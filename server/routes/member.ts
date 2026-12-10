@@ -25,6 +25,7 @@ import {
   requireAuth,
   resolveSession,
   revokeSessionFromRequest,
+  rotateCsrfToken,
   verifyPassword,
   type AuthedRequest,
 } from '../auth';
@@ -297,7 +298,11 @@ router.get(
       res.json({ authenticated: false });
       return;
     }
-    res.json({ authenticated: true, member: toMemberJson(member) });
+    const csrfToken =
+      resolved.source === 'cookie'
+        ? await rotateCsrfToken(res, 'member', resolved.session)
+        : undefined;
+    res.json({ authenticated: true, member: toMemberJson(member), csrfToken });
   })
 );
 

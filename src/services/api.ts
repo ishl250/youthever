@@ -25,7 +25,8 @@ import {
   ADMIN_CSRF_COOKIE,
   COOKIE_SESSION_SENTINEL,
   MEMBER_CSRF_COOKIE,
-  readCookie,
+  readCsrfToken,
+  rememberCsrfToken,
 } from '../lib/sessionCookies';
 
 export class ApiError extends Error {
@@ -40,7 +41,10 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
+const DEFAULT_API_BASE_URL = 'https://youthever.onrender.com';
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || DEFAULT_API_BASE_URL)
+  .trim()
+  .replace(/\/$/, '');
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
 const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000, 30000];
 
@@ -80,7 +84,7 @@ async function apiRequest<T>(
 
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     const csrfCookie = csrfCookieForPath(path);
-    const csrfToken = csrfCookie ? readCookie(csrfCookie) : null;
+    const csrfToken = csrfCookie ? readCsrfToken(csrfCookie) : null;
     if (csrfToken) {
       headers.set('x-csrf-token', csrfToken);
     }
@@ -128,6 +132,18 @@ async function apiRequest<T>(
             'INVALID_API_RESPONSE'
           );
         }
+      }
+    }
+
+    if (
+      res.ok &&
+      json &&
+      typeof json === 'object' &&
+      typeof (json as Record<string, unknown>).csrfToken === 'string'
+    ) {
+      const csrfCookie = csrfCookieForPath(path);
+      if (csrfCookie) {
+        rememberCsrfToken(csrfCookie, (json as Record<string, string>).csrfToken);
       }
     }
 
@@ -253,9 +269,10 @@ export const memberApi = {
   logout: () =>
     apiRequest<{ loggedOut: boolean }>('/api/member/logout', { method: 'POST' }),
   getSession: () =>
-    apiRequest<{ authenticated: boolean; member?: MemberProfile }>('/api/member/session', {
-      cache: 'no-store',
-    }),
+    apiRequest<{ authenticated: boolean; member?: MemberProfile; csrfToken?: string }>(
+      '/api/member/session',
+      { cache: 'no-store' }
+    ),
   getMe: (token?: string | null) =>
     apiRequest<{ member: MemberProfile }>('/api/member/me', { cache: 'no-store' }, token),
   getAttendance: (token: string | null) =>
@@ -333,6 +350,7 @@ export interface AdminAuthStatus {
   authenticated: boolean;
   permissions: AdminPermission[];
   user: AdminSessionUserResponse | null;
+  csrfToken?: string;
 }
 
 export interface AdminOverviewPayload {

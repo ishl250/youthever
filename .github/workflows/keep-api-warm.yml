@@ -25,4 +25,4 @@ jobs:
             --retry-all-errors \
             --retry-connrefused \
             --max-time 90 \
-            https://youthevertaskforce.onrender.com/api/health
+            https://youthever.onrender.com/api/health

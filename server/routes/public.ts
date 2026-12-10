@@ -35,6 +35,7 @@ import {
   createSession,
   hashPassword,
   resolveSession,
+  rotateCsrfToken,
   verifyConstantTime,
   verifyPassword,
 } from '../auth';
@@ -528,6 +529,8 @@ router.get(
     const settings = await getSettings();
     const resolved = await resolveSession(req, 'admin').catch(() => null);
     const permissions = resolved ? await getAdminPermissions(resolved.payload.role) : [];
+    const csrfToken =
+      resolved?.source === 'cookie' ? await rotateCsrfToken(res, 'admin', resolved.session) : undefined;
 
     res.json({
       adminConfigured: Boolean(envPasscode) || adminCount > 0,
@@ -535,6 +538,7 @@ router.get(
       registrationOpen: isAdminRegistrationOpen(settings?.adminRegistrationOpen),
       authenticated: Boolean(resolved),
       permissions,
+      csrfToken,
       user: resolved
         ? {
             sub: resolved.payload.sub,

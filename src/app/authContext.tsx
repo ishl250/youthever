@@ -6,7 +6,7 @@ import {
   ADMIN_CSRF_COOKIE,
   COOKIE_SESSION_SENTINEL,
   MEMBER_CSRF_COOKIE,
-  readCookie,
+  rememberCsrfToken,
 } from '../lib/sessionCookies';
 
 type AdminSessionUser = AdminSessionUserResponse;
@@ -37,42 +37,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    const restoreAdmin = Boolean(readCookie(ADMIN_CSRF_COOKIE));
-    const restoreMember = Boolean(readCookie(MEMBER_CSRF_COOKIE));
 
-    if (restoreAdmin) {
-      adminApi
-        .getAuthStatus()
-        .then((status) => {
-          if (!cancelled && status.authenticated && status.user) {
-            setAdminToken(COOKIE_SESSION_SENTINEL);
-            setAdminUser(status.user);
-          }
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          if (!cancelled) setAdminRestoring(false);
-        });
-    } else {
-      setAdminRestoring(false);
-    }
+    adminApi
+      .getAuthStatus()
+      .then((status) => {
+        if (!cancelled && status.authenticated && status.user) {
+          rememberCsrfToken(ADMIN_CSRF_COOKIE, status.csrfToken);
+          setAdminToken(COOKIE_SESSION_SENTINEL);
+          setAdminUser(status.user);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setAdminRestoring(false);
+      });
 
-    if (restoreMember) {
-      memberApi
-        .getSession()
-        .then((result) => {
-          if (!cancelled && result.authenticated && result.member) {
-            setMemberToken(COOKIE_SESSION_SENTINEL);
-            setMemberProfile(result.member);
-          }
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          if (!cancelled) setMemberRestoring(false);
-        });
-    } else {
-      setMemberRestoring(false);
-    }
+    memberApi
+      .getSession()
+      .then((result) => {
+        if (!cancelled && result.authenticated && result.member) {
+          rememberCsrfToken(MEMBER_CSRF_COOKIE, result.csrfToken);
+          setMemberToken(COOKIE_SESSION_SENTINEL);
+          setMemberProfile(result.member);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setMemberRestoring(false);
+      });
 
     return () => {
       cancelled = true;

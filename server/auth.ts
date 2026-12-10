@@ -170,6 +170,25 @@ function setSessionCookies(
   });
 }
 
+export async function rotateCsrfToken(
+  res: Response,
+  realm: Realm,
+  session: InstanceType<typeof SessionModel>
+): Promise<string> {
+  const csrfToken = crypto.randomBytes(32).toString('hex');
+  session.csrfHash = sha256(csrfToken);
+  await session.save();
+  const remainingSeconds = Math.max(
+    60,
+    Math.floor((session.expiresAt.getTime() - Date.now()) / 1000)
+  );
+  res.cookie(cookieNames(realm).csrf, csrfToken, {
+    ...cookieOptions(remainingSeconds),
+    httpOnly: false,
+  });
+  return csrfToken;
+}
+
 export function clearSessionCookies(res: Response, realm: Realm): void {
   const names = cookieNames(realm);
   const clearOptions = {
