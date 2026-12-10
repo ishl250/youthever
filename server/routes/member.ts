@@ -17,7 +17,6 @@ import {
   normalizePhone,
   nowIso,
   parseOrThrow,
-  todayIso,
 } from '../http';
 import {
   createSession,
@@ -365,7 +364,6 @@ router.post(
     const meeting = await MeetingModel.findOne({
       id: payload.meetingId,
       status: 'scheduled',
-      meetingDate: { $gte: todayIso() },
     });
     if (!meeting) throw new HttpError(404, 'Meeting not found');
 

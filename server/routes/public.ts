@@ -29,7 +29,6 @@ import {
   nowIso,
   parseOrThrow,
   sha256,
-  todayIso,
 } from '../http';
 import {
   createSession,
@@ -288,10 +287,10 @@ router.post(
 router.get(
   '/api/public/meetings',
   asyncHandler(async (_req, res) => {
-    const meetings = await MeetingModel.find({
-      status: 'scheduled',
-      meetingDate: { $gte: todayIso() },
-    }).sort({ meetingDate: -1, createdAt: -1 });
+    const meetings = await MeetingModel.find({ status: 'scheduled' }).sort({
+      meetingDate: -1,
+      createdAt: -1,
+    });
     res.json({ meetings });
   })
 );
@@ -303,7 +302,6 @@ router.post(
     const meeting = await MeetingModel.findOne({
       id: payload.meetingId,
       status: 'scheduled',
-      meetingDate: { $gte: todayIso() },
     });
     if (!meeting) throw new HttpError(404, 'Meeting not found');
 
