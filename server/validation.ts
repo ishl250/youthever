@@ -74,6 +74,16 @@ export const attendanceMemberMatchSchema = z.object({
   phone: z.string().trim().min(8),
 });
 
+export const memberAttendanceCreateSchema = z.object({
+  meetingId: z.string().trim().min(1),
+  age: z.coerce.number().int().min(5).max(120).optional(),
+  village: z.string().trim().min(2).optional(),
+  education: z.string().trim().min(2).optional(),
+  employmentStatus: z
+    .enum(['employed', 'not-employed', 'self-employed', 'student'])
+    .optional(),
+});
+
 export const applicationSchema = z.object({
   fullName: z.string().trim().min(2),
   email: z.string().trim().email(),

@@ -350,6 +350,7 @@ export interface MembershipApplication {
 
 export interface MemberAttendanceRecord {
   id?: string;
+  meetingId?: string;
   meetingTitle?: string;
   fullName: string;
   employmentStatus: AttendanceRecord['employmentStatus'];

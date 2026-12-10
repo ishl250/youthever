@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,7 +58,7 @@ import { useAuth } from '@/src/app/authContext';
 import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import { createLoginSchema, createMemberRegisterSchema } from '@/src/schemas/forms';
-import { ApiError, memberApi } from '@/src/services/api';
+import { ApiError, memberApi, publicApi } from '@/src/services/api';
 import {
   getRwandaCells,
   getRwandaSectors,
@@ -78,6 +78,7 @@ import type {
   MemberAttendanceRecord,
   MemberProfile,
   MemberVisibility,
+  Meeting,
   PillarId,
 } from '@/src/types/foundation';
 
@@ -763,6 +764,30 @@ function MemberWorkspace({
   const [attendanceError, setAttendanceError] = useState('');
   const [attendanceRetry, setAttendanceRetry] = useState(0);
   const [attendanceNonce, setAttendanceNonce] = useState(0);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [meetingsLoading, setMeetingsLoading] = useState(true);
+  const [meetingsError, setMeetingsError] = useState('');
+  const [selectedMeetingId, setSelectedMeetingId] = useState('');
+  const [attendanceMode, setAttendanceMode] = useState<'new' | 'returning'>('new');
+  const [attendanceModeTouched, setAttendanceModeTouched] = useState(false);
+  const [attendanceForm, setAttendanceForm] = useState({
+    age: '',
+    village: [member.cell, member.sector, member.district].filter(Boolean).join(', '),
+    education: '',
+    otherEducation: '',
+    employmentStatus: '' as
+      | ''
+      | 'employed'
+      | 'not-employed'
+      | 'self-employed'
+      | 'student',
+  });
+  const [attendanceSubmitting, setAttendanceSubmitting] = useState(false);
+  const [attendanceConfirmation, setAttendanceConfirmation] = useState<{
+    id: string;
+    meetingTitle: string;
+    meetingDate: string;
+  } | null>(null);
 
   const initialLocation = resolveRwandaLocation(
     member.district,
@@ -868,6 +893,40 @@ function MemberWorkspace({
   }, [token, attendanceRetry, attendanceNonce, refreshKey, t]);
 
   useEffect(() => {
+    let active = true;
+    setMeetingsLoading(true);
+    setMeetingsError('');
+    publicApi
+      .getMeetings()
+      .then((response) => {
+        if (!active) return;
+        const list = Array.isArray(response.meetings) ? response.meetings : [];
+        setMeetings(list);
+        setSelectedMeetingId((current) =>
+          current && list.some((meeting) => meeting.id === current)
+            ? current
+            : list[0]?.id || ''
+        );
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setMeetingsError(error instanceof Error ? error.message : t('common:errorLoading'));
+        }
+      })
+      .finally(() => {
+        if (active) setMeetingsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attendanceNonce, t]);
+
+  useEffect(() => {
+    if (attendanceLoading || attendanceModeTouched) return;
+    setAttendanceMode(attendance.length > 0 ? 'returning' : 'new');
+  }, [attendance.length, attendanceLoading, attendanceModeTouched]);
+
+  useEffect(() => {
     const refreshAttendance = () => {
       setAttendanceNonce((value) => value + 1);
     };
@@ -925,17 +984,19 @@ function MemberWorkspace({
     };
   }, [mobileNavOpen]);
 
-  const sortedAttendance = useMemo(
-    () =>
-      [...attendance].sort(
-        (a, b) =>
-          b.date.localeCompare(a.date) ||
-          (b.submittedAt || '').localeCompare(a.submittedAt || '')
-      ),
-    [attendance]
+  const selectedMeeting = useMemo(
+    () => meetings.find((meeting) => meeting.id === selectedMeetingId),
+    [meetings, selectedMeetingId]
   );
 
-  const formatAttendanceDate = (date: string) => {
+  const alreadyConfirmedForSelected = useMemo(
+    () =>
+      Boolean(selectedMeetingId) &&
+      attendance.some((record) => record.meetingId === selectedMeetingId),
+    [attendance, selectedMeetingId]
+  );
+
+  const formatMeetingDate = (date: string) => {
     const parsed = new Date(date);
     if (Number.isNaN(parsed.getTime())) return date;
     return parsed.toLocaleDateString(lang === 'rw' ? 'rw-RW' : 'en-US', {
@@ -945,47 +1006,104 @@ function MemberWorkspace({
     });
   };
 
-  const employmentLabel = (status: MemberAttendanceRecord['employmentStatus']) => {
-    const key = status === 'not-employed' ? 'notEmployed' : status === 'self-employed' ? 'selfEmployed' : status;
-    return t(`forms:attendance.employmentOptions.${key}`);
+  const selectAttendanceMode = (mode: 'new' | 'returning') => {
+    setAttendanceMode(mode);
+    setAttendanceModeTouched(true);
   };
 
-  const exportMemberAttendance = async () => {
-    if (!sortedAttendance.length) {
-      toast.error(t('dashboard:member.workspace.noAttendance'));
+  const updateAttendanceForm = (
+    field: keyof typeof attendanceForm,
+    value: string
+  ) => {
+    setAttendanceForm(
+      (current) => ({ ...current, [field]: value }) as typeof attendanceForm
+    );
+  };
+
+  const completeAttendance = (record: {
+    id: string;
+    meetingTitle: string;
+    meetingDate: string;
+  }) => {
+    setAttendanceConfirmation({
+      id: record.id,
+      meetingTitle: record.meetingTitle,
+      meetingDate: record.meetingDate,
+    });
+    setAttendanceNonce((current) => current + 1);
+    toast.success(
+      t('dashboard:member.workspace.attendanceConfirmSuccess', { id: record.id })
+    );
+  };
+
+  const confirmAttendanceWithSavedDetails = async () => {
+    if (!selectedMeeting || attendanceSubmitting || alreadyConfirmedForSelected) {
+      if (!selectedMeeting) {
+        toast.error(t('dashboard:member.workspace.attendanceSelectMeetingFirst'));
+      }
       return;
     }
+    setAttendanceSubmitting(true);
     try {
-      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
-        import('jspdf'),
-        import('jspdf-autotable'),
-      ]);
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      autoTable(pdf, {
-        head: [[
-          t('dashboard:member.workspace.attendanceDate'),
-          t('forms:attendance.meeting'),
-          t('forms:attendance.fullName'),
-          t('forms:attendance.employmentStatus'),
-          t('forms:attendance.phone'),
-          t('dashboard:member.workspace.attendanceLocation'),
-        ]],
-        body: sortedAttendance.map((record) => [
-          formatAttendanceDate(record.date),
-          record.meetingTitle || '',
-          record.fullName,
-          employmentLabel(record.employmentStatus),
-          record.phone,
-          record.location,
-        ]),
-        styles: { fontSize: 9, cellPadding: 3, overflow: 'linebreak' },
-        headStyles: { fillColor: [23, 75, 58], textColor: [255, 255, 255] },
-        alternateRowStyles: { fillColor: [236, 243, 238] },
-        margin: { left: 12, right: 12 },
+      const res = await memberApi.confirmAttendance(token, {
+        meetingId: selectedMeeting.id,
       });
-      pdf.save(`YETF-${member.role}-attendance-${new Date().toISOString().slice(0, 10)}.pdf`);
+      completeAttendance(res.attendance);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('common:errorLoading'));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t('dashboard:member.workspace.attendanceConfirmFailed')
+      );
+    } finally {
+      setAttendanceSubmitting(false);
+    }
+  };
+
+  const submitNewAttendance = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!selectedMeeting || alreadyConfirmedForSelected) {
+      toast.error(t('dashboard:member.workspace.attendanceSelectMeetingFirst'));
+      return;
+    }
+    if (
+      !attendanceForm.age ||
+      !attendanceForm.village.trim() ||
+      !attendanceForm.education ||
+      (attendanceForm.education === 'other' && !attendanceForm.otherEducation.trim()) ||
+      !attendanceForm.employmentStatus
+    ) {
+      toast.error(t('forms:attendance.validationError'));
+      return;
+    }
+    setAttendanceSubmitting(true);
+    try {
+      const res = await memberApi.confirmAttendance(token, {
+        meetingId: selectedMeeting.id,
+        age: Number(attendanceForm.age),
+        village: attendanceForm.village.trim(),
+        education:
+          attendanceForm.education === 'other'
+            ? attendanceForm.otherEducation.trim()
+            : attendanceForm.education,
+        employmentStatus: attendanceForm.employmentStatus,
+      });
+      completeAttendance(res.attendance);
+      setAttendanceForm((current) => ({
+        ...current,
+        age: '',
+        education: '',
+        otherEducation: '',
+        employmentStatus: '',
+      }));
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t('dashboard:member.workspace.attendanceConfirmFailed')
+      );
+    } finally {
+      setAttendanceSubmitting(false);
     }
   };
 
@@ -1480,7 +1598,7 @@ function MemberWorkspace({
                             <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
                           </div>
                           <div>
-                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{sortedAttendance.length}</p>
+                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{attendance.length}</p>
                             <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.tabs.attendance')}</p>
                           </div>
                         </div>
@@ -2264,78 +2382,364 @@ function MemberWorkspace({
         )}
       </TabsContent>
 
-      <TabsContent value="attendance" className="space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <TabsContent value="attendance" className="space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#174B3A]">{t('dashboard:member.tabs.attendance')}</h2>
-            <p className="text-sm text-[#4B5A52]">{t('dashboard:member.workspace.attendancePrivacy')}</p>
-            {!attendanceLoading && !attendanceError && sortedAttendance.length > 0 && (
-              <p className="mt-1 text-xs font-semibold text-[#15803D]">
-                {t('dashboard:member.workspace.attendanceSummary', { count: sortedAttendance.length })}
-              </p>
-            )}
+            <h2 className="font-display text-lg font-bold text-[#174B3A]">
+              {t('dashboard:member.workspace.attendanceCheckInTitle')}
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-[#4B5A52]">
+              {t('dashboard:member.workspace.attendanceCheckInDescription')}
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-auto min-h-11 whitespace-normal"
-              onClick={() => setAttendanceNonce((current) => current + 1)}
-              disabled={attendanceLoading}
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${attendanceLoading ? 'animate-spin' : ''}`}
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-auto min-h-11 shrink-0 whitespace-normal"
+            onClick={() => setAttendanceNonce((current) => current + 1)}
+            disabled={attendanceLoading || meetingsLoading}
+          >
+            <RefreshCw
+              className={cn(
+                'h-4 w-4',
+                (attendanceLoading || meetingsLoading) && 'animate-spin'
+              )}
+              aria-hidden="true"
+            />
+            {t('common:refresh')}
+          </Button>
+        </div>
+
+        {attendanceConfirmation && (
+          <div
+            role="status"
+            className="rounded-xl border border-[#BFD6C7] bg-[#F1F6F2] p-4 sm:p-5"
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]"
                 aria-hidden="true"
               />
-              {t('common:refresh')}
-            </Button>
+              <div className="min-w-0">
+                <p className="font-display text-base font-bold text-[#174B3A]">
+                  {t('dashboard:member.workspace.attendanceConfirmationTitle')}
+                </p>
+                <p className="mt-1 break-words font-mono text-lg font-bold text-[#174B3A]">
+                  {attendanceConfirmation.id}
+                </p>
+                <p className="mt-1 text-sm text-[#4B5A52]">
+                  {attendanceConfirmation.meetingTitle} ·{' '}
+                  {formatMeetingDate(attendanceConfirmation.meetingDate)}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {attendanceError && (
+          <div
+            role="alert"
+            className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-5"
+          >
+            <p className="text-sm text-red-800">{attendanceError}</p>
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-11 whitespace-normal"
-              onClick={() => void exportMemberAttendance()}
-              disabled={attendanceLoading || sortedAttendance.length === 0}
+              onClick={() => setAttendanceRetry((count) => count + 1)}
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {t('dashboard:member.workspace.downloadAttendance')}
+              {t('common:retry')}
             </Button>
           </div>
-        </div>
-        {attendanceLoading ? (
-          <p role="status" className="rounded-xl bg-[#F6F8F5] p-5 text-sm text-[#4B5A52]">{t('common:loading')}</p>
-        ) : attendanceError ? (
-          <div role="alert" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-5">
-            <p className="text-sm text-red-800">{attendanceError}</p>
-            <Button type="button" variant="outline" onClick={() => setAttendanceRetry((count) => count + 1)}>{t('common:retry')}</Button>
+        )}
+
+        {meetingsError && (
+          <div
+            role="alert"
+            className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-5"
+          >
+            <p className="text-sm text-red-800">{meetingsError}</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAttendanceNonce((current) => current + 1)}
+            >
+              {t('common:retry')}
+            </Button>
           </div>
-        ) : sortedAttendance.length === 0 ? (
-          <p className="rounded-xl bg-[#F6F8F5] p-5 text-sm text-[#4B5A52]">{t('dashboard:member.workspace.noAttendance')}</p>
+        )}
+
+        <div className="space-y-2">
+          <Label htmlFor="member-attendance-meeting">
+            {t('dashboard:member.workspace.attendanceSelectMeeting')}
+          </Label>
+          <Select
+            value={selectedMeetingId}
+            onValueChange={(value) => {
+              setSelectedMeetingId(value);
+              setAttendanceConfirmation(null);
+            }}
+            disabled={meetingsLoading || meetings.length === 0}
+          >
+            <SelectTrigger id="member-attendance-meeting" aria-required="true">
+              <SelectValue
+                placeholder={
+                  meetingsLoading
+                    ? t('common:loading')
+                    : t('forms:attendance.selectMeeting')
+                }
+              />
+            </SelectTrigger>
+            <SelectContent className="max-h-64">
+              {meetings.map((meeting) => (
+                <SelectItem
+                  key={meeting.id}
+                  value={meeting.id}
+                  className="whitespace-normal"
+                >
+                  {meeting.title} · {formatMeetingDate(meeting.meetingDate)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {!meetingsLoading && !meetingsError && meetings.length === 0 && (
+            <p className="text-xs leading-relaxed text-[#4B5A52]">
+              {t('forms:attendance.noMeetings')}
+            </p>
+          )}
+        </div>
+
+        {alreadyConfirmedForSelected && (
+          <p
+            role="status"
+            className="rounded-xl border border-[#BFD6C7] bg-[#F1F6F2] p-4 text-sm font-semibold text-[#174B3A]"
+          >
+            {t('dashboard:member.workspace.attendanceAlreadyConfirmed')}
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={attendanceMode === 'new'}
+            onClick={() => selectAttendanceMode('new')}
+            className={cn(
+              'rounded-xl border p-4 text-left transition',
+              attendanceMode === 'new'
+                ? 'border-[#174B3A] bg-[#F1F6F2] ring-1 ring-[#174B3A]'
+                : 'border-[#DDE7E0] bg-white hover:border-[#174B3A]'
+            )}
+          >
+            <span className="flex items-center gap-2 font-display text-sm font-bold text-[#174B3A]">
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+              {t('dashboard:member.workspace.attendanceNewMode')}
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-[#4B5A52]">
+              {t('dashboard:member.workspace.attendanceNewModeHint')}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={attendanceMode === 'returning'}
+            onClick={() => selectAttendanceMode('returning')}
+            className={cn(
+              'rounded-xl border p-4 text-left transition',
+              attendanceMode === 'returning'
+                ? 'border-[#174B3A] bg-[#F1F6F2] ring-1 ring-[#174B3A]'
+                : 'border-[#DDE7E0] bg-white hover:border-[#174B3A]'
+            )}
+          >
+            <span className="flex items-center gap-2 font-display text-sm font-bold text-[#174B3A]">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {t('dashboard:member.workspace.attendanceReturningMode')}
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-[#4B5A52]">
+              {t('dashboard:member.workspace.attendanceReturningModeHint')}
+            </span>
+          </button>
+        </div>
+
+        {attendanceMode === 'new' ? (
+          <form
+            onSubmit={submitNewAttendance}
+            className="space-y-4 rounded-xl border border-[#DDE7E0] bg-[#F9FBF9] p-4 sm:p-5"
+          >
+            <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#DDE7E0] bg-white p-3 text-sm sm:grid-cols-2">
+              <p>
+                <span className="font-semibold text-[#174B3A]">
+                  {t('forms:attendance.fullName')}:
+                </span>{' '}
+                {member.fullName}
+              </p>
+              <p>
+                <span className="font-semibold text-[#174B3A]">
+                  {t('forms:attendance.phone')}:
+                </span>{' '}
+                {member.phone}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="member-attendance-age">
+                  {t('forms:attendance.age')} *
+                </Label>
+                <Input
+                  id="member-attendance-age"
+                  type="number"
+                  min={5}
+                  max={120}
+                  inputMode="numeric"
+                  required
+                  value={attendanceForm.age}
+                  onChange={(event) => updateAttendanceForm('age', event.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="member-attendance-village">
+                  {t('forms:attendance.village')} *
+                </Label>
+                <Input
+                  id="member-attendance-village"
+                  autoComplete="address-level3"
+                  required
+                  value={attendanceForm.village}
+                  onChange={(event) => updateAttendanceForm('village', event.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="member-attendance-education">
+                  {t('forms:attendance.education')} *
+                </Label>
+                <Select
+                  value={attendanceForm.education}
+                  onValueChange={(value) => updateAttendanceForm('education', value)}
+                >
+                  <SelectTrigger id="member-attendance-education" aria-required="true">
+                    <SelectValue placeholder={t('forms:attendance.educationPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {['primary', 'lower_secondary', 'upper_secondary', 'technical_vocational', 'university', 'other'].map(
+                      (level) => (
+                        <SelectItem key={level} value={level}>
+                          {t(`forms:attendance.educationOptions.${level}`)}
+                        </SelectItem>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+                {attendanceForm.education === 'other' && (
+                  <Input
+                    aria-label={t('forms:attendance.otherEducation')}
+                    placeholder={t('forms:attendance.otherEducationPlaceholder')}
+                    required
+                    value={attendanceForm.otherEducation}
+                    onChange={(event) =>
+                      updateAttendanceForm('otherEducation', event.target.value)
+                    }
+                  />
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="member-attendance-employment">
+                  {t('forms:attendance.employmentStatus')} *
+                </Label>
+                <Select
+                  value={attendanceForm.employmentStatus}
+                  onValueChange={(value) =>
+                    updateAttendanceForm('employmentStatus', value)
+                  }
+                >
+                  <SelectTrigger id="member-attendance-employment" aria-required="true">
+                    <SelectValue placeholder={t('forms:attendance.employmentStatus')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="employed">
+                      {t('forms:attendance.employmentOptions.employed')}
+                    </SelectItem>
+                    <SelectItem value="not-employed">
+                      {t('forms:attendance.employmentOptions.notEmployed')}
+                    </SelectItem>
+                    <SelectItem value="self-employed">
+                      {t('forms:attendance.employmentOptions.selfEmployed')}
+                    </SelectItem>
+                    <SelectItem value="student">
+                      {t('forms:attendance.employmentOptions.student')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              variant="accent"
+              size="lg"
+              className="w-full rounded-xl"
+              disabled={
+                attendanceSubmitting ||
+                !selectedMeeting ||
+                alreadyConfirmedForSelected
+              }
+            >
+              {attendanceSubmitting
+                ? t('forms:attendance.submitting')
+                : t('dashboard:member.workspace.attendanceConfirmButton')}
+            </Button>
+          </form>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#DDE7E0]">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-[#F1F6F2] text-[#174B3A]">
-                <tr>
-                  <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceDate')}</th>
-                  <th scope="col" className="p-3">{t('forms:attendance.meeting')}</th>
-                  <th scope="col" className="p-3">{t('forms:attendance.fullName')}</th>
-                  <th scope="col" className="p-3">{t('forms:attendance.employmentStatus')}</th>
-                  <th scope="col" className="p-3">{t('forms:attendance.phone')}</th>
-                  <th scope="col" className="p-3">{t('dashboard:member.workspace.attendanceLocation')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedAttendance.map((record, index) => (
-                  <tr key={`${record.id || record.date}-${index}`} className="border-t border-[#EFF4F0]">
-                    <td className="whitespace-nowrap p-3 font-semibold">{formatAttendanceDate(record.date)}</td>
-                    <td className="p-3">{record.meetingTitle || t('forms:attendance.meeting')}</td>
-                    <td className="p-3">{record.fullName}</td>
-                    <td className="p-3">{employmentLabel(record.employmentStatus)}</td>
-                    <td className="p-3">{record.phone}</td>
-                    <td className="p-3">{record.location}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-4 rounded-xl border border-[#DDE7E0] bg-[#F9FBF9] p-4 sm:p-5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#174B3A]">
+                {t('dashboard:member.workspace.attendanceProfileDetails')}
+              </p>
+              <dl className="mt-2 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="font-semibold text-[#174B3A]">
+                    {t('forms:attendance.fullName')}
+                  </dt>
+                  <dd className="text-[#0B100D]">{member.fullName}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#174B3A]">
+                    {t('forms:attendance.phone')}
+                  </dt>
+                  <dd className="text-[#0B100D]">{member.phone}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="font-semibold text-[#174B3A]">
+                    {t('dashboard:member.workspace.attendanceLocation')}
+                  </dt>
+                  <dd className="text-[#0B100D]">
+                    {[member.cell, member.sector, member.district]
+                      .filter(Boolean)
+                      .join(', ') || '—'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <p className="text-xs leading-5 text-[#4B5A52]">
+              {attendance.length > 0
+                ? t('dashboard:member.workspace.attendanceSavedDetailsNote')
+                : t('dashboard:member.workspace.attendanceNoHistory')}
+            </p>
+            <Button
+              type="button"
+              variant="accent"
+              size="lg"
+              className="w-full rounded-xl"
+              onClick={() => void confirmAttendanceWithSavedDetails()}
+              disabled={
+                attendanceSubmitting ||
+                !selectedMeeting ||
+                alreadyConfirmedForSelected ||
+                attendance.length === 0
+              }
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {attendanceSubmitting
+                ? t('dashboard:member.workspace.attendanceConfirming')
+                : t('dashboard:member.workspace.attendanceConfirmButton')}
+            </Button>
           </div>
         )}
       </TabsContent>

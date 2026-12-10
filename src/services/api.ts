@@ -264,6 +264,21 @@ export const memberApi = {
       { cache: 'no-store' },
       token
     ),
+  confirmAttendance: (
+    token: string | null,
+    payload: {
+      meetingId: string;
+      age?: number;
+      village?: string;
+      education?: string;
+      employmentStatus?: AttendanceRecord['employmentStatus'];
+    }
+  ) =>
+    apiRequest<{ attendance: AttendanceRecord }>(
+      '/api/member/attendance',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
   updateProfile: (
     token: string | null,
     payload: Partial<MemberProfile> & { onboardingConsentAccepted?: true }

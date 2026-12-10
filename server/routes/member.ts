@@ -2,12 +2,14 @@ import { Router, type RequestHandler } from 'express';
 import multer from 'multer';
 import {
   AttendanceModel,
+  MeetingModel,
   MemberModel,
   OpportunityApplicationModel,
   OpportunityModel,
 } from '../models';
 import {
   asyncHandler,
+  generateAttendanceId,
   generateId,
   getMaxUploadBytes,
   HttpError,
@@ -15,6 +17,7 @@ import {
   normalizePhone,
   nowIso,
   parseOrThrow,
+  todayIso,
 } from '../http';
 import {
   createSession,
@@ -26,6 +29,7 @@ import {
   type AuthedRequest,
 } from '../auth';
 import {
+  memberAttendanceCreateSchema,
   memberLoginSchema,
   memberMediaUploadSchema,
   memberRegisterSchema,
@@ -322,7 +326,7 @@ router.get(
     const records = await AttendanceModel.find({
       $or: [{ memberId: member.id }, { phoneNormalized }],
     })
-      .select('id meetingTitle fullName employmentStatus phone village meetingDate submittedAt')
+      .select('id meetingId meetingTitle fullName employmentStatus phone village meetingDate submittedAt')
       .sort({ meetingDate: -1, submittedAt: -1 })
       .lean();
 
@@ -330,6 +334,7 @@ router.get(
     res.json({
       attendance: records.map((record) => ({
         id: record.id,
+        meetingId: record.meetingId,
         meetingTitle: record.meetingTitle,
         fullName: record.fullName,
         employmentStatus: record.employmentStatus,
@@ -339,6 +344,94 @@ router.get(
         submittedAt: record.submittedAt,
       })),
     });
+  })
+);
+
+router.post(
+  '/api/member/attendance',
+  requireAuth('member'),
+  requireCompletedOnboarding,
+  asyncHandler(async (req, res) => {
+    const member = await MemberModel.findOne({ id: (req as AuthedRequest).auth!.sub });
+    if (!member) throw new HttpError(404, 'Member profile not found');
+
+    const payload = parseOrThrow(memberAttendanceCreateSchema, req.body);
+
+    const meeting = await MeetingModel.findOne({
+      id: payload.meetingId,
+      status: 'scheduled',
+      meetingDate: { $gte: todayIso() },
+    });
+    if (!meeting) throw new HttpError(404, 'Meeting not found');
+
+    const phoneNormalized = normalizePhone(member.phone);
+    if (phoneNormalized.length < 8) {
+      throw new HttpError(
+        400,
+        'Add a valid phone number to your profile before confirming attendance'
+      );
+    }
+
+    const existing = await AttendanceModel.findOne({
+      meetingId: meeting.id,
+      phoneNormalized,
+    });
+    if (existing) {
+      throw new HttpError(409, 'Attendance is already confirmed for this meeting');
+    }
+
+    const previousAttendance = await AttendanceModel.findOne({
+      $or: [{ memberId: member.id }, { phoneNormalized }],
+    }).sort({ meetingDate: -1, submittedAt: -1 });
+
+    const age = payload.age ?? previousAttendance?.age;
+    const village =
+      payload.village ??
+      previousAttendance?.village ??
+      [member.cell, member.sector, member.district].filter(Boolean).join(', ');
+    const education = payload.education ?? previousAttendance?.education;
+    const employmentStatus = payload.employmentStatus ?? previousAttendance?.employmentStatus;
+
+    if (!age || !village || !education || !employmentStatus) {
+      throw new HttpError(
+        400,
+        'No previous attendance was found. Complete your attendance details before confirming.'
+      );
+    }
+
+    try {
+      const attendance = await AttendanceModel.create({
+        id: generateAttendanceId(),
+        memberId: member.id,
+        meetingId: meeting.id,
+        meetingTitle: meeting.title,
+        meetingDate: meeting.meetingDate,
+        fullName: member.fullName,
+        age,
+        village,
+        phone: member.phone,
+        phoneNormalized,
+        education,
+        employmentStatus,
+        submittedAt: nowIso(),
+      });
+
+      await appendAuditLog(
+        member.email,
+        'member',
+        'MEMBER_ATTENDANCE_CONFIRMED',
+        'attendance',
+        attendance.id,
+        `Member confirmed attendance for ${meeting.title}`
+      );
+
+      res.status(201).json({ attendance: attendance.toJSON() });
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000) {
+        throw new HttpError(409, 'Attendance is already confirmed for this meeting');
+      }
+      throw error;
+    }
   })
 );
 
