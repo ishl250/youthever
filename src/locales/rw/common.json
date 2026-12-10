@@ -49,6 +49,8 @@
     "title": "Shyira Youth Ever Taskforce ku gikoresho",
     "description": "Ongeraho urubuga rw'ikigo kuri ecran y'itangiriro kugira ngo urubone vuba.",
     "action": "Shyiraho",
+    "footerAction": "Shyiraho porogaramu",
+    "installed": "Youth Ever Taskforce yashyizwe kuri iki gikoresho.",
     "instructions": "Fungura menu ya mushakisha uhitemo “Add to Home Screen” cyangwa “Install app”.",
     "failure": "Porogaramu ntiyashoboye gushyirwaho. Ongera ugerageze ukoresheje menu ya mushakisha."
   },

@@ -11,6 +11,11 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#174B3A" />
     <meta name="color-scheme" content="light" />
+    <meta name="application-name" content="YETF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="YETF" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="keywords" content="Youth Ever Taskforce Foundation, YETF Rwanda, youth organization Rwanda, Nyakaliro youth, Rwamagana youth, youth development Rwanda, leadership training Rwanda, youth entrepreneurship Rwanda" />
     <meta name="author" content="Youth Ever Taskforce Foundation" />
@@ -90,6 +95,24 @@
         </div>
       </div>
     </div>
+    <script>
+      (function () {
+        window.__yetfInstallPrompt = null;
+        window.__yetfAppInstalled =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        window.addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault();
+          window.__yetfInstallPrompt = event;
+          window.dispatchEvent(new Event('yetf:installprompt'));
+        });
+        window.addEventListener('appinstalled', function () {
+          window.__yetfAppInstalled = true;
+          window.__yetfInstallPrompt = null;
+          window.dispatchEvent(new Event('yetf:appinstalled'));
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

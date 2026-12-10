@@ -27,6 +27,30 @@ export default defineConfig(() => {
           }
         },
       },
+      // Give every deployment a fresh service-worker cache version so open
+      // tabs detect the update, activate it and reload automatically.
+      {
+        name: 'version-service-worker',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const serviceWorkerPath = path.resolve(import.meta.dirname, 'dist/service-worker.js');
+          if (!fs.existsSync(serviceWorkerPath)) {
+            return;
+          }
+          const buildVersion = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+          const source = fs.readFileSync(serviceWorkerPath, 'utf8');
+          fs.writeFileSync(
+            serviceWorkerPath,
+            source.replace(
+              /const CACHE_NAME = '[^']+';/,
+              `const CACHE_NAME = 'yetf-shell-${buildVersion}';`
+            )
+          );
+        },
+      },
     ],
     resolve: {
       alias: {

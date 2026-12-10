@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
   ArrowRight,
+  Download,
   Facebook,
   Instagram,
   Linkedin,
@@ -14,6 +15,7 @@ import {
   Twitter,
   Youtube,
 } from 'lucide-react';
+import { usePwaInstall } from '@/src/hooks/usePwaInstall';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { publicApi } from '@/src/services/api';
@@ -22,6 +24,7 @@ import { usePublicBootstrap } from '@/src/hooks/useFoundationData';
 export function Footer() {
   const { t } = useTranslation(['navigation', 'forms', 'common']);
   const { data } = usePublicBootstrap();
+  const { isInstalled, install } = usePwaInstall();
   const year = new Date().getFullYear();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -42,6 +45,17 @@ export function Footer() {
       return [];
     }
   });
+
+  const handleInstallApp = async () => {
+    const outcome = await install();
+    if (outcome === 'accepted') {
+      toast.success(t('common:installPrompt.installed'));
+    } else if (outcome === 'unavailable') {
+      toast.info(t('common:installPrompt.instructions'));
+    } else if (outcome === 'failed') {
+      toast.error(t('common:installPrompt.failure'));
+    }
+  };
 
   const handleStayConnected = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +136,18 @@ export function Footer() {
                 </a>
               ))}
             </nav>
+          )}
+          {!isInstalled && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleInstallApp}
+              className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {t('common:installPrompt.footerAction')}
+            </Button>
           )}
         </div>
 

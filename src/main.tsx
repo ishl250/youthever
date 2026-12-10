@@ -19,6 +19,15 @@ if (typeof window !== 'undefined') {
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadingForUpdate = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker
       .register('/service-worker.js', { updateViaCache: 'none' })
       .then((registration) => {
@@ -29,6 +38,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         };
         document.addEventListener('visibilitychange', checkForUpdate);
         window.addEventListener('online', checkForUpdate);
+        window.setInterval(checkForUpdate, 5 * 60 * 1000);
       })
       .catch((error: unknown) => {
         console.error('Unable to register the YETF service worker.', error);

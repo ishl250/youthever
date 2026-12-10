@@ -49,6 +49,8 @@
     "title": "Install Youth Ever Taskforce",
     "description": "Add the foundation website to your home screen for quick access.",
     "action": "Install",
+    "footerAction": "Install app",
+    "installed": "Youth Ever Taskforce is installed on this device.",
     "instructions": "Use your browser menu and choose “Add to Home Screen” or “Install app”.",
     "failure": "The app could not be installed right now. Please try again from your browser menu."
   },
