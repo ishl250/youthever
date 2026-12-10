@@ -47,6 +47,10 @@ export function Footer() {
   });
 
   const handleInstallApp = async () => {
+    if (isInstalled) {
+      toast.info(t('common:installPrompt.installed'));
+      return;
+    }
     const outcome = await install();
     if (outcome === 'accepted') {
       toast.success(t('common:installPrompt.installed'));
@@ -137,18 +141,16 @@ export function Footer() {
               ))}
             </nav>
           )}
-          {!isInstalled && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleInstallApp}
-              className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {t('common:installPrompt.footerAction')}
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleInstallApp}
+            className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {t('common:installPrompt.footerAction')}
+          </Button>
         </div>
 
         <div className="flex flex-col items-center gap-4 sm:items-start">
