@@ -340,15 +340,15 @@ Deployment platforms should use `/api/health` for liveness and `/api/ready` for 
 
 ## Production Notes
 
-- The Render backend is configured at `https://youthevertaskforce.onrender.com`.
+- The Render backend is configured at `https://youthever.onrender.com` (service name `youthever` from `render.yaml`).
 - The Vercel public frontend is configured at `https://youthever.vercel.app`.
 - Vercel proxies `/api/*`, `/robots.txt`, and `/sitemap.xml` to the Render backend.
 - Submit `https://youthever.vercel.app/sitemap.xml` to Google Search Console and Bing Webmaster Tools after deployment.
 - CORS and Socket.IO allow the Vercel and Render origins, including credentialed cookie/CSRF requests.
-- Set `APP_URL=https://youthevertaskforce.onrender.com` on Render.
+- Render automatically supplies `RENDER_EXTERNAL_URL`; the keep-alive ping uses it (or `KEEP_ALIVE_URL` when set) so free instances stay warm.
 - Set `PUBLIC_SITE_URL=https://youthever.vercel.app` so canonical links, the sitemap, robots policy, and chat emails use the public frontend.
 - Set `ALLOWED_ORIGINS` to every additional trusted frontend origin.
-- Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `PUBLIC_SITE_URL`, and `APP_URL`.
+- Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `PUBLIC_SITE_URL`, and optionally `APP_URL`.
 - Set `TRUST_PROXY=true` behind a reverse proxy or load balancer.
 - Configure `SMTP_HOST` or `SMTP_URL`, sender credentials, and `ADMIN_NOTIFICATION_EMAIL` to enable application and chat emails. Email is optional and no-ops when omitted.
 - Keep GitHub Actions enabled for `main` so lint, tests, and the production build run before deployment.

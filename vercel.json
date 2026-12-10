@@ -9,7 +9,7 @@
           "value": "[Ff]acebookexternalhit|[Ff]acebot|[Tt]witterbot|[Ll]inked[Ii]n[Bb]ot|[Ww]hats[Aa]pp|[Tt]elegram[Bb]ot|[Ss]lackbot|[Dd]iscordbot|[Pp]interestbot|[Gg]ooglebot|[Bb]ingbot|[Ss]kype[Uu]ri[Pp]review|[Aa]pplebot|[Rr]edditbot"
         }
       ],
-      "dest": "https://youthevertaskforce.onrender.com/api/public/share/news/$1"
+      "dest": "https://youthever.onrender.com/api/public/share/news/$1"
     },
     {
       "src": "^/opportunities/([^/]+)$",
@@ -20,19 +20,19 @@
           "value": "[Ff]acebookexternalhit|[Ff]acebot|[Tt]witterbot|[Ll]inked[Ii]n[Bb]ot|[Ww]hats[Aa]pp|[Tt]elegram[Bb]ot|[Ss]lackbot|[Dd]iscordbot|[Pp]interestbot|[Gg]ooglebot|[Bb]ingbot|[Ss]kype[Uu]ri[Pp]review|[Aa]pplebot|[Rr]edditbot"
         }
       ],
-      "dest": "https://youthevertaskforce.onrender.com/api/public/share/opportunities/$1"
+      "dest": "https://youthever.onrender.com/api/public/share/opportunities/$1"
     },
     {
       "src": "/api/(.*)",
-      "dest": "https://youthevertaskforce.onrender.com/api/$1"
+      "dest": "https://youthever.onrender.com/api/$1"
     },
     {
       "src": "/robots.txt",
-      "dest": "https://youthevertaskforce.onrender.com/robots.txt"
+      "dest": "https://youthever.onrender.com/robots.txt"
     },
     {
       "src": "/sitemap.xml",
-      "dest": "https://youthevertaskforce.onrender.com/sitemap.xml"
+      "dest": "https://youthever.onrender.com/sitemap.xml"
     },
     {
       "handle": "filesystem"

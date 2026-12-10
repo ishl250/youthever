@@ -10,10 +10,13 @@ const DEFAULT_KEEP_ALIVE_INTERVAL_MS = 10 * 60_000;
 
 function startKeepAlive(): void {
   const explicitUrl = process.env.KEEP_ALIVE_URL?.trim();
-  const derivedUrl =
-    process.env.NODE_ENV === 'production' && process.env.APP_URL
-      ? `${process.env.APP_URL.trim().replace(/\/$/, '')}/api/health`
-      : '';
+  const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+  const appUrl = process.env.APP_URL?.trim();
+  const baseUrl =
+    renderUrl ||
+    (process.env.NODE_ENV === 'production' ? appUrl : '') ||
+    '';
+  const derivedUrl = baseUrl ? `${baseUrl.replace(/\/$/, '')}/api/health` : '';
   const url = explicitUrl || derivedUrl;
   if (!url) return;
 

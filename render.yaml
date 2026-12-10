@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: youthevertaskforce
+    name: youthever
     runtime: node
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
@@ -8,8 +8,6 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: APP_URL
-        value: https://youthevertaskforce.onrender.com
       - key: PUBLIC_SITE_URL
         value: https://youthever.vercel.app
       - key: TRUST_PROXY
@@ -46,7 +44,5 @@ services:
         value: "12"
       - key: SEED_DATABASE
         value: "false"
-      - key: KEEP_ALIVE_URL
-        value: https://youthevertaskforce.onrender.com/api/health
       - key: KEEP_ALIVE_INTERVAL_MS
         value: "600000"
