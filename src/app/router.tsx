@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PublicLayout } from '@/src/components/layout/PublicLayout';
@@ -120,9 +120,18 @@ const AdminSettingsManager = lazy(() =>
 
 function ScrollToTopOnNavigate() {
   const { pathname } = useLocation();
+  const firstRender = useRef(true);
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const main = document.querySelector<HTMLElement>('main');
+    main?.focus({ preventScroll: true });
   }, [pathname]);
+
   return null;
 }
 

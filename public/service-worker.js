@@ -1,4 +1,5 @@
-const CACHE_NAME = 'yetf-shell-v3';
+const CACHE_NAME = 'yetf-shell-v4';
+const API_ORIGIN = 'https://youthever.onrender.com';
 const APP_SHELL = ['/', '/site.webmanifest', '/yetf-logo.svg', '/yetf-icon-192.png', '/yetf-icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -26,7 +27,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.origin !== self.location.origin) {
+  const isAppOrigin = url.origin === self.location.origin;
+  if (request.method !== 'GET' || (!isAppOrigin && url.origin !== API_ORIGIN)) {
     return;
   }
 
@@ -54,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();

@@ -46,7 +46,11 @@ const EDUCATION_OPTIONS = [
 ] as const;
 
 function formatMeetingDate(value: string, language: string) {
-  return new Date(value).toLocaleDateString(language === 'rw' ? 'rw-RW' : 'en-RW', {
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString(language === 'rw' ? 'rw-RW' : 'en-RW', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -431,6 +435,7 @@ export function AttendancePage() {
                     <button
                       key={meeting.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setSelectedMeetingId(meeting.id)}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         active
@@ -440,14 +445,19 @@ export function AttendancePage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-sm font-semibold text-[#0B100D]">{meeting.title}</span>
-                        {active && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#174B3A]" />}
+                        {active && (
+                          <CheckCircle2
+                            className="h-4 w-4 shrink-0 text-[#174B3A]"
+                            aria-hidden="true"
+                          />
+                        )}
                       </div>
                       <span className="mt-2 flex items-center gap-1.5 text-xs text-[#4B5A52]">
-                        <CalendarDays className="h-3.5 w-3.5" />
+                        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                         {formatMeetingDate(meeting.meetingDate, i18n.language)}
                       </span>
                       <span className="mt-1 flex items-center gap-1.5 text-xs text-[#4B5A52]">
-                        <MapPin className="h-3.5 w-3.5" />
+                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         {meeting.location}
                       </span>
                     </button>

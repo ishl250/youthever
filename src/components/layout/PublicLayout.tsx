@@ -25,7 +25,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <AnnouncementBar announcement={data?.settings?.announcement} />
       <MainNavbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
       <MobileNavbar open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <Footer />

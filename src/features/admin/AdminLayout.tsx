@@ -230,7 +230,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

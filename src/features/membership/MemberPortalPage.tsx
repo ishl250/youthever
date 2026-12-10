@@ -997,7 +997,9 @@ function MemberWorkspace({
   );
 
   const formatMeetingDate = (date: string) => {
-    const parsed = new Date(date);
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T00:00:00`)
+      : new Date(date);
     if (Number.isNaN(parsed.getTime())) return date;
     return parsed.toLocaleDateString(lang === 'rw' ? 'rw-RW' : 'en-US', {
       year: 'numeric',
@@ -1498,7 +1500,7 @@ function MemberWorkspace({
           </div>
         </header>
 
-        <main id="member-dashboard-content" className="p-4 sm:p-6 lg:p-8">
+        <main id="member-dashboard-content" tabIndex={-1} className="p-4 outline-none sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl space-y-6">
             <section className="overflow-hidden rounded-2xl border border-[#DDE7E0] bg-white shadow-[0_28px_80px_-60px_rgba(23,75,58,0.65)]">
               <div

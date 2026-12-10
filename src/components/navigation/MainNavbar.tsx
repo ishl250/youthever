@@ -81,6 +81,7 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
             type="button"
             onClick={onOpenMobileMenu}
             aria-label={t('openMenu')}
+            aria-haspopup="dialog"
             className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#174B3A] text-white transition-colors hover:bg-[#0E3628] xl:hidden"
           >
             <Menu className="h-5 w-5" />

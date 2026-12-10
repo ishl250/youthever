@@ -115,7 +115,11 @@ export function SystemStatePage({
                 {kicker}
               </span>
 
-              <h1 className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-[#0B100D] text-balance sm:text-4xl lg:text-[3.25rem]">
+              <h1
+                id="system-state-title"
+                tabIndex={-1}
+                className="mt-5 max-w-xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-[#0B100D] text-balance outline-none sm:text-4xl lg:text-[3.25rem]"
+              >
                 {title}
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-7 text-[#4B5A52] sm:text-base">

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
@@ -10,8 +11,54 @@ interface MobileNavbarProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
   const { t } = useTranslation('navigation');
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const container = panelRef.current;
+      if (!container) return;
+      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+      window.clearTimeout(focusTimer);
+      previouslyFocused?.focus?.({ preventScroll: true });
+    };
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -36,8 +83,15 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
       aria-modal="true"
       aria-label={t('openMenu')}
     >
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-hidden rounded-l-[28px] bg-white shadow-2xl">
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div
+        ref={panelRef}
+        className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-hidden rounded-l-[28px] bg-white shadow-2xl"
+      >
         <div className="flex h-20 items-center justify-between bg-[#174B3A] px-5 text-white">
           <Link to="/" onClick={onClose} className="inline-flex items-center gap-2.5">
             <img
@@ -49,12 +103,13 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
             <span className="font-display text-sm font-semibold">Youth Ever Taskforce</span>
           </Link>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label={t('closeMenu')}
             className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
