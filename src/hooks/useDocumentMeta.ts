@@ -9,7 +9,7 @@ interface DocumentMetaOptions {
 }
 
 function getAbsoluteImageUrl(imageUrl: string | undefined): string {
-  const fallback = `${window.location.origin}/yetf-logo.svg`;
+  const fallback = `${window.location.origin}/og-image.png`;
   if (!imageUrl) return fallback;
 
   try {
