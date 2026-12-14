@@ -1,5 +1,5 @@
 const CACHE_NAME = 'yetf-shell-v4';
-const API_ORIGIN = 'https://youthevertaskforce.onrender.com';
+const API_ORIGIN = 'https://youthever-d7ja.onrender.com';
 const APP_SHELL = ['/', '/site.webmanifest', '/yetf-logo.svg', '/yetf-icon-192.png', '/yetf-icon-512.png'];
 
 self.addEventListener('install', (event) => {

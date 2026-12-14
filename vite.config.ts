@@ -61,7 +61,7 @@ export default defineConfig(() => {
       allowedHosts: true as const,
       proxy: {
         '/api': {
-          target: 'https://youthevertaskforce.onrender.com',
+          target: 'https://youthever-d7ja.onrender.com',
           changeOrigin: true,
         },
       },
