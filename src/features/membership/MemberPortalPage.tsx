@@ -11,6 +11,7 @@ import {
   Camera,
   CheckCircle2,
   ChevronRight,
+  ClipboardCheck,
   Download,
   FileText,
   FolderKanban,
@@ -103,7 +104,7 @@ interface MemberRegisterValues {
   consentAccepted: boolean;
 }
 
-type MemberSection = 'profile' | 'credentials' | 'portfolio' | 'privacy' | 'applications';
+type MemberSection = 'profile' | 'credentials' | 'portfolio' | 'privacy' | 'applications' | 'attendance';
 
 export function MemberPortalPage() {
   const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
@@ -1239,6 +1240,7 @@ function MemberWorkspace({
     { value: 'credentials', label: t('dashboard:member.tabs.credentials'), icon: GraduationCap },
     { value: 'portfolio', label: t('dashboard:member.tabs.portfolio'), icon: FolderKanban },
     { value: 'applications', label: t('dashboard:member.tabs.applications'), icon: BriefcaseBusiness },
+    { value: 'attendance', label: t('dashboard:member.tabs.attendance'), icon: ClipboardCheck },
     { value: 'privacy', label: t('dashboard:member.tabs.privacy'), icon: ShieldCheck },
   ];
 
