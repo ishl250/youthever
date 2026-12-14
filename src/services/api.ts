@@ -41,10 +41,7 @@ export class ApiError extends Error {
   }
 }
 
-const DEFAULT_API_BASE_URL = 'https://youthever.onrender.com';
-const API_BASE_URL = (import.meta.env?.VITE_API_URL || DEFAULT_API_BASE_URL)
-  .trim()
-  .replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || '').trim().replace(/\/$/, '');
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
 const RETRY_DELAYS_MS = [2000, 5000, 10000, 15000, 20000, 30000];
 

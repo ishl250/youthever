@@ -15,6 +15,18 @@ test('returns valid JSON API responses', async () => {
   assert.deepEqual(await publicApi.getBootstrap(), payload);
 });
 
+test('uses same-origin API paths by default', async () => {
+  let requestUrl = '';
+  globalThis.fetch = async (input) => {
+    requestUrl = String(input);
+    return Response.json({ pages: [], programs: [], news: [], partners: [] });
+  };
+
+  await publicApi.getBootstrap();
+
+  assert.equal(requestUrl, '/api/public/bootstrap');
+});
+
 test('rejects successful HTML responses instead of treating them as API data', async () => {
   globalThis.fetch = async () =>
     new Response('<!doctype html><html><body>Frontend fallback</body></html>', {

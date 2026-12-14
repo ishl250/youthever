@@ -59,6 +59,12 @@ export default defineConfig(() => {
     },
     server: {
       allowedHosts: true as const,
+      proxy: {
+        '/api': {
+          target: 'https://youthever.onrender.com',
+          changeOrigin: true,
+        },
+      },
       // Set DISABLE_HMR=true to disable hot reload and file watching in
       // constrained environments.
       hmr: process.env.DISABLE_HMR !== 'true',
