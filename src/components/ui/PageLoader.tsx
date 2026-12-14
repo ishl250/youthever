@@ -16,6 +16,7 @@ export function PageLoader({
     <div
       role="status"
       aria-live="polite"
+      aria-busy="true"
       aria-label={label}
       className={cn(
         'flex w-full items-center justify-center bg-[#F6F8F5] px-4 py-10',
@@ -32,14 +33,14 @@ export function PageLoader({
             aria-hidden="true"
           />
           <LoaderCircle
-            className="absolute -right-2 -top-2 h-6 w-6 animate-spin text-[#15803D]"
+            className="absolute -right-2 -top-2 h-6 w-6 animate-spin text-[#15803D] motion-reduce:animate-none"
             aria-hidden="true"
           />
         </div>
         <p className="mt-5 font-display text-base font-extrabold text-[#174B3A]">{label}</p>
         <p className="mt-1 text-xs font-medium text-[#4B5A52]">{detail}</p>
         <div className="mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-[#E3EFE7]">
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-[#174B3A]" />
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-[#174B3A] motion-reduce:animate-none" />
         </div>
       </div>
     </div>

@@ -340,11 +340,11 @@ Deployment platforms should use `/api/health` for liveness and `/api/ready` for 
 
 ## Production Notes
 
-- The Render backend is configured at `https://youthever.onrender.com` (service name `youthever` from `render.yaml`).
+- The Render backend is configured at `https://youthevertaskforce.onrender.com` (service name `youthever` from `render.yaml`).
 - The public frontend is configured at `https://youthever.ishconnect.rw`.
 - Frontend API calls use same-origin `/api/*` routes by default; Vercel proxies `/api/*`, `/robots.txt`, and `/sitemap.xml` to the Render backend. Set `VITE_API_URL` only when the API is hosted on a separate origin.
 - Submit `https://youthever.ishconnect.rw/sitemap.xml` to Google Search Console and Bing Webmaster Tools after deployment.
-- CORS and Socket.IO allow the public frontend and Render origins, including credentialed cookie/CSRF requests.
+- CORS and Socket.IO allow the public frontend and backend origins, including credentialed cookie/CSRF requests.
 - Render automatically supplies `RENDER_EXTERNAL_URL`; the keep-alive ping uses it (or `KEEP_ALIVE_URL` when set) so free instances stay warm.
 - Set `PUBLIC_SITE_URL=https://youthever.ishconnect.rw` so canonical links, the sitemap, robots policy, and chat emails use the public frontend.
 - Set `ALLOWED_ORIGINS` to every additional trusted frontend origin.

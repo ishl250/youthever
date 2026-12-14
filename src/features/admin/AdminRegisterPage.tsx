@@ -74,7 +74,7 @@ export function AdminRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F6F8F5] px-4 py-10 sm:px-6 sm:py-14">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#F6F8F5] px-4 py-10 outline-none sm:px-6 sm:py-14">
       <div className="mx-auto w-full max-w-xl space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Link to="/" className="text-sm font-bold text-[#174B3A] hover:text-[#15803D]">

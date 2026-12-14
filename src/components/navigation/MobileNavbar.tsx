@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { cn } from '@/src/lib/utils';
+import { prefetchRoute } from '@/src/app/routePrefetch';
 
 interface MobileNavbarProps {
   open: boolean;
@@ -94,7 +95,13 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
         className="fixed inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-hidden rounded-l-[28px] bg-white shadow-2xl"
       >
         <div className="flex h-20 items-center justify-between bg-[#174B3A] px-5 text-white">
-          <Link to="/" onClick={onClose} className="inline-flex items-center gap-2.5">
+          <Link
+            to="/"
+            onMouseEnter={() => prefetchRoute('/')}
+            onFocus={() => prefetchRoute('/')}
+            onClick={onClose}
+            className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2"
+          >
             <img
               src="/yetf-logo.svg"
               alt=""
@@ -120,10 +127,12 @@ export function MobileNavbar({ open, onClose }: MobileNavbarProps) {
               key={item.to}
               to={item.to}
               end={item.end}
+              onMouseEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
               onClick={onClose}
               className={({ isActive }) =>
                 cn(
-                  'block rounded-full px-4 py-2.5 text-sm font-medium transition-colors',
+                  'block rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2',
                   isActive
                     ? 'bg-[#E3EFE7] font-semibold text-[#174B3A]'
                     : 'text-[#0B100D] hover:bg-[#F1F6F2]'

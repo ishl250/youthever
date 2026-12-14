@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { cn } from '@/src/lib/utils';
+import { prefetchRoute } from '@/src/app/routePrefetch';
 
 interface MainNavbarProps {
   onOpenMobileMenu: () => void;
@@ -30,6 +31,8 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
         {/* Brand */}
         <Link
           to="/"
+          onMouseEnter={() => prefetchRoute('/')}
+          onFocus={() => prefetchRoute('/')}
           className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2BC46F] lg:flex-none"
         >
           <img
@@ -56,9 +59,11 @@ export function MainNavbar({ onOpenMobileMenu }: MainNavbarProps) {
               key={item.to}
               to={item.to}
               end={item.end}
+              onMouseEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
               className={({ isActive }) =>
                 cn(
-                  'whitespace-nowrap rounded-full py-2 font-medium transition-colors',
+                  'whitespace-nowrap rounded-full py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2',
                   isLongLocale ? 'px-1 text-[11px]' : 'px-2 text-[13px]',
                   isActive
                     ? 'bg-[#E3EFE7] font-semibold text-[#174B3A]'

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
@@ -18,6 +18,7 @@ const HERO_LIBRARY_IMG = '/src/assets/images/hero_rwandan_youth_library_17954552
 export function AdminLoginPage() {
   const { t } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
   const navigate = useNavigate();
+  const location = useLocation();
   const { adminToken, adminRestoring, setAdminSession } = useAuth();
   const [status, setStatus] = useState<AdminAuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -28,13 +29,20 @@ export function AdminLoginPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const requestedPath = (location.state as { from?: unknown } | null)?.from;
+  const redirectPath =
+    typeof requestedPath === 'string' &&
+    requestedPath.startsWith('/admin/') &&
+    !requestedPath.startsWith('//')
+      ? requestedPath
+      : '/admin/dashboard';
 
   useDocumentMeta({ title: t('dashboard:admin.loginTitle') });
 
   useEffect(() => {
     if (adminRestoring) return;
     if (adminToken) {
-      navigate('/admin/dashboard', { replace: true });
+      navigate(redirectPath, { replace: true });
       return;
     }
     let cancelled = false;
@@ -48,7 +56,7 @@ export function AdminLoginPage() {
         setStatusError(null);
         if (res.authenticated && res.user) {
           setAdminSession(adminToken || COOKIE_SESSION_SENTINEL, res.user);
-          navigate('/admin/dashboard', { replace: true });
+          navigate(redirectPath, { replace: true });
         }
       })
       .catch((error: unknown) => {
@@ -63,7 +71,7 @@ export function AdminLoginPage() {
     return () => {
       cancelled = true;
     };
-  }, [adminRestoring, adminToken, navigate, statusRetryCount]);
+  }, [adminRestoring, adminToken, navigate, redirectPath, statusRetryCount]);
 
   const handleBootstrap = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +87,7 @@ export function AdminLoginPage() {
         password,
       });
       setAdminSession(res.token, res.user);
-      navigate('/admin/dashboard', { replace: true });
+      navigate(redirectPath, { replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
     } finally {
@@ -94,7 +102,7 @@ export function AdminLoginPage() {
     try {
       const res = await adminApi.login({ email: email.trim() || undefined, password });
       setAdminSession(res.token, res.user);
-      navigate('/admin/dashboard', { replace: true });
+      navigate(redirectPath, { replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('common:errorLoading'));
     } finally {
@@ -103,7 +111,7 @@ export function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F6F8F5] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#F6F8F5] flex flex-col justify-center py-12 px-4 outline-none sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
         <div className="flex items-center justify-between">
           <Link

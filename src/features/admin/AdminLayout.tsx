@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   BriefcaseBusiness,
@@ -25,10 +25,12 @@ import { useAuth } from '@/src/app/authContext';
 import { adminApi, ApiError } from '@/src/services/api';
 import { useAdminOverview } from '@/src/hooks/useFoundationData';
 import { cn } from '@/src/lib/utils';
+import { prefetchRoute } from '@/src/app/routePrefetch';
 import type { AdminPermission } from '@/src/types/foundation';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation(['dashboard', 'navigation']);
+  const location = useLocation();
   const { adminToken, adminUser, adminRestoring, setAdminSession, canAdmin } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { data, isLoading, isError, error, refetch } = useAdminOverview();
@@ -50,7 +52,13 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }
 
   if (!adminToken || unauthorized) {
-    return <Navigate to="/admin/login" replace />;
+    return (
+      <Navigate
+        to="/admin/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
   }
 
   if (isLoading) {
@@ -170,10 +178,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 onClick={() => setMobileNavOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-2.5 px-3 py-2 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap transition-colors',
+                    'flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2 sm:text-sm',
                     isActive
                       ? 'bg-[#174B3A] text-white'
                       : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]',
@@ -194,9 +204,11 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <NavLink
             to="/admin/settings"
+            onMouseEnter={() => prefetchRoute('/admin/settings')}
+            onFocus={() => prefetchRoute('/admin/settings')}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2',
                 isActive
                   ? 'bg-[#174B3A] text-white'
                   : 'text-[#4B5A52] hover:bg-[#F1F6F2] hover:text-[#174B3A]'

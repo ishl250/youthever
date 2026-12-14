@@ -1,5 +1,13 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useLayoutEffect, useRef } from 'react';
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+} from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PublicLayout } from '@/src/components/layout/PublicLayout';
 import { AdminLayout } from '@/src/features/admin/AdminLayout';
@@ -119,18 +127,41 @@ const AdminSettingsManager = lazy(() =>
 );
 
 function ScrollToTopOnNavigate() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
   const firstRender = useRef(true);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    const main = document.querySelector<HTMLElement>('main');
+    if (navigationType === 'POP') return;
+
+    if (hash) {
+      let targetId = hash.slice(1);
+      try {
+        targetId = decodeURIComponent(targetId);
+      } catch (error) {
+        if (!(error instanceof URIError)) throw error;
+      }
+      const target = document.getElementById(targetId);
+      if (target instanceof HTMLElement) {
+        if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
+          target.tabIndex = -1;
+        }
+        target.scrollIntoView();
+        target.focus({ preventScroll: true });
+        return;
+      }
+    }
+
+    window.scrollTo(0, 0);
+    const main =
+      document.getElementById('main-content') ??
+      document.querySelector<HTMLElement>('main');
     main?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, hash, navigationType]);
 
   return null;
 }
