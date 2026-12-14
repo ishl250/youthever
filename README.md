@@ -71,7 +71,7 @@ The application combines a bilingual public website (English/Kinyarwanda), priva
 | Variable | Required | Description |
 | --- | --- | --- |
 | `PORT` | No | HTTP port. Default `3000`. |
-| `PUBLIC_SITE_URL` | Recommended | Canonical frontend URL used for `robots.txt`, `sitemap.xml`, SEO, and chat email links. Defaults to `https://youthever.vercel.app`. |
+| `PUBLIC_SITE_URL` | Recommended | Canonical frontend URL used for `robots.txt`, `sitemap.xml`, SEO, and chat email links. Defaults to `https://youthever.ishconnect.rw`. |
 | `APP_URL` | Recommended | Backend or primary application URL added to the allowed CORS origins. |
 | `ALLOWED_ORIGINS` | No | Comma-separated additional CORS origins for HTTP and Socket.IO. |
 | `TRUST_PROXY` | No | Set to `true` when running behind a reverse proxy so rate limiting sees client IPs. |
@@ -341,12 +341,12 @@ Deployment platforms should use `/api/health` for liveness and `/api/ready` for 
 ## Production Notes
 
 - The Render backend is configured at `https://youthever.onrender.com` (service name `youthever` from `render.yaml`).
-- The Vercel public frontend is configured at `https://youthever.vercel.app`.
+- The public frontend is configured at `https://youthever.ishconnect.rw`.
 - Frontend API calls default to `https://youthever.onrender.com` (override with `VITE_API_URL`); Vercel still proxies `/api/*`, `/robots.txt`, and `/sitemap.xml` to the Render backend.
-- Submit `https://youthever.vercel.app/sitemap.xml` to Google Search Console and Bing Webmaster Tools after deployment.
-- CORS and Socket.IO allow the Vercel and Render origins, including credentialed cookie/CSRF requests.
+- Submit `https://youthever.ishconnect.rw/sitemap.xml` to Google Search Console and Bing Webmaster Tools after deployment.
+- CORS and Socket.IO allow the public frontend and Render origins, including credentialed cookie/CSRF requests.
 - Render automatically supplies `RENDER_EXTERNAL_URL`; the keep-alive ping uses it (or `KEEP_ALIVE_URL` when set) so free instances stay warm.
-- Set `PUBLIC_SITE_URL=https://youthever.vercel.app` so canonical links, the sitemap, robots policy, and chat emails use the public frontend.
+- Set `PUBLIC_SITE_URL=https://youthever.ishconnect.rw` so canonical links, the sitemap, robots policy, and chat emails use the public frontend.
 - Set `ALLOWED_ORIGINS` to every additional trusted frontend origin.
 - Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `PUBLIC_SITE_URL`, and optionally `APP_URL`.
 - Set `TRUST_PROXY=true` behind a reverse proxy or load balancer.

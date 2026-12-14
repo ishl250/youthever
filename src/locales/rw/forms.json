@@ -237,7 +237,7 @@
   "attendance": {
     "kicker": "Abitabiriye inama",
     "title": "Andikisha ko witabiriye inama",
-    "description": "Hitamo itariki y'inama wandike amakuru yawe. Urahita uhabwa nimero yihariye ya YETF.",
+    "description": "Hitamo inama. Abitabira bwa mbere buzuza amakuru yose; abanyamuryango basanzwe bashobora kwinjira bagakoresha amakuru y'imyitabire babitse.",
     "confirmed": "Kwitabira inama byemejwe",
     "keepId": "Bika iyi nimero uzayikoreshe mu gukurikirana, kugenzura cyangwa gusaba andi mahirwe.",
     "copy": "Koporora",
@@ -249,6 +249,8 @@
     "selectMeeting": "Hitamo inama",
     "noMeetingsAvailable": "Nta nama ihari",
     "meetingHelp": "Hitamo inama witabiriye. Ushobora no kuyihitamo mu makarita y'inama.",
+    "existingProfileHelp": "Amazina, telefoni n'amakuru yo kwitabira inama wabanje kujyamo bizakoreshwa muri raporo. Niba utarigeze wiyandikisha mu myitabire mbere, hitamo uwitabira bwa mbere wuzuze amakuru yose.",
+    "existingLoginRequired": "Injira muri konti yawe y'umunyamuryango kugira ngo ukoreshe amakuru abitswe, cyangwa uhitemo uwitabira bwa mbere wuzuze amakuru yose.",
     "fullName": "Amazina yose",
     "checkingHistory": "Turimo kugenzura imyitabire ya mbere dukoresheje amazina na telefoni...",
     "previousAttendanceFound": "Imyitabire ya mbere yabonetse. Amakuru yawe yuzujwe; banza uyasuzume wohereze.",

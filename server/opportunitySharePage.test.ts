@@ -69,6 +69,6 @@ test('renders localized opportunity content and escapes unsafe text', () => {
   assert.match(html, /Amahirwe y ubujyanama ku rubyiruko\./);
   assert.match(
     html,
-    /https:\/\/youthever\.vercel\.app\/src\/assets\/images\/hero_rwandan_youth_library_1795455207752\.jpg/
+    /https:\/\/youthever\.ishconnect\.rw\/src\/assets\/images\/hero_rwandan_youth_library_1795455207752\.jpg/
   );
 });

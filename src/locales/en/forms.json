@@ -237,7 +237,7 @@
   "attendance": {
     "kicker": "Meeting attendance",
     "title": "Register your attendance",
-    "description": "Choose the meeting date and enter your information. A unique YETF ID will be created for you.",
+    "description": "Choose a meeting. New attendees enter all details; existing members can sign in to use saved attendance details.",
     "confirmed": "Attendance confirmed",
     "keepId": "Keep this ID for follow-up, verification, or future opportunities.",
     "copy": "Copy",
@@ -249,6 +249,8 @@
     "selectMeeting": "Select a meeting",
     "noMeetingsAvailable": "No meetings available",
     "meetingHelp": "Choose the meeting you attended. You can also select it from the meeting cards.",
+    "existingProfileHelp": "Your account name, phone, and previous attendance details will be used for the report. If you have not registered for attendance before, choose New attendee to enter all details.",
+    "existingLoginRequired": "Sign in to your existing member account to use saved details, or choose New attendee to enter all details.",
     "fullName": "Full name",
     "checkingHistory": "Checking for previous attendance using your name and phone...",
     "previousAttendanceFound": "Previous attendance found. Your details were filled in; review them before submitting.",

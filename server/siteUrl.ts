@@ -1,4 +1,4 @@
-const DEFAULT_PUBLIC_SITE_URL = 'https://youthever.vercel.app';
+const DEFAULT_PUBLIC_SITE_URL = 'https://youthever.ishconnect.rw';
 
 export function getPublicSiteUrl(): string {
   const configuredUrl = process.env.PUBLIC_SITE_URL?.trim();

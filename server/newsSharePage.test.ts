@@ -66,5 +66,5 @@ test('renders localized text and escapes unsafe article content', () => {
   assert.match(html, /Inkuru y&#39;umuryango/);
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /Urubyiruko rwasangiye amakuru\./);
-  assert.match(html, /https:\/\/youthever\.vercel\.app\/yetf-icon-192\.png/);
+  assert.match(html, /https:\/\/youthever\.ishconnect\.rw\/yetf-icon-192\.png/);
 });

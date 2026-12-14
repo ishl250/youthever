@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Award,
   BriefcaseBusiness,
-  CalendarDays,
   Camera,
   CheckCircle2,
   ChevronRight,
@@ -104,7 +103,7 @@ interface MemberRegisterValues {
   consentAccepted: boolean;
 }
 
-type MemberSection = 'profile' | 'credentials' | 'portfolio' | 'privacy' | 'applications' | 'attendance';
+type MemberSection = 'profile' | 'credentials' | 'portfolio' | 'privacy' | 'applications';
 
 export function MemberPortalPage() {
   const { t, i18n } = useTranslation(['dashboard', 'forms', 'common', 'navigation']);
@@ -1240,7 +1239,6 @@ function MemberWorkspace({
     { value: 'credentials', label: t('dashboard:member.tabs.credentials'), icon: GraduationCap },
     { value: 'portfolio', label: t('dashboard:member.tabs.portfolio'), icon: FolderKanban },
     { value: 'applications', label: t('dashboard:member.tabs.applications'), icon: BriefcaseBusiness },
-    { value: 'attendance', label: t('dashboard:member.tabs.attendance'), icon: CalendarDays },
     { value: 'privacy', label: t('dashboard:member.tabs.privacy'), icon: ShieldCheck },
   ];
 
@@ -1248,7 +1246,6 @@ function MemberWorkspace({
     const section = value as MemberSection;
     setActiveSection(section);
     setMobileNavOpen(false);
-    if (section === 'attendance') setAttendanceNonce((current) => current + 1);
   };
 
   const roleLabel = t(
@@ -1583,7 +1580,7 @@ function MemberWorkspace({
                         )}
                         <div
                           className={cn(
-                            'grid grid-cols-2 gap-2 text-center sm:grid-cols-4',
+                            'grid grid-cols-2 gap-2 text-center sm:grid-cols-3',
                             displaySettings.showProfileStrength && 'mt-4'
                           )}
                         >
@@ -1598,10 +1595,6 @@ function MemberWorkspace({
                           <div>
                             <p className="font-display text-lg font-extrabold text-[#174B3A]">{documents.length}</p>
                             <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.workspace.documentsShort')}</p>
-                          </div>
-                          <div>
-                            <p className="font-display text-lg font-extrabold text-[#174B3A]">{attendance.length}</p>
-                            <p className="text-[10px] uppercase tracking-wide text-[#4B5A52]">{t('dashboard:member.tabs.attendance')}</p>
                           </div>
                         </div>
                       </>

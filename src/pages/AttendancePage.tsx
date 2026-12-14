@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAuth } from '@/src/app/authContext';
 import { useDocumentMeta } from '@/src/hooks/useDocumentMeta';
 import {
   ArrowLeft,
@@ -23,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/src/components/ui/select';
-import { publicApi } from '@/src/services/api';
+import { memberApi, publicApi } from '@/src/services/api';
 import type { Meeting } from '@/src/types/foundation';
 
 const initialForm = {
@@ -59,7 +60,8 @@ function formatMeetingDate(value: string, language: string) {
 }
 
 export function AttendancePage() {
-  const { t, i18n } = useTranslation('forms');
+  const { t, i18n } = useTranslation(['forms', 'dashboard', 'common', 'navigation']);
+  const { memberToken, memberProfile, memberRestoring } = useAuth();
   useDocumentMeta({
     title: t('attendance.title'),
     description: t('attendance.description'),
@@ -69,6 +71,8 @@ export function AttendancePage() {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const [attendanceMode, setAttendanceMode] = useState<'new' | 'existing'>('new');
+  const [confirmedMeetingId, setConfirmedMeetingId] = useState<string | null>(null);
   const [attendanceLookup, setAttendanceLookup] = useState<
     'idle' | 'checking' | 'previous' | 'new' | 'already-registered' | 'error'
   >('idle');
@@ -94,6 +98,11 @@ export function AttendancePage() {
   );
 
   useEffect(() => {
+    if (attendanceMode !== 'new') {
+      setAttendanceLookup('idle');
+      return;
+    }
+
     const fullName = form.fullName.trim();
     const phone = form.phone.trim();
     const phoneDigits = phone.replace(/\D/g, '');
@@ -156,7 +165,7 @@ export function AttendancePage() {
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [form.fullName, form.phone, selectedMeetingId]);
+  }, [attendanceMode, form.fullName, form.phone, selectedMeetingId]);
 
   const update = (field: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -192,9 +201,32 @@ export function AttendancePage() {
         employmentStatus: form.employmentStatus,
       });
       setCreatedId(record.id);
+      setConfirmedMeetingId(selectedMeeting.id);
       setForm(initialForm);
       autofilledFor.current = null;
       toast.success(t('attendance.submitSuccess', { id: record.id }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('attendance.submitFailed'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const submitExistingAttendance = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!selectedMeeting || !memberToken || !memberProfile) {
+      toast.error(t('attendance.existingLoginRequired'));
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { attendance } = await memberApi.confirmAttendance(memberToken, {
+        meetingId: selectedMeeting.id,
+      });
+      setCreatedId(attendance.id);
+      setConfirmedMeetingId(selectedMeeting.id);
+      toast.success(t('attendance.submitSuccess', { id: attendance.id }));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('attendance.submitFailed'));
     } finally {
@@ -262,7 +294,47 @@ export function AttendancePage() {
               </div>
             )}
 
-            <form onSubmit={submit} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+            <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                aria-pressed={attendanceMode === 'new'}
+                onClick={() => setAttendanceMode('new')}
+                className={`rounded-xl border p-4 text-left transition ${
+                  attendanceMode === 'new'
+                    ? 'border-[#174B3A] bg-[#F1F6F2] ring-1 ring-[#174B3A]'
+                    : 'border-[#DDE7E0] bg-white hover:border-[#174B3A]'
+                }`}
+              >
+                <span className="font-display text-sm font-bold text-[#174B3A]">
+                  {t('dashboard:member.workspace.attendanceNewMode')}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#4B5A52]">
+                  {t('dashboard:member.workspace.attendanceNewModeHint')}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={attendanceMode === 'existing'}
+                onClick={() => setAttendanceMode('existing')}
+                className={`rounded-xl border p-4 text-left transition ${
+                  attendanceMode === 'existing'
+                    ? 'border-[#174B3A] bg-[#F1F6F2] ring-1 ring-[#174B3A]'
+                    : 'border-[#DDE7E0] bg-white hover:border-[#174B3A]'
+                }`}
+              >
+                <span className="font-display text-sm font-bold text-[#174B3A]">
+                  {t('dashboard:member.workspace.attendanceReturningMode')}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#4B5A52]">
+                  {t('dashboard:member.workspace.attendanceReturningModeHint')}
+                </span>
+              </button>
+            </div>
+
+            <form
+              onSubmit={attendanceMode === 'new' ? submit : submitExistingAttendance}
+              className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
+            >
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="attendance-meeting">{t('attendance.meetingAndDate')} *</Label>
                 <Select
@@ -296,6 +368,8 @@ export function AttendancePage() {
                   {t('attendance.meetingHelp')}
                 </p>
               </div>
+              {attendanceMode === 'new' ? (
+                <>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="fullName">{t('attendance.fullName')} *</Label>
                 <Input
@@ -394,6 +468,40 @@ export function AttendancePage() {
                   </SelectContent>
                 </Select>
               </div>
+                </>
+              ) : (
+                <div className="space-y-3 sm:col-span-2">
+                  {memberRestoring ? (
+                    <p className="text-sm text-[#4B5A52]">{t('common:loading')}</p>
+                  ) : memberToken && memberProfile ? (
+                    <>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="existing-member-name">{t('attendance.fullName')}</Label>
+                        <Input
+                          id="existing-member-name"
+                          value={memberProfile.fullName}
+                          readOnly
+                        />
+                      </div>
+                      <p className="text-sm leading-6 text-[#4B5A52]">
+                        {t('attendance.existingProfileHelp')}
+                      </p>
+                    </>
+                  ) : (
+                    <div className="rounded-xl border border-[#DDE7E0] bg-[#F9FBF9] p-4">
+                      <p className="text-sm leading-6 text-[#4B5A52]">
+                        {t('attendance.existingLoginRequired')}
+                      </p>
+                      <Link
+                        to="/member"
+                        className="mt-2 inline-flex font-semibold text-[#174B3A] underline underline-offset-2"
+                      >
+                        {t('dashboard:member.signInTab')}
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <Button
                   type="submit"
@@ -403,11 +511,21 @@ export function AttendancePage() {
                   disabled={
                     submitting ||
                     !selectedMeeting ||
-                    attendanceLookup === 'checking' ||
-                    attendanceLookup === 'already-registered'
+                    (attendanceMode === 'existing' &&
+                      (memberRestoring ||
+                        !memberToken ||
+                        !memberProfile ||
+                        selectedMeetingId === confirmedMeetingId)) ||
+                    (attendanceMode === 'new' &&
+                      (attendanceLookup === 'checking' ||
+                        attendanceLookup === 'already-registered'))
                   }
                 >
-                  {submitting ? t('attendance.submitting') : t('attendance.submit')}
+                  {submitting
+                    ? t('attendance.submitting')
+                    : attendanceMode === 'new'
+                      ? t('attendance.submit')
+                      : t('dashboard:member.workspace.attendanceConfirmButton')}
                 </Button>
                 {!selectedMeeting && (
                   <p className="mt-2 text-center text-xs font-medium text-[#B45309]">
