@@ -41,8 +41,15 @@ test('renders uploaded news image and article-specific sharing metadata', () => 
   );
   assert.match(
     html,
-    /property="og:image" content="https:\/\/res\.cloudinary\.com\/yetf\/image\/upload\/meeting\.jpg"/
+    /property="og:image" content="https:\/\/res\.cloudinary\.com\/yetf\/image\/upload\/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto\/meeting\.jpg"/
   );
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  assert.match(
+    html,
+    /<img src="https:\/\/res\.cloudinary\.com\/yetf\/image\/upload\/meeting\.jpg"/
+  );
+  assert.match(html, /<div class="body"><p>They discussed local outreach and youth leadership\.<\/p><\/div>/);
   assert.match(html, /twitter:image/);
   assert.match(html, /"@type":"NewsArticle"/);
   assert.match(html, /"headline":"Community leaders meet"/);

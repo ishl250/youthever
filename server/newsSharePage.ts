@@ -25,6 +25,21 @@ function absoluteImageUrl(imageUrl: string, siteOrigin: string): string {
   }
 }
 
+function socialImageUrl(imageUrl: string): { url: string; optimized: boolean } {
+  const url = new URL(imageUrl);
+  if (
+    url.hostname === 'res.cloudinary.com' &&
+    /\/image\/upload\//.test(url.pathname)
+  ) {
+    url.pathname = url.pathname.replace(
+      '/image/upload/',
+      '/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/'
+    );
+    return { url: url.href, optimized: true };
+  }
+  return { url: imageUrl, optimized: false };
+}
+
 function metaDescription(excerpt: string, body: string): string {
   const text = (excerpt || body).replace(/\s+/g, ' ').trim();
   const characters = Array.from(text);
@@ -41,7 +56,9 @@ export function renderNewsSharePage(
   const imageCaption = getLocalizedText(article.imageCaption, language) || title;
   const description = metaDescription(excerpt, body);
   const siteOrigin = getPublicSiteUrl();
-  const imageUrl = absoluteImageUrl(article.imageUrl, siteOrigin);
+  const originalImageUrl = absoluteImageUrl(article.imageUrl, siteOrigin);
+  const socialImage = socialImageUrl(originalImageUrl);
+  const imageUrl = socialImage.url;
   const articleUrl = `${siteOrigin}/news/${encodeURIComponent(article.slug)}`;
   const paragraphs = splitArticleBody(body)
     .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\r?\n/g, '<br>')}</p>`)
@@ -55,6 +72,12 @@ export function renderNewsSharePage(
   const safeArticleUrl = escapeHtml(articleUrl);
   const safeCategory = escapeHtml(article.category);
   const locale = language === 'rw' ? 'rw_RW' : 'en_RW';
+  const socialImageMetadata = socialImage.optimized
+    ? `
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">`
+    : '';
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -88,8 +111,10 @@ export function renderNewsSharePage(
     <meta property="og:title" content="${safeTitle}">
     <meta property="og:description" content="${safeDescription}">
     <meta property="og:image" content="${safeImageUrl}">
+    <meta property="og:image:url" content="${safeImageUrl}">
     <meta property="og:image:alt" content="${safeImageCaption}">
     <meta property="og:image:secure_url" content="${safeImageUrl}">
+    ${socialImageMetadata}
     <meta property="article:published_time" content="${date}">
     <meta property="article:author" content="${author}">
     <meta property="article:section" content="${safeCategory}">
@@ -116,7 +141,7 @@ export function renderNewsSharePage(
   <body>
     <main>
       <article>
-        <img src="${safeImageUrl}" alt="${safeImageCaption}">
+        <img src="${escapeHtml(originalImageUrl)}" alt="${safeImageCaption}">
         <div class="content">
           <div class="brand">Youth Ever Taskforce Foundation · ${safeCategory}</div>
           <h1>${safeTitle}</h1>
